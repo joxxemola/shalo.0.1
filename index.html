@@ -186,6 +186,10 @@
       color: rgba(248, 238, 230, 0.52);
     }
 
+    .hero-scroll-cue {
+      display: none;
+    }
+
     .play-hint .dot {
       width: 5px;
       height: 5px;
@@ -200,15 +204,25 @@
       50% { opacity: 1; transform: scale(1.25); }
     }
 
+    @keyframes cueFloat {
+      0%, 100% { opacity: 0.55; transform: translate(-50%, 0); }
+      50% { opacity: 0.95; transform: translate(-50%, 5px); }
+    }
+
     /* Apple-style segmented filter pill bar + expandable search */
-    .filters-wrap {
+    .controls-row {
       display: flex;
       justify-content: center;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
       margin: 28px 0 46px;
-      animation: fadeUp 0.9s var(--spring) 0.08s both;
+    }
+
+    .filters-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
 
     .filters {
@@ -233,6 +247,11 @@
       user-select: none;
       -webkit-user-select: none;
       cursor: grab;
+      animation: fadeUp 0.9s var(--spring) 0.08s both;
+    }
+
+    .label-short {
+      display: none;
     }
 
     .filters.dragging {
@@ -437,6 +456,7 @@
     .skel-featured .skel-block { height: 290px; border-radius: var(--radius); }
     .skel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 18px; }
     .skel-grid .skel-block { height: 168px; }
+    .skel-mobile-bars { display: none; }
 
     .search-hidden {
       display: none !important;
@@ -468,8 +488,13 @@
     }
 
     /* Sections */
+    #content-start {
+      scroll-margin-top: 22px;
+    }
+
     .section {
       margin-bottom: 56px;
+      scroll-margin-top: 24px;
       animation: fadeUp 0.8s var(--spring) both;
     }
 
@@ -477,14 +502,38 @@
       display: none;
     }
 
+    .section-heading {
+      margin: 0;
+      font-weight: inherit;
+    }
+
     .section-header {
+      width: 100%;
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 16px;
-      padding-bottom: 12px;
+      padding: 0 0 12px;
       margin-bottom: 24px;
+      background: transparent;
+      border: none;
       border-bottom: 1px solid var(--line);
+      color: inherit;
+      text-align: left;
+      pointer-events: none;
+    }
+
+    .section-header-left {
+      display: flex;
+      flex: 1;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .section-header-right {
+      display: none;
     }
 
     .section-title {
@@ -503,6 +552,14 @@
       color: var(--gold-bright);
       white-space: nowrap;
       opacity: 0.9;
+    }
+
+    .section-body {
+      display: block;
+    }
+
+    .section-inner {
+      overflow: visible;
     }
 
     /* Shared Apple liquid-glass surface + cursor sheen */
@@ -966,48 +1023,314 @@
     }
 
     @media (max-width: 600px) {
-      header { padding: 38px 6px 18px; }
-      .eyebrow { padding: 5px 12px; font-size: 0.56rem; letter-spacing: 0.24em; margin-bottom: 14px; }
-      .title { font-size: clamp(2.6rem, 12vw, 3.4rem); }
-      .divider { margin: 14px auto; width: 88px; }
-      .subtitle { font-size: 1rem; line-height: 1.42; max-width: 310px; }
+      .container {
+        padding: 0 14px calc(max(18px, env(safe-area-inset-bottom)) + 122px);
+      }
+
+      /* Full-screen mobile hero */
+      header {
+        position: relative;
+        min-height: 100vh;
+        min-height: 100svh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: max(68px, env(safe-area-inset-top)) 12px calc(max(16px, env(safe-area-inset-bottom)) + 108px);
+      }
+
+      .eyebrow {
+        padding: 5px 12px;
+        font-size: 0.54rem;
+        letter-spacing: 0.24em;
+        margin-bottom: 18px;
+        opacity: 0.88;
+      }
+
+      .title {
+        font-size: clamp(3.3rem, 15.5vw, 4.4rem);
+        line-height: 1.02;
+      }
+
+      .divider {
+        margin: 20px auto;
+        width: 96px;
+      }
+
+      .subtitle {
+        font-size: clamp(1.06rem, 4.4vw, 1.24rem);
+        line-height: 1.48;
+        max-width: 320px;
+      }
+
       .play-hint { display: none; }
 
-      .container { padding: 0 14px 96px; }
-      .filters-wrap { margin: 18px 0 28px; gap: 8px; }
-      .filters { padding: 4px; }
-      .filter-thumb { top: 4px; bottom: 4px; left: 4px; }
-      .filter-btn { padding: 8px 12px; font-size: 0.56rem; letter-spacing: 0.14em; }
-      .search-shell { height: 38px; width: 38px; }
-      .search-btn { width: 36px; height: 36px; }
-
-      .section { margin-bottom: 36px; }
-      .section-header {
-        flex-direction: row;
-        align-items: baseline;
-        padding-bottom: 8px;
-        margin-bottom: 14px;
+      .hero-scroll-cue {
+        position: absolute;
+        left: 50%;
+        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 82px);
+        transform: translateX(-50%);
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        border: none;
+        background: transparent;
+        color: rgba(248, 238, 230, 0.62);
+        font-family: 'Tenor Sans', sans-serif;
+        font-size: 0.54rem;
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+        padding: 6px 14px;
+        cursor: pointer;
+        animation: cueFloat 2.6s ease-in-out infinite;
       }
-      .section-title { font-size: 1.32rem; }
-      .section-count { font-size: 0.54rem; letter-spacing: 0.16em; }
 
+      /* Floating bottom iOS-style frosted dock */
+      .controls-row {
+        margin: 0;
+        height: 0;
+        display: block;
+      }
+
+      .filters-wrap {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        z-index: 40;
+        margin: 0;
+        pointer-events: none;
+      }
+
+      .filters {
+        pointer-events: auto;
+        width: 100%;
+        max-width: 440px;
+        padding: 5px;
+        gap: 0;
+        justify-content: space-between;
+        background: rgba(24, 9, 16, 0.8);
+        border-color: rgba(255, 240, 232, 0.18);
+        backdrop-filter: blur(26px) saturate(185%);
+        -webkit-backdrop-filter: blur(26px) saturate(185%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.18),
+          0 16px 38px -10px rgba(0, 0, 0, 0.84);
+        animation: none;
+      }
+
+      .filter-thumb { top: 5px; bottom: 5px; left: 5px; }
+
+      .filter-btn {
+        flex: 1 1 0;
+        text-align: center;
+        padding: 10px 4px;
+        font-size: 0.55rem;
+        letter-spacing: 0.11em;
+      }
+
+      .label-full { display: none; }
+      .label-short { display: inline; }
+
+      /* Floating top-right magnifying glass search */
+      .search-shell {
+        position: fixed;
+        top: max(14px, env(safe-area-inset-top));
+        right: max(14px, env(safe-area-inset-right));
+        z-index: 45;
+        height: 42px;
+        width: 42px;
+        background: rgba(24, 9, 16, 0.78);
+        border-color: rgba(255, 240, 232, 0.2);
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.18),
+          0 10px 28px -10px rgba(0, 0, 0, 0.82);
+      }
+
+      .search-shell.open {
+        width: calc(100vw - 28px);
+        max-width: 420px;
+        border-color: var(--line-strong);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.24),
+          0 16px 38px -10px rgba(0, 0, 0, 0.88),
+          0 0 22px rgba(232, 201, 142, 0.16);
+      }
+
+      .search-btn { width: 40px; height: 40px; }
+
+      /* Mobile accordion skeleton */
+      .skel-heading,
+      .skel-banner,
+      .skel-featured,
+      .skel-grid {
+        display: none;
+      }
+
+      .skel-mobile-bars {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-top: 8px;
+      }
+
+      .skel-bar {
+        height: 62px;
+        border-radius: 20px;
+      }
+
+      /* Apple-style collapsible accordion sections */
+      #content-start {
+        padding-top: 6px;
+        scroll-margin-top: calc(max(14px, env(safe-area-inset-top)) + 54px);
+      }
+
+      .section {
+        margin-bottom: 12px;
+        scroll-margin-top: calc(max(14px, env(safe-area-inset-top)) + 54px);
+      }
+
+      .section-header {
+        pointer-events: auto;
+        cursor: pointer;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px;
+        margin-bottom: 0;
+        border-radius: 20px;
+        border: 1px solid var(--glass-border);
+        background: rgba(34, 12, 21, 0.6);
+        backdrop-filter: blur(22px) saturate(165%);
+        -webkit-backdrop-filter: blur(22px) saturate(165%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.14),
+          0 12px 30px -18px rgba(0, 0, 0, 0.78);
+        transition:
+          background 0.25s ease,
+          border-color 0.28s ease,
+          box-shadow 0.28s ease,
+          transform 0.2s var(--spring);
+      }
+
+      .section-header:active {
+        transform: scale(0.985);
+      }
+
+      .section.is-open .section-header {
+        background: rgba(48, 18, 30, 0.72);
+        border-color: rgba(232, 201, 142, 0.38);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.2),
+          0 14px 34px -18px rgba(0, 0, 0, 0.82),
+          0 0 20px rgba(232, 201, 142, 0.08);
+      }
+
+      .section-header-left {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+      }
+
+      .section-title {
+        font-size: 1.24rem;
+        line-height: 1.15;
+      }
+
+      .section-count {
+        display: none;
+      }
+
+      .section-header-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .section-mobile-count {
+        font-family: 'Tenor Sans', sans-serif;
+        font-size: 0.56rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--gold-bright);
+        padding: 4px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(232, 201, 142, 0.26);
+        background: rgba(232, 201, 142, 0.08);
+      }
+
+      .section-chevron {
+        color: var(--gold-bright);
+        opacity: 0.88;
+        transition: transform 0.38s var(--spring), opacity 0.25s ease;
+      }
+
+      .section.is-open .section-chevron {
+        transform: rotate(180deg);
+        opacity: 1;
+      }
+
+      .section-body {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition: grid-template-rows 0.42s var(--spring), opacity 0.28s ease;
+      }
+
+      .section.is-open .section-body {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+
+      .section-inner {
+        overflow: hidden;
+        min-height: 0;
+        padding: 0 1px;
+        transition: padding-top 0.38s var(--spring), padding-bottom 0.38s var(--spring);
+      }
+
+      .section.is-open .section-inner {
+        padding-top: 12px;
+        padding-bottom: 8px;
+      }
+
+      .empty-state {
+        margin-top: 12px;
+        padding: 40px 18px;
+        font-size: 1.08rem;
+      }
+
+      /* Mobile banner */
       .highlight-banner { padding: 18px 18px 16px; gap: 14px; border-radius: 20px; }
       .highlight-tag { font-size: 0.54rem; margin-bottom: 6px; }
-      .highlight-content h3 { font-size: 1.36rem; margin-bottom: 5px; }
-      .highlight-content p { font-size: 0.96rem; line-height: 1.38; }
+      .highlight-content h3 { font-size: 1.34rem; margin-bottom: 5px; }
+      .highlight-content p {
+        font-size: 0.94rem;
+        line-height: 1.38;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
       .highlight-icon { font-size: 1.8rem; }
       .highlight-meta { width: 100%; justify-content: space-between; }
 
-      .featured-grid { grid-template-columns: 1fr; gap: 14px; }
+      /* Mobile 1-column 3D cards */
+      .featured-grid { grid-template-columns: 1fr; gap: 12px; }
       .featured-card { border-radius: 20px; }
       .featured-badge { top: 10px; left: 10px; padding: 4px 10px; font-size: 0.52rem; }
-      .featured-body { padding: 15px 16px 16px; gap: 6px; }
-      .featured-body h3 { font-size: 1.24rem; }
+      .featured-body { padding: 14px 16px 15px; gap: 5px; }
+      .featured-body h3 { font-size: 1.2rem; }
       .featured-body p {
-        font-size: 0.94rem;
-        line-height: 1.36;
+        font-size: 0.92rem;
+        line-height: 1.34;
         display: -webkit-box;
-        -webkit-line-clamp: 2;
+        -webkit-line-clamp: 1;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
@@ -1015,25 +1338,57 @@
       .btn-primary { padding: 9px 15px; font-size: 0.58rem; }
       .btn-ghost { padding: 8px 12px; font-size: 0.56rem; }
 
-      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
-      .card { padding: 15px 14px 13px; gap: 10px; border-radius: 18px; }
+      /* Mobile 2-column compact cards (icon + title + 1 short line) */
+      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .card { padding: 14px 13px 13px; gap: 6px; border-radius: 18px; justify-content: flex-start; }
       .card-top { margin-bottom: 8px; }
-      .card-icon { font-size: 1.25rem; }
-      .card-tag { font-size: 0.48rem; padding: 3px 7px; letter-spacing: 0.14em; }
-      .card h3 { font-size: 1.04rem; line-height: 1.2; margin-bottom: 3px; }
+      .card-icon { font-size: 1.28rem; }
+      .card-tag { display: none; }
+      .card.time-locked .card-tag.lock-badge {
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.46rem;
+        padding: 3px 6px;
+        letter-spacing: 0.08em;
+      }
+      .card h3 { font-size: 1.02rem; line-height: 1.18; margin-bottom: 4px; }
       .card p {
-        font-size: 0.86rem;
+        font-size: 0.84rem;
         line-height: 1.32;
         display: -webkit-box;
-        -webkit-line-clamp: 2;
+        -webkit-line-clamp: 1;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
-      .card-link { font-size: 0.54rem; letter-spacing: 0.16em; }
+      .card-link { display: none; }
 
-      footer { padding: 22px 12px 10px; font-size: 0.94rem; }
+      footer { padding: 26px 12px 10px; font-size: 0.94rem; margin-top: 18px; }
+
+      /* Small discreet breeze button tucked above bottom dock */
+      .breeze-fab {
+        right: max(14px, env(safe-area-inset-right));
+        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 64px);
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        justify-content: center;
+        font-size: 0.95rem;
+        background: rgba(24, 9, 16, 0.72);
+        border-color: rgba(255, 240, 232, 0.18);
+      }
       .breeze-fab span.text { display: none; }
-      .breeze-fab { padding: 11px 13px; font-size: 0.88rem; }
+
+      /* Toast above dock so it never overlaps navigation */
+      .shalo-toast {
+        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px);
+        white-space: normal;
+        text-align: center;
+        line-height: 1.3;
+        font-size: 0.96rem;
+        padding: 10px 16px;
+        border-radius: 18px;
+        max-width: calc(100vw - 32px);
+      }
     }
   </style>
 </head>
@@ -1051,17 +1406,25 @@
         <span class="dot" aria-hidden="true"></span>
         <span>Desliza o toca el fondo para jugar con las flores</span>
       </div>
+      <button class="hero-scroll-cue" id="hero-scroll-cue" type="button" aria-label="Deslizar hacia las colecciones">
+        <span>Explorar</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
     </header>
 
-    <div class="filters-wrap">
-      <nav class="filters" id="filters" aria-label="Filtrar colecciones">
-        <span class="filter-thumb" id="filter-thumb" aria-hidden="true"></span>
-        <button class="filter-btn active" data-filter="all" type="button">Todo</button>
-        <button class="filter-btn" data-filter="adviento" type="button">Adviento</button>
-        <button class="filter-btn" data-filter="3d" type="button">Proyectos 3D</button>
-        <button class="filter-btn" data-filter="cartas" type="button">Cartas</button>
-        <button class="filter-btn" data-filter="flores" type="button">Flores</button>
-      </nav>
+    <div class="controls-row">
+      <div class="filters-wrap">
+        <nav class="filters" id="filters" aria-label="Filtrar colecciones">
+          <span class="filter-thumb" id="filter-thumb" aria-hidden="true"></span>
+          <button class="filter-btn active" data-filter="all" type="button">Todo</button>
+          <button class="filter-btn" data-filter="adviento" type="button">Adviento</button>
+          <button class="filter-btn" data-filter="3d" type="button"><span class="label-full">Proyectos 3D</span><span class="label-short">3D</span></button>
+          <button class="filter-btn" data-filter="cartas" type="button">Cartas</button>
+          <button class="filter-btn" data-filter="flores" type="button">Flores</button>
+        </nav>
+      </div>
 
       <div class="search-shell" id="search-shell">
         <button class="search-btn" id="search-toggle" type="button" aria-label="Buscar proyectos" title="Buscar">
@@ -1077,6 +1440,12 @@
 
     <!-- Skeleton placeholder (reveals into loaded projects) -->
     <div class="skeleton-view" id="skeleton-view" aria-hidden="true">
+      <div class="skel-mobile-bars">
+        <div class="skel-block skel-bar"></div>
+        <div class="skel-block skel-bar"></div>
+        <div class="skel-block skel-bar"></div>
+        <div class="skel-block skel-bar"></div>
+      </div>
       <div class="skel-block skel-heading"></div>
       <div class="skel-block skel-banner"></div>
       <div class="skel-block skel-heading"></div>
@@ -1098,34 +1467,61 @@
     </div>
 
     <div class="content-view" id="content-view">
+      <div id="content-start" aria-hidden="true"></div>
     <!-- Calendario de Adviento destacado -->
     <section class="section" data-section="adviento">
-      <div class="section-header">
-        <h2 class="section-title">Especial de Diciembre</h2>
-        <span class="section-count">31 días · día a día</span>
-      </div>
+      <h2 class="section-heading">
+        <button class="section-header" type="button" aria-expanded="true" aria-controls="panel-adviento">
+          <span class="section-header-left">
+            <span class="section-title">Especial de Diciembre</span>
+            <span class="section-count">31 días · día a día</span>
+          </span>
+          <span class="section-header-right">
+            <span class="section-mobile-count">31 días</span>
+            <svg class="section-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </span>
+        </button>
+      </h2>
 
-      <article class="highlight-banner glass-surface">
-        <div class="highlight-content">
-          <span class="highlight-tag">1 al 31 de diciembre · Nuevo</span>
-          <h3>Calendario de Adviento</h3>
-          <p>31 casillas que se desbloquean día a día con frases, recuerdos, fotos especiales, vales y sorpresas guardadas automáticamente.</p>
+      <div class="section-body" id="panel-adviento">
+        <div class="section-inner">
+          <article class="highlight-banner glass-surface">
+            <div class="highlight-content">
+              <span class="highlight-tag">1 al 31 de diciembre · Nuevo</span>
+              <h3>Calendario de Adviento</h3>
+              <p>31 casillas que se desbloquean día a día con frases, recuerdos, fotos especiales, vales y sorpresas guardadas automáticamente.</p>
+            </div>
+            <div class="highlight-meta">
+              <span class="highlight-icon" aria-hidden="true">🎄</span>
+              <a class="btn-primary" href="calendario-adviento/index.html">Abrir calendario →</a>
+            </div>
+          </article>
         </div>
-        <div class="highlight-meta">
-          <span class="highlight-icon" aria-hidden="true">🎄</span>
-          <a class="btn-primary" href="calendario-adviento/index.html">Abrir calendario →</a>
-        </div>
-      </article>
+      </div>
     </section>
 
     <!-- Proyectos 3D -->
     <section class="section" data-section="3d">
-      <div class="section-header">
-        <h2 class="section-title">Proyectos 3D</h2>
-        <span class="section-count">3 experiencias interactivas</span>
-      </div>
+      <h2 class="section-heading">
+        <button class="section-header" type="button" aria-expanded="true" aria-controls="panel-3d">
+          <span class="section-header-left">
+            <span class="section-title">Proyectos 3D</span>
+            <span class="section-count">3 experiencias interactivas</span>
+          </span>
+          <span class="section-header-right">
+            <span class="section-mobile-count">3</span>
+            <svg class="section-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </span>
+        </button>
+      </h2>
 
-      <div class="featured-grid">
+      <div class="section-body" id="panel-3d">
+        <div class="section-inner">
+          <div class="featured-grid">
         <article class="featured-card glass-surface time-locked" data-unlock="2026-12-31T22:00:00-05:00" data-unlock-label="Noche de Linternas 3D" data-open-badge="Especial 31 dic · 3D" data-open-cta="Abrir experiencia →">
           <a class="featured-media" href="proyectos-3d/linternas-salo/index.html" aria-label="Noche de Linternas 3D (se desbloquea el 31 dic a las 10:00 PM)">
             <img src="assets/preview-linternas-3d.jpg" alt="Vista previa de Noche de Linternas 3D" />
@@ -1169,17 +1565,31 @@
             </div>
           </div>
         </article>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- Cartas -->
     <section class="section" data-section="cartas">
-      <div class="section-header">
-        <h2 class="section-title">Cartas y mensajes</h2>
-        <span class="section-count">9 recuerdos</span>
-      </div>
+      <h2 class="section-heading">
+        <button class="section-header" type="button" aria-expanded="true" aria-controls="panel-cartas">
+          <span class="section-header-left">
+            <span class="section-title">Cartas y mensajes</span>
+            <span class="section-count">9 recuerdos</span>
+          </span>
+          <span class="section-header-right">
+            <span class="section-mobile-count">9</span>
+            <svg class="section-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </span>
+        </button>
+      </h2>
 
-      <div class="cards-grid">
+      <div class="section-body" id="panel-cartas">
+        <div class="section-inner">
+          <div class="cards-grid">
         <a class="card glass-surface time-locked" href="cartas/Feliz_Ano_2027.html" data-unlock="2026-12-31T22:00:00-05:00" data-unlock-label="Feliz Año Nuevo 2027" data-open-badge="Año Nuevo" data-open-cta="Leer carta →">
           <div>
             <div class="card-top">
@@ -1287,17 +1697,31 @@
           </div>
           <span class="card-link">Abrir cuaderno →</span>
         </a>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- Flores -->
     <section class="section" data-section="flores">
-      <div class="section-header">
-        <h2 class="section-title">Flores y animaciones</h2>
-        <span class="section-count">5 jardines</span>
-      </div>
+      <h2 class="section-heading">
+        <button class="section-header" type="button" aria-expanded="true" aria-controls="panel-flores">
+          <span class="section-header-left">
+            <span class="section-title">Flores y animaciones</span>
+            <span class="section-count">5 jardines</span>
+          </span>
+          <span class="section-header-right">
+            <span class="section-mobile-count">5</span>
+            <svg class="section-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </span>
+        </button>
+      </h2>
 
-      <div class="cards-grid">
+      <div class="section-body" id="panel-flores">
+        <div class="section-inner">
+          <div class="cards-grid">
         <a class="card glass-surface" href="flores/Tulipan_3D.html">
           <div>
             <div class="card-top">
@@ -1357,6 +1781,8 @@
           </div>
           <span class="card-link">Ver jardín →</span>
         </a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1458,9 +1884,12 @@
       setInterval(updateTimeLocks, 30000);
 
       // ============================================================
-      // 1. Segmented filter bar (clickable + swipeable/draggable pill)
-      //    + expandable Apple-style search
+      // 1. Mobile Apple-style accordions (with localStorage state)
+      //    + Segmented filter bar / iOS bottom dock (swipeable pill)
+      //    + Expandable search (floating top-right icon on mobile)
       // ============================================================
+      const mobileMQ = window.matchMedia("(max-width: 600px)");
+      const SECTIONS_STORAGE_KEY = "shalo_sections_open_v1";
       const filtersNav = document.getElementById("filters");
       const thumb = document.getElementById("filter-thumb");
       const buttons = Array.from(document.querySelectorAll(".filter-btn"));
@@ -1470,15 +1899,73 @@
       const searchInput = document.getElementById("search-input");
       const searchClear = document.getElementById("search-clear");
       const emptyState = document.getElementById("empty-state");
+      const heroScrollCue = document.getElementById("hero-scroll-cue");
+      const contentStart = document.getElementById("content-start");
 
       let activeFilter = "all";
       let queryText = "";
 
+      function loadOpenState() {
+        const defaults = { adviento: false, "3d": false, cartas: false, flores: false };
+        try {
+          const raw = localStorage.getItem(SECTIONS_STORAGE_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            return { ...defaults, ...parsed };
+          }
+        } catch (_) {}
+        return defaults;
+      }
+
+      const openState = loadOpenState();
+
+      function saveOpenState() {
+        try {
+          localStorage.setItem(SECTIONS_STORAGE_KEY, JSON.stringify(openState));
+        } catch (_) {}
+      }
+
+      function syncAccordionUI() {
+        const isMobile = mobileMQ.matches;
+        const isSearching = queryText.trim().length > 0;
+        sections.forEach(sec => {
+          const key = sec.dataset.section;
+          const headerBtn = sec.querySelector(".section-header");
+          const shouldOpen = !isMobile || isSearching || Boolean(openState[key]);
+          sec.classList.toggle("is-open", shouldOpen);
+          if (headerBtn) {
+            headerBtn.setAttribute("aria-expanded", String(shouldOpen));
+          }
+        });
+      }
+
+      sections.forEach(sec => {
+        const key = sec.dataset.section;
+        const headerBtn = sec.querySelector(".section-header");
+        if (!headerBtn) return;
+        headerBtn.addEventListener("click", () => {
+          if (!mobileMQ.matches) return;
+          openState[key] = !sec.classList.contains("is-open");
+          saveOpenState();
+          syncAccordionUI();
+        });
+      });
+
+      if (heroScrollCue && contentStart) {
+        heroScrollCue.addEventListener("click", () => {
+          contentStart.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+
       function getNavOffset(el) {
         const navRect = filtersNav.getBoundingClientRect();
         const elRect = el.getBoundingClientRect();
+        const cs = getComputedStyle(filtersNav);
+        const padLeft = parseFloat(cs.paddingLeft) || 5;
+        const borderLeft = parseFloat(cs.borderLeftWidth) || 0;
         return {
-          left: elRect.left - navRect.left + filtersNav.scrollLeft - 5,
+          left: elRect.left - navRect.left - borderLeft - padLeft + filtersNav.scrollLeft,
           width: elRect.width,
           center: elRect.left + elRect.width / 2
         };
@@ -1493,10 +1980,11 @@
 
       function applyFilters() {
         const q = queryText.trim().toLowerCase();
+        const isSearching = q.length > 0;
         let totalVisible = 0;
 
         sections.forEach(sec => {
-          const matchesTab = activeFilter === "all" || sec.dataset.section === activeFilter;
+          const matchesTab = isSearching || activeFilter === "all" || sec.dataset.section === activeFilter;
           const items = sec.querySelectorAll(".highlight-banner, .featured-card, .card");
           let sectionVisible = 0;
 
@@ -1512,27 +2000,56 @@
           totalVisible += sectionVisible;
         });
 
+        syncAccordionUI();
         emptyState.classList.toggle("show", totalVisible === 0);
       }
 
-      function setActiveButton(btn) {
+      function scrollToTargetSection(filterKey) {
+        if (!mobileMQ.matches) return;
+        if (filterKey === "all") {
+          if (contentStart && window.scrollY > window.innerHeight * 0.45) {
+            contentStart.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+          return;
+        }
+        const target = sections.find(s => s.dataset.section === filterKey);
+        if (target) {
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              target.scrollIntoView({ behavior: "smooth", block: "start" });
+            }, 60);
+          });
+        }
+      }
+
+      function setActiveButton(btn, shouldScroll = false) {
         if (!btn) return;
         activeFilter = btn.dataset.filter;
         buttons.forEach(b => b.classList.toggle("active", b === btn));
         positionThumb(btn);
+
+        if (mobileMQ.matches && activeFilter !== "all") {
+          openState[activeFilter] = true;
+          saveOpenState();
+        }
+
         applyFilters();
+        if (shouldScroll) {
+          scrollToTargetSection(activeFilter);
+        }
       }
 
       buttons.forEach(btn => {
         btn.addEventListener("click", () => {
           if (dragMoved) return;
-          setActiveButton(btn);
+          setActiveButton(btn, true);
         });
       });
 
       // Drag / swipe the segmented pill thumb across tabs
       let isDraggingTab = false;
       let dragMoved = false;
+      let dragPointerId = null;
       let dragStartX = 0;
       let dragStartThumbLeft = 0;
 
@@ -1540,17 +2057,22 @@
         if (e.button !== 0 && e.pointerType === "mouse") return;
         isDraggingTab = true;
         dragMoved = false;
+        dragPointerId = e.pointerId;
         dragStartX = e.clientX;
         const currentBtn = filtersNav.querySelector(".filter-btn.active") || buttons[0];
         dragStartThumbLeft = getNavOffset(currentBtn).left;
-        filtersNav.classList.add("dragging");
-        filtersNav.setPointerCapture(e.pointerId);
       });
 
       filtersNav.addEventListener("pointermove", (e) => {
         if (!isDraggingTab) return;
         const dx = e.clientX - dragStartX;
-        if (Math.abs(dx) > 6) dragMoved = true;
+        if (!dragMoved && Math.abs(dx) > 6) {
+          dragMoved = true;
+          filtersNav.classList.add("dragging");
+          try {
+            filtersNav.setPointerCapture(dragPointerId);
+          } catch (_) {}
+        }
         if (!dragMoved) return;
 
         const first = getNavOffset(buttons[0]);
@@ -1560,7 +2082,10 @@
         thumb.style.transform = `translateX(${clamped}px)`;
 
         // Find nearest tab to thumb center
-        const thumbCenter = filtersNav.getBoundingClientRect().left + 5 + clamped + thumb.offsetWidth / 2 - filtersNav.scrollLeft;
+        const cs = getComputedStyle(filtersNav);
+        const padLeft = parseFloat(cs.paddingLeft) || 5;
+        const borderLeft = parseFloat(cs.borderLeftWidth) || 0;
+        const thumbCenter = filtersNav.getBoundingClientRect().left + borderLeft + padLeft + clamped + thumb.offsetWidth / 2 - filtersNav.scrollLeft;
         let closest = buttons[0];
         let bestDist = Infinity;
         buttons.forEach(b => {
@@ -1580,7 +2105,7 @@
         filtersNav.classList.remove("dragging");
         const targetBtn = filtersNav.querySelector(".filter-btn.active") || buttons[0];
         if (dragMoved) {
-          setActiveButton(targetBtn);
+          setActiveButton(targetBtn, true);
           setTimeout(() => { dragMoved = false; }, 60);
         } else {
           positionThumb(targetBtn);
@@ -1617,6 +2142,9 @@
       searchInput.addEventListener("input", () => {
         queryText = searchInput.value;
         applyFilters();
+        if (mobileMQ.matches && queryText.trim().length > 0 && contentStart && window.scrollY < window.innerHeight * 0.65) {
+          contentStart.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       });
 
       document.addEventListener("keydown", (e) => {
@@ -1625,9 +2153,22 @@
         }
       });
 
+      syncAccordionUI();
       const activeInit = filtersNav.querySelector(".filter-btn.active");
       requestAnimationFrame(() => positionThumb(activeInit));
-      window.addEventListener("resize", () => positionThumb(filtersNav.querySelector(".filter-btn.active")));
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => positionThumb(filtersNav.querySelector(".filter-btn.active")));
+      }
+      window.addEventListener("resize", () => {
+        syncAccordionUI();
+        positionThumb(filtersNav.querySelector(".filter-btn.active"));
+      });
+      if (mobileMQ.addEventListener) {
+        mobileMQ.addEventListener("change", () => {
+          syncAccordionUI();
+          requestAnimationFrame(() => positionThumb(filtersNav.querySelector(".filter-btn.active")));
+        });
+      }
 
       // ============================================================
       // 2. Apple-style spotlight sheen & subtle 3D tilt on cards
@@ -1680,7 +2221,8 @@
         { fill: "rgba(218, 132, 158, 0.84)", core: "rgba(232, 201, 142, 0.92)" }  // deep rose
       ];
 
-      const MAX_FLOWERS = isTouch ? 120 : 220;
+      const isCompact = isTouch || mobileMQ.matches;
+      const MAX_FLOWERS = isCompact ? 80 : 220;
       const flowers = [];
       const stars = [];
 
@@ -1839,7 +2381,7 @@
 
       // Seed initial flowers + a soft starter pile at the bottom
       resize();
-      const initialCount = isTouch ? 34 : 78;
+      const initialCount = isCompact ? 24 : 78;
       for (let i = 0; i < initialCount; i++) {
         if (i < initialCount * 0.52) {
           const f = createFlower(Math.random() * W, H - 8, false);
@@ -1901,7 +2443,8 @@
         }
 
         // Slowly spawn fresh petals so it keeps feeling alive and dreamy
-        if (!reducedMotion && frame % 52 === 0 && flowers.length < MAX_FLOWERS) {
+        const spawnInterval = isCompact ? 75 : 52;
+        if (!reducedMotion && frame % spawnInterval === 0 && flowers.length < MAX_FLOWERS) {
           flowers.push(createFlower());
         }
 
