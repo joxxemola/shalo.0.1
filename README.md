@@ -5,7 +5,7 @@
 
 Colección de cartas interactivas, poemas, animaciones de flores y experiencias 3D creadas para **Salomé**.
 
-**[Abrir página web de Shalo (GitHub Pages)](https://joxxemola.github.io/shalo.0.1/)**
+**[Abrir página web de Shalo (GitHub Pages)](https://shalo01.vercel.app/)**
 
 </div>
 
