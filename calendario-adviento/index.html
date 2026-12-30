@@ -792,8 +792,10 @@
     .modal-photo {
       display: block;
       width: 100%;
-      max-height: 340px;
-      object-fit: cover;
+      height: auto;
+      max-height: min(60vh, 480px);
+      object-fit: contain;
+      margin: 0 auto;
     }
 
     .modal-message {
@@ -1373,7 +1375,7 @@
         icono: "🎆",
         titulo: "¡Feliz Año Nuevo 2027, mi Shalo!",
         mensaje: "Llegamos al último día del año, mi Shalo.\n\nGracias por cada risa, cada abrazo, cada conversación eterna y por hacer que el 2026 valiera tanto la pena. Admiro demasiado tu corazón y tu entrega en enfermería, y le pido a Diosito un 2027 lleno de salud, calma y sueños cumplidos para ti.\n\nCon todo mi amor hoy y siempre,\nTu Spider-Man.",
-        foto: "", // Para agregar foto: "fotos/dia-31.jpg"
+        foto: "fotos/dia-31.jpg",
         extra: "✨ Esta noche a las 10:00 PM se abre tu sorpresa de fin de año: lee tu carta completa y lanza tus dos deseos en Noche de Linternas 3D.",
         enlace: "../proyectos-3d/linternas-salo/index.html",
         enlaceTexto: "🏮 Abrir Noche de Linternas 3D →",
