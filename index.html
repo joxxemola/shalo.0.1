@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14060d" />
+  <title>Shalo · Un rincón solo para ti</title>
+  <!-- Vista previa para WhatsApp / redes -->
+  <meta name="description" content="Cada carta, cada flor y cada escena hecha con cariño para ti, Salomé. 🌹" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Shalo" />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:title" content="Shalo · Un rincón solo para ti" />
+  <meta property="og:description" content="Cada carta, cada flor y cada escena hecha con cariño para ti, Salomé. 🌹" />
+  <meta property="og:url" content="https://joxxemola.github.io/shalo.0.1/" />
+  <meta property="og:image" content="https://joxxemola.github.io/shalo.0.1/assets/banner-shalo.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Shalo · Un rincón solo para ti" />
+  <meta name="twitter:description" content="Cada carta, cada flor y cada escena hecha con cariño para ti, Salomé. 🌹" />
+  <meta name="twitter:image" content="https://joxxemola.github.io/shalo.0.1/assets/banner-shalo.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Tenor+Sans&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --wine: #250c14;
+      --wine-deep: #11050b;
+      --glass: rgba(34, 12, 21, 0.56);
+      --glass-strong: rgba(44, 16, 28, 0.68);
+      --glass-border: rgba(255, 240, 232, 0.14);
+      --glass-highlight: rgba(255, 245, 238, 0.24);
+      --rose: #e3a6b4;
+      --rose-soft: #f3cdd6;
+      --gold: #cda45e;
+      --gold-bright: #e8c98e;
+      --cream: #f8eee6;
+      --muted: rgba(248, 238, 230, 0.68);
+      --line: rgba(232, 201, 142, 0.24);
+      --line-strong: rgba(232, 201, 142, 0.54);
+      --radius: 26px;
+      --radius-sm: 20px;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 95% 60% at 50% -12%, rgba(132, 44, 70, 0.5), transparent 64%),
+        radial-gradient(ellipse 70% 50% at 12% 38%, rgba(205, 164, 94, 0.1), transparent 60%),
+        radial-gradient(ellipse 75% 55% at 88% 72%, rgba(227, 166, 180, 0.11), transparent 62%),
+        linear-gradient(180deg, var(--wine-deep) 0%, #1b0811 48%, #10040a 100%);
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      overflow-x: hidden;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Interactive flowers + stars canvas (behind UI) */
+    #flower-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Soft top vignette to frame hero cleanly */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 45%, rgba(8, 2, 5, 0.42) 100%);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: min(1080px, 100%);
+      margin: 0 auto;
+      padding: 0 22px 118px;
+    }
+
+    /* Hero */
+    header {
+      text-align: center;
+      padding: 78px 16px 34px;
+      animation: fadeUp 0.9s var(--spring) both;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.64rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      margin-bottom: 20px;
+    }
+
+    .title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(3.3rem, 9.5vw, 5.6rem);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      line-height: 1.02;
+      background: linear-gradient(180deg, #fffaf6 0%, #f5dfd2 60%, #e5be86 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 12px 32px rgba(205, 164, 94, 0.18));
+    }
+
+    .divider {
+      width: 112px;
+      height: 1px;
+      margin: 22px auto;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      position: relative;
+      opacity: 0.85;
+    }
+
+    .divider::after {
+      content: "✦";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--gold-bright);
+      font-size: 0.68rem;
+      padding: 0 9px;
+      background: #1c0912;
+      border-radius: 999px;
+    }
+
+    .subtitle {
+      max-width: 540px;
+      margin: 0 auto;
+      font-size: clamp(1.12rem, 2.5vw, 1.36rem);
+      font-style: italic;
+      color: var(--rose-soft);
+      font-weight: 400;
+    }
+
+    .play-hint {
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(248, 238, 230, 0.52);
+    }
+
+    .play-hint .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 10px var(--gold-bright);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* Apple-style segmented filter pill bar + expandable search */
+    .filters-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 28px 0 46px;
+      animation: fadeUp 0.9s var(--spring) 0.08s both;
+    }
+
+    .filters {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 2px;
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(28, 10, 18, 0.58);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 18px 40px -22px rgba(0, 0, 0, 0.78);
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+
+    .filters.dragging {
+      cursor: grabbing;
+    }
+
+    .filters::-webkit-scrollbar { display: none; }
+
+    .filter-thumb {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(232, 201, 142, 0.3), rgba(227, 166, 180, 0.24));
+      border: 1px solid rgba(232, 201, 142, 0.52);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 6px 18px -8px rgba(232, 201, 142, 0.42);
+      transition: transform 0.4s var(--spring), width 0.4s var(--spring);
+      pointer-events: none;
+    }
+
+    .filters.dragging .filter-thumb {
+      transition: width 0.18s ease;
+    }
+
+    /* Expandable Search Control */
+    .search-shell {
+      display: inline-flex;
+      align-items: center;
+      height: 44px;
+      width: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(28, 10, 18, 0.58);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 18px 40px -22px rgba(0, 0, 0, 0.78);
+      overflow: hidden;
+      transition: width 0.42s var(--spring), border-color 0.25s ease, box-shadow 0.3s ease;
+    }
+
+    .search-shell.open {
+      width: min(290px, calc(100vw - 44px));
+      border-color: var(--line-strong);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 18px 40px -18px rgba(0, 0, 0, 0.8),
+        0 0 22px rgba(232, 201, 142, 0.14);
+    }
+
+    .search-btn {
+      flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      border: none;
+      background: transparent;
+      color: var(--gold-bright);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.25s var(--spring), color 0.2s ease;
+    }
+
+    .search-btn:hover {
+      color: var(--cream);
+      transform: scale(1.06);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.05rem;
+      padding: 0 4px 0 2px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .search-input::placeholder {
+      color: rgba(248, 238, 230, 0.45);
+      font-style: italic;
+    }
+
+    .search-shell.open .search-input {
+      opacity: 1;
+      pointer-events: auto;
+      transition-delay: 0.1s;
+    }
+
+    .search-clear {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      margin-right: 4px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      place-items: center;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .search-shell.open .search-clear {
+      display: grid;
+    }
+
+    .search-clear:hover {
+      color: var(--cream);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Empty search state */
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 52px 20px;
+      border-radius: var(--radius);
+      border: 1px dashed var(--line);
+      background: rgba(28, 10, 18, 0.42);
+      color: var(--rose-soft);
+      font-style: italic;
+      font-size: 1.2rem;
+      margin-bottom: 42px;
+    }
+
+    .empty-state.show {
+      display: block;
+      animation: fadeUp 0.35s var(--spring) both;
+    }
+
+    /* Skeleton Loader */
+    .skeleton-view {
+      transition: opacity 0.42s ease, transform 0.42s var(--spring);
+    }
+
+    .skeleton-view.done {
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      display: none;
+    }
+
+    .content-view {
+      transition: opacity 0.5s ease, transform 0.5s var(--spring);
+    }
+
+    body.is-loading .content-view {
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      position: absolute;
+      width: 100%;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .skel-block {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 240, 232, 0.08);
+      background: rgba(44, 16, 28, 0.42);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .skel-block::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(248, 226, 200, 0.09) 45%,
+        rgba(232, 201, 142, 0.14) 52%,
+        transparent 100%
+      );
+      animation: shimmer 1.35s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      100% { transform: translateX(100%); }
+    }
+
+    .skel-banner { height: 150px; border-radius: var(--radius); margin-bottom: 42px; }
+    .skel-heading { height: 26px; width: 190px; border-radius: 10px; margin-bottom: 20px; }
+    .skel-featured { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 42px; }
+    .skel-featured .skel-block { height: 290px; border-radius: var(--radius); }
+    .skel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 18px; }
+    .skel-grid .skel-block { height: 168px; }
+
+    .search-hidden {
+      display: none !important;
+    }
+
+    .filter-btn {
+      position: relative;
+      z-index: 1;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.66rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.25s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--cream);
+    }
+
+    .filter-btn.active {
+      color: var(--cream);
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 56px;
+      animation: fadeUp 0.8s var(--spring) both;
+    }
+
+    .section.hidden {
+      display: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.5rem, 3.6vw, 2.05rem);
+      font-weight: 500;
+      color: var(--cream);
+      letter-spacing: 0.01em;
+    }
+
+    .section-count {
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      white-space: nowrap;
+      opacity: 0.9;
+    }
+
+    /* Shared Apple liquid-glass surface + cursor sheen */
+    .glass-surface {
+      position: relative;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 20px 44px -22px rgba(0, 0, 0, 0.72);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition:
+        transform 0.42s var(--spring),
+        border-color 0.3s ease,
+        background 0.3s ease,
+        box-shadow 0.42s var(--spring);
+      --mx: 50%;
+      --my: 50%;
+    }
+
+    .glass-surface::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        340px circle at var(--mx) var(--my),
+        rgba(248, 226, 200, 0.14),
+        rgba(227, 166, 180, 0.05) 40%,
+        transparent 72%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .glass-surface:hover::before {
+      opacity: 1;
+    }
+
+    .glass-surface:hover {
+      background: var(--glass-strong);
+      border-color: var(--glass-highlight);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 28px 56px -22px rgba(0, 0, 0, 0.8),
+        0 0 28px rgba(232, 201, 142, 0.12);
+    }
+
+    .glass-surface:active {
+      transform: scale(0.985) !important;
+    }
+
+    /* Highlight Banner (Advent Calendar) */
+    .highlight-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 30px 32px;
+      border-radius: var(--radius);
+      border-color: rgba(232, 201, 142, 0.34);
+    }
+
+    .highlight-content {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+    }
+
+    .highlight-tag {
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .highlight-content h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.65rem, 3.8vw, 2.25rem);
+      font-weight: 600;
+      color: var(--cream);
+      margin-bottom: 8px;
+      line-height: 1.15;
+    }
+
+    .highlight-content p {
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 560px;
+    }
+
+    .highlight-meta {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .highlight-icon {
+      font-size: 2.5rem;
+      filter: drop-shadow(0 6px 18px rgba(232, 201, 142, 0.36));
+    }
+
+    /* Featured 3D grid */
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .featured-card {
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius);
+    }
+
+    .featured-media {
+      position: relative;
+      z-index: 1;
+      display: block;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .featured-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.7s var(--spring);
+    }
+
+    .featured-card:hover .featured-media img {
+      transform: scale(1.05);
+    }
+
+    .featured-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(16, 5, 10, 0.68);
+      border: 1px solid rgba(255, 240, 232, 0.22);
+      color: var(--gold-bright);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+    }
+
+    .featured-body {
+      position: relative;
+      z-index: 1;
+      padding: 22px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+
+    .featured-body h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.48rem;
+      font-weight: 500;
+      color: var(--cream);
+    }
+
+    .featured-body p {
+      font-size: 1.05rem;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .featured-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.64rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(232, 201, 142, 0.34), rgba(227, 166, 180, 0.24));
+      border: 1px solid rgba(232, 201, 142, 0.62);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      color: var(--cream);
+      transition: all 0.28s var(--spring);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, rgba(232, 201, 142, 0.48), rgba(227, 166, 180, 0.34));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 8px 24px -8px rgba(232, 201, 142, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 10px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--rose-soft);
+      transition: all 0.25s var(--spring);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--glass-highlight);
+      color: var(--cream);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Regular cards grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px 22px 20px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-icon {
+      font-size: 1.45rem;
+      line-height: 1;
+      filter: drop-shadow(0 4px 10px rgba(232, 201, 142, 0.25));
+    }
+
+    .card-tag {
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.56rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 201, 142, 0.22);
+      background: rgba(232, 201, 142, 0.07);
+    }
+
+    .card h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.26rem;
+      font-weight: 500;
+      color: var(--cream);
+      margin-bottom: 5px;
+      line-height: 1.25;
+    }
+
+    .card p {
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.42;
+    }
+
+    .card-link {
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--rose);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.28s var(--spring), color 0.25s ease;
+    }
+
+    .card:hover .card-link {
+      color: var(--gold-bright);
+      transform: translateX(4px);
+    }
+
+    /* Floating Apple-style breeze control */
+    .breeze-fab {
+      position: fixed;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-highlight);
+      background: rgba(28, 10, 18, 0.68);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 14px 32px -12px rgba(0, 0, 0, 0.8);
+      color: var(--cream);
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.28s var(--spring), border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .breeze-fab:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-bright);
+      background: rgba(48, 18, 30, 0.78);
+    }
+
+    .breeze-fab:active {
+      transform: scale(0.94);
+    }
+
+    /* Time-locked surprises (unlock Dec 31 at 10:00 PM) */
+    .time-locked {
+      opacity: 0.72;
+      border-color: rgba(232, 201, 142, 0.22) !important;
+      cursor: not-allowed;
+    }
+
+    .time-locked .featured-media img {
+      filter: blur(1.2px) brightness(0.76);
+      transform: scale(1.03);
+    }
+
+    .time-locked:hover .featured-media img {
+      transform: scale(1.03);
+    }
+
+    .time-locked .btn-primary {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(232, 201, 142, 0.34);
+      color: var(--rose-soft);
+      box-shadow: none;
+    }
+
+    .time-locked .card-link {
+      color: var(--gold-bright);
+    }
+
+    @keyframes lockShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .lock-shake {
+      animation: lockShake 0.36s ease;
+    }
+
+    .shalo-toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(26px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      z-index: 80;
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: rgba(26, 9, 17, 0.94);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.05rem;
+      font-style: italic;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s var(--spring);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shalo-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 28px 16px 12px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 1rem;
+      font-style: italic;
+    }
+
+    footer .sig {
+      display: block;
+      margin-top: 6px;
+      font-style: normal;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+
+    @media (max-width: 680px) {
+      .highlight-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 24px 22px;
+      }
+      .highlight-meta {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 38px 6px 18px; }
+      .eyebrow { padding: 5px 12px; font-size: 0.56rem; letter-spacing: 0.24em; margin-bottom: 14px; }
+      .title { font-size: clamp(2.6rem, 12vw, 3.4rem); }
+      .divider { margin: 14px auto; width: 88px; }
+      .subtitle { font-size: 1rem; line-height: 1.42; max-width: 310px; }
+      .play-hint { display: none; }
+
+      .container { padding: 0 14px 96px; }
+      .filters-wrap { margin: 18px 0 28px; gap: 8px; }
+      .filters { padding: 4px; }
+      .filter-thumb { top: 4px; bottom: 4px; left: 4px; }
+      .filter-btn { padding: 8px 12px; font-size: 0.56rem; letter-spacing: 0.14em; }
+      .search-shell { height: 38px; width: 38px; }
+      .search-btn { width: 36px; height: 36px; }
+
+      .section { margin-bottom: 36px; }
+      .section-header {
+        flex-direction: row;
+        align-items: baseline;
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+      }
+      .section-title { font-size: 1.32rem; }
+      .section-count { font-size: 0.54rem; letter-spacing: 0.16em; }
+
+      .highlight-banner { padding: 18px 18px 16px; gap: 14px; border-radius: 20px; }
+      .highlight-tag { font-size: 0.54rem; margin-bottom: 6px; }
+      .highlight-content h3 { font-size: 1.36rem; margin-bottom: 5px; }
+      .highlight-content p { font-size: 0.96rem; line-height: 1.38; }
+      .highlight-icon { font-size: 1.8rem; }
+      .highlight-meta { width: 100%; justify-content: space-between; }
+
+      .featured-grid { grid-template-columns: 1fr; gap: 14px; }
+      .featured-card { border-radius: 20px; }
+      .featured-badge { top: 10px; left: 10px; padding: 4px 10px; font-size: 0.52rem; }
+      .featured-body { padding: 15px 16px 16px; gap: 6px; }
+      .featured-body h3 { font-size: 1.24rem; }
+      .featured-body p {
+        font-size: 0.94rem;
+        line-height: 1.36;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .featured-actions { margin-top: 6px; gap: 8px; }
+      .btn-primary { padding: 9px 15px; font-size: 0.58rem; }
+      .btn-ghost { padding: 8px 12px; font-size: 0.56rem; }
+
+      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+      .card { padding: 15px 14px 13px; gap: 10px; border-radius: 18px; }
+      .card-top { margin-bottom: 8px; }
+      .card-icon { font-size: 1.25rem; }
+      .card-tag { font-size: 0.48rem; padding: 3px 7px; letter-spacing: 0.14em; }
+      .card h3 { font-size: 1.04rem; line-height: 1.2; margin-bottom: 3px; }
+      .card p {
+        font-size: 0.86rem;
+        line-height: 1.32;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .card-link { font-size: 0.54rem; letter-spacing: 0.16em; }
+
+      footer { padding: 22px 12px 10px; font-size: 0.94rem; }
+      .breeze-fab span.text { display: none; }
+      .breeze-fab { padding: 11px 13px; font-size: 0.88rem; }
+    }
+  </style>
+</head>
+<body class="is-loading">
+  <canvas id="flower-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <main class="container">
+    <header>
+      <span class="eyebrow">✦ Un rincón solo para ti</span>
+      <h1 class="title">Shalo</h1>
+      <div class="divider"></div>
+      <p class="subtitle">Cada carta, cada flor y cada escena hecha con cariño para que la abras cuando quieras, Salomé.</p>
+      <div class="play-hint">
+        <span class="dot" aria-hidden="true"></span>
+        <span>Desliza o toca el fondo para jugar con las flores</span>
+      </div>
+    </header>
+
+    <div class="filters-wrap">
+      <nav class="filters" id="filters" aria-label="Filtrar colecciones">
+        <span class="filter-thumb" id="filter-thumb" aria-hidden="true"></span>
+        <button class="filter-btn active" data-filter="all" type="button">Todo</button>
+        <button class="filter-btn" data-filter="adviento" type="button">Adviento</button>
+        <button class="filter-btn" data-filter="3d" type="button">Proyectos 3D</button>
+        <button class="filter-btn" data-filter="cartas" type="button">Cartas</button>
+        <button class="filter-btn" data-filter="flores" type="button">Flores</button>
+      </nav>
+
+      <div class="search-shell" id="search-shell">
+        <button class="search-btn" id="search-toggle" type="button" aria-label="Buscar proyectos" title="Buscar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+        </button>
+        <input class="search-input" id="search-input" type="search" placeholder="Buscar cartas, flores, 3D…" aria-label="Buscar cartas, flores o proyectos 3D" autocomplete="off" />
+        <button class="search-clear" id="search-clear" type="button" aria-label="Cerrar búsqueda">×</button>
+      </div>
+    </div>
+
+    <!-- Skeleton placeholder (reveals into loaded projects) -->
+    <div class="skeleton-view" id="skeleton-view" aria-hidden="true">
+      <div class="skel-block skel-heading"></div>
+      <div class="skel-block skel-banner"></div>
+      <div class="skel-block skel-heading"></div>
+      <div class="skel-featured">
+        <div class="skel-block"></div>
+        <div class="skel-block"></div>
+      </div>
+      <div class="skel-block skel-heading"></div>
+      <div class="skel-grid">
+        <div class="skel-block"></div>
+        <div class="skel-block"></div>
+        <div class="skel-block"></div>
+        <div class="skel-block"></div>
+      </div>
+    </div>
+
+    <div class="empty-state" id="empty-state">
+      No encontré nada con esa búsqueda ✨ Prueba con otra palabra.
+    </div>
+
+    <div class="content-view" id="content-view">
+    <!-- Calendario de Adviento destacado -->
+    <section class="section" data-section="adviento">
+      <div class="section-header">
+        <h2 class="section-title">Especial de Diciembre</h2>
+        <span class="section-count">31 días · día a día</span>
+      </div>
+
+      <article class="highlight-banner glass-surface">
+        <div class="highlight-content">
+          <span class="highlight-tag">1 al 31 de diciembre · Nuevo</span>
+          <h3>Calendario de Adviento</h3>
+          <p>31 casillas que se desbloquean día a día con frases, recuerdos, fotos especiales, vales y sorpresas guardadas automáticamente.</p>
+        </div>
+        <div class="highlight-meta">
+          <span class="highlight-icon" aria-hidden="true">🎄</span>
+          <a class="btn-primary" href="calendario-adviento/index.html">Abrir calendario →</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- Proyectos 3D -->
+    <section class="section" data-section="3d">
+      <div class="section-header">
+        <h2 class="section-title">Proyectos 3D</h2>
+        <span class="section-count">3 experiencias interactivas</span>
+      </div>
+
+      <div class="featured-grid">
+        <article class="featured-card glass-surface time-locked" data-unlock="2026-12-31T22:00:00-05:00" data-unlock-label="Noche de Linternas 3D" data-open-badge="Especial 31 dic · 3D" data-open-cta="Abrir experiencia →">
+          <a class="featured-media" href="proyectos-3d/linternas-salo/index.html" aria-label="Noche de Linternas 3D (se desbloquea el 31 dic a las 10:00 PM)">
+            <img src="assets/preview-linternas-3d.jpg" alt="Vista previa de Noche de Linternas 3D" />
+            <span class="featured-badge lock-badge">🔒 31 dic · 10:00 PM</span>
+          </a>
+          <div class="featured-body">
+            <h3>Noche de Linternas 3D — Para Salo</h3>
+            <p>Linternas flotantes hechas con la palabra "salo", castillo, lago circular y deseos para el 2027.</p>
+            <div class="featured-actions">
+              <a class="btn-primary lock-cta" href="proyectos-3d/linternas-salo/index.html">🔒 31 dic · 10:00 PM</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="featured-card glass-surface">
+          <a class="featured-media" href="proyectos-3d/navidad-salo/index.html" aria-label="Abrir Navidad 3D">
+            <img src="assets/preview-navidad-3d.jpg" alt="Vista previa de Navidad 3D" loading="lazy" />
+            <span class="featured-badge">WebGL · Música</span>
+          </a>
+          <div class="featured-body">
+            <h3>Navidad 3D — Para Salo</h3>
+            <p>Un árbol de Navidad hecho de letras con luces, esferas, estrella giratoria, espiral de "Feliz Navidad", muñeco de nieve, regalos y nieve cayendo.</p>
+            <div class="featured-actions">
+              <a class="btn-primary" href="proyectos-3d/navidad-salo/index.html">Abrir experiencia →</a>
+              <a class="btn-ghost" href="https://github.com/joxxemola/APK_Navidad-Salo" target="_blank" rel="noopener">App Android</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="featured-card glass-surface">
+          <a class="featured-media" href="proyectos-3d/ramo-salo/index.html" aria-label="Abrir Ramo 3D">
+            <img src="assets/preview-ramo-3d.jpg" alt="Vista previa de Ramo 3D" loading="lazy" />
+            <span class="featured-badge">WebGL · Interactivo</span>
+          </a>
+          <div class="featured-body">
+            <h3>Ramo 3D — Salo &amp; Love</h3>
+            <p>Un ramo de flores 3D formado con las palabras "salo" y "love" que puedes rotar, acercar y explorar desde cualquier ángulo.</p>
+            <div class="featured-actions">
+              <a class="btn-primary" href="proyectos-3d/ramo-salo/index.html">Abrir experiencia →</a>
+              <a class="btn-ghost" href="https://github.com/joxxemola/APK_Ramo-de-Salo" target="_blank" rel="noopener">App Android</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Cartas -->
+    <section class="section" data-section="cartas">
+      <div class="section-header">
+        <h2 class="section-title">Cartas y mensajes</h2>
+        <span class="section-count">9 recuerdos</span>
+      </div>
+
+      <div class="cards-grid">
+        <a class="card glass-surface time-locked" href="cartas/Feliz_Ano_2027.html" data-unlock="2026-12-31T22:00:00-05:00" data-unlock-label="Feliz Año Nuevo 2027" data-open-badge="Año Nuevo" data-open-cta="Leer carta →">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">🎆</span>
+              <span class="card-tag lock-badge">🔒 31 dic · 10 PM</span>
+            </div>
+            <h3>Feliz Año Nuevo 2027</h3>
+            <p>Una carta especial despidiendo el 2026 y recibiendo el 2027 juntos.</p>
+          </div>
+          <span class="card-link lock-cta">🔒 31 dic · 10:00 PM</span>
+        </a>
+
+        <a class="card glass-surface" href="cartas/Aniversario.html">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">🥂</span>
+              <span class="card-tag">Especial</span>
+            </div>
+            <h3>Feliz Aniversario</h3>
+            <p>Shalo &amp; Jose: recorrido interactivo con secciones y una sorpresa final.</p>
+          </div>
+          <span class="card-link">Leer carta →</span>
+        </a>
+
+        <a class="card glass-surface" href="cartas/Cumpleanos_Salo_17.html">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">🎂</span>
+              <span class="card-tag">Cumple #17</span>
+            </div>
+            <h3>HBD My Shalo ✨</h3>
+            <p>Una tarjeta especial llena de rosas y buenos deseos para tus 17 años.</p>
+          </div>
+          <span class="card-link">Abrir tarjeta →</span>
+        </a>
+
+        <a class="card glass-surface" href="cartas/Dia_de_la_Novia.html">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">💐</span>
+              <span class="card-tag">Dedicatoria</span>
+            </div>
+            <h3>Día de la Novia</h3>
+            <p>Un mensaje dedicado especialmente a ti en el Día de la Novia.</p>
+          </div>
+          <span class="card-link">Leer carta →</span>
+        </a>
+
+        <a class="card glass-surface" href="cartas/Amor_y_Amistad_2026.html">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">💌</span>
+              <span class="card-tag">2026</span>
+            </div>
+            <h3>Amor y Amistad 2026</h3>
+            <p>Edición 2026 celebrando el día del Amor y la Amistad.</p>
+          </div>
+          <span class="card-link">Leer carta →</span>
+        </a>
+
+        <a class="card glass-surface" href="cartas/Amor_y_Amistad.html">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">🌹</span>
+              <span class="card-tag">Carta</span>
+            </div>
+            <h3>Amor y Amistad</h3>
+            <p>Nuestra primera carta dedicada al día del Amor y la Amistad.</p>
+          </div>
+          <span class="card-link">Leer carta →</span>
+        </a>
+
+        <a class="card glass-surface" href="cartas/Salo_ICFES.html">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">📚</span>
+              <span class="card-tag">Ánimo</span>
+            </div>
+            <h3>Carta para el ICFES</h3>
+            <p>Palabras de apoyo y confianza para recordarte lo capaz que eres.</p>
+          </div>
+          <span class="card-link">Leer carta →</span>
+        </a>
+
+        <a class="card glass-surface" href="cartas/Buenas_Noches.html">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">🌙</span>
+              <span class="card-tag">Noche</span>
+            </div>
+            <h3>Noche Estrellada</h3>
+            <p>Un cielo lleno de estrellas fugaces, luna y mensajes de buenas noches.</p>
+          </div>
+          <span class="card-link">Ver cielo →</span>
+        </a>
+
+        <a class="card glass-surface" href="cartas/Poemas.html">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">📖</span>
+              <span class="card-tag">Poemas</span>
+            </div>
+            <h3>Cuaderno de poemas</h3>
+            <p>Versos y poemas guardados en un solo lugar para ti.</p>
+          </div>
+          <span class="card-link">Abrir cuaderno →</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Flores -->
+    <section class="section" data-section="flores">
+      <div class="section-header">
+        <h2 class="section-title">Flores y animaciones</h2>
+        <span class="section-count">5 jardines</span>
+      </div>
+
+      <div class="cards-grid">
+        <a class="card glass-surface" href="flores/Tulipan_3D.html">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">🌷</span>
+              <span class="card-tag">3D ASCII</span>
+            </div>
+            <h3>Tulipán 3D</h3>
+            <p>Un tulipán tridimensional animado hecho con caracteres y luz.</p>
+          </div>
+          <span class="card-link">Ver tulipán →</span>
+        </a>
+
+        <a class="card glass-surface" href="flores/Flores_Amarillas_2026_v2.html">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">🌼</span>
+              <span class="card-tag">2026 · v2</span>
+            </div>
+            <h3>Flores Amarillas 2026</h3>
+            <p>Segunda edición 2026 de flores amarillas dedicada a mi Shalo.</p>
+          </div>
+          <span class="card-link">Ver flores →</span>
+        </a>
+
+        <a class="card glass-surface" href="flores/Flores_Amarillas_2026.html">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">🌻</span>
+              <span class="card-tag">2026</span>
+            </div>
+            <h3>Mi Shalo 🌼</h3>
+            <p>Primera edición 2026 de flores amarillas animadas.</p>
+          </div>
+          <span class="card-link">Ver flores →</span>
+        </a>
+
+        <a class="card glass-surface" href="flores/Flores_Amarillas.html">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">💛</span>
+              <span class="card-tag">Clásico</span>
+            </div>
+            <h3>Flores Amarillas</h3>
+            <p>El primer detalle de flores amarillas hecho para Salo.</p>
+          </div>
+          <span class="card-link">Ver flores →</span>
+        </a>
+
+        <a class="card glass-surface" href="flores/Flores_Completo.html">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">✨</span>
+              <span class="card-tag">Animación</span>
+            </div>
+            <h3>Jardín de Flores</h3>
+            <p>Escena completa de flores animadas sobre la noche.</p>
+          </div>
+          <span class="card-link">Ver jardín →</span>
+        </a>
+      </div>
+    </section>
+
+    </div>
+
+    <footer>
+      Hecho con amor, solo para Salomé.
+      <span class="sig">Shalo &amp; Jose</span>
+    </footer>
+  </main>
+
+  <div class="shalo-toast" id="shalo-toast" role="status" aria-live="polite"></div>
+
+  <button class="breeze-fab" id="breeze-btn" type="button" aria-label="Lanzar una brisa a las flores" title="Lanzar una brisa">
+    <span aria-hidden="true">🌬️</span>
+    <span class="text">Brisa</span>
+  </button>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 0. Skeleton loader reveal
+      // ============================================================
+      const skeletonView = document.getElementById("skeleton-view");
+      window.addEventListener("load", () => {
+        setTimeout(() => {
+          document.body.classList.remove("is-loading");
+          skeletonView.classList.add("done");
+          requestAnimationFrame(() => positionThumb(filtersNav.querySelector(".filter-btn.active")));
+        }, 620);
+      });
+
+      // Fallback in case load already fired
+      setTimeout(() => {
+        if (document.body.classList.contains("is-loading")) {
+          document.body.classList.remove("is-loading");
+          skeletonView.classList.add("done");
+          requestAnimationFrame(() => positionThumb(filtersNav.querySelector(".filter-btn.active")));
+        }
+      }, 1500);
+
+      // ============================================================
+      // 0B. Time-lock gate (Dec 31 2026 at 10:00 PM Colombia GMT-5)
+      // ============================================================
+      const toastEl = document.getElementById("shalo-toast");
+      let toastTimer = null;
+      const lockedItems = Array.from(document.querySelectorAll("[data-unlock]"));
+
+      function formatCountdown(ms) {
+        const totalMinutes = Math.max(1, Math.ceil(ms / 60000));
+        const days = Math.floor(totalMinutes / 1440);
+        const hours = Math.floor((totalMinutes % 1440) / 60);
+        const mins = totalMinutes % 60;
+        const parts = [];
+        if (days > 0) parts.push(`${days}d`);
+        if (hours > 0 || days > 0) parts.push(`${hours}h`);
+        parts.push(`${mins}m`);
+        return parts.join(" ");
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+      }
+
+      function updateTimeLocks() {
+        const now = Date.now();
+        lockedItems.forEach(item => {
+          const unlockMs = new Date(item.dataset.unlock).getTime();
+          const unlocked = now >= unlockMs;
+          item.classList.toggle("time-locked", !unlocked);
+          if (unlocked) {
+            const badge = item.querySelector(".lock-badge");
+            if (badge && item.dataset.openBadge) badge.textContent = item.dataset.openBadge;
+            const cta = item.querySelector(".lock-cta");
+            if (cta && item.dataset.openCta) cta.textContent = item.dataset.openCta;
+          }
+        });
+      }
+
+      lockedItems.forEach(item => {
+        item.addEventListener("click", (e) => {
+          const unlockMs = new Date(item.dataset.unlock).getTime();
+          if (Date.now() < unlockMs) {
+            e.preventDefault();
+            e.stopPropagation();
+            item.classList.remove("lock-shake");
+            void item.offsetWidth;
+            item.classList.add("lock-shake");
+            const remaining = formatCountdown(unlockMs - Date.now());
+            showToast(`${item.dataset.unlockLabel} se desbloquea el 31 dic a las 10:00 PM ✨ (faltan ${remaining})`);
+          }
+        });
+      });
+
+      updateTimeLocks();
+      setInterval(updateTimeLocks, 30000);
+
+      // ============================================================
+      // 1. Segmented filter bar (clickable + swipeable/draggable pill)
+      //    + expandable Apple-style search
+      // ============================================================
+      const filtersNav = document.getElementById("filters");
+      const thumb = document.getElementById("filter-thumb");
+      const buttons = Array.from(document.querySelectorAll(".filter-btn"));
+      const sections = Array.from(document.querySelectorAll(".section[data-section]"));
+      const searchShell = document.getElementById("search-shell");
+      const searchToggle = document.getElementById("search-toggle");
+      const searchInput = document.getElementById("search-input");
+      const searchClear = document.getElementById("search-clear");
+      const emptyState = document.getElementById("empty-state");
+
+      let activeFilter = "all";
+      let queryText = "";
+
+      function getNavOffset(el) {
+        const navRect = filtersNav.getBoundingClientRect();
+        const elRect = el.getBoundingClientRect();
+        return {
+          left: elRect.left - navRect.left + filtersNav.scrollLeft - 5,
+          width: elRect.width,
+          center: elRect.left + elRect.width / 2
+        };
+      }
+
+      function positionThumb(btn) {
+        if (!btn) return;
+        const { left, width } = getNavOffset(btn);
+        thumb.style.width = `${width}px`;
+        thumb.style.transform = `translateX(${left}px)`;
+      }
+
+      function applyFilters() {
+        const q = queryText.trim().toLowerCase();
+        let totalVisible = 0;
+
+        sections.forEach(sec => {
+          const matchesTab = activeFilter === "all" || sec.dataset.section === activeFilter;
+          const items = sec.querySelectorAll(".highlight-banner, .featured-card, .card");
+          let sectionVisible = 0;
+
+          items.forEach(item => {
+            const haystack = item.textContent.toLowerCase();
+            const matchesSearch = !q || haystack.includes(q);
+            const showItem = matchesTab && matchesSearch;
+            item.classList.toggle("search-hidden", !showItem);
+            if (showItem) sectionVisible++;
+          });
+
+          sec.classList.toggle("hidden", sectionVisible === 0);
+          totalVisible += sectionVisible;
+        });
+
+        emptyState.classList.toggle("show", totalVisible === 0);
+      }
+
+      function setActiveButton(btn) {
+        if (!btn) return;
+        activeFilter = btn.dataset.filter;
+        buttons.forEach(b => b.classList.toggle("active", b === btn));
+        positionThumb(btn);
+        applyFilters();
+      }
+
+      buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (dragMoved) return;
+          setActiveButton(btn);
+        });
+      });
+
+      // Drag / swipe the segmented pill thumb across tabs
+      let isDraggingTab = false;
+      let dragMoved = false;
+      let dragStartX = 0;
+      let dragStartThumbLeft = 0;
+
+      filtersNav.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        isDraggingTab = true;
+        dragMoved = false;
+        dragStartX = e.clientX;
+        const currentBtn = filtersNav.querySelector(".filter-btn.active") || buttons[0];
+        dragStartThumbLeft = getNavOffset(currentBtn).left;
+        filtersNav.classList.add("dragging");
+        filtersNav.setPointerCapture(e.pointerId);
+      });
+
+      filtersNav.addEventListener("pointermove", (e) => {
+        if (!isDraggingTab) return;
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 6) dragMoved = true;
+        if (!dragMoved) return;
+
+        const first = getNavOffset(buttons[0]);
+        const last = getNavOffset(buttons[buttons.length - 1]);
+        const maxLeft = last.left;
+        const clamped = Math.max(first.left, Math.min(maxLeft, dragStartThumbLeft + dx));
+        thumb.style.transform = `translateX(${clamped}px)`;
+
+        // Find nearest tab to thumb center
+        const thumbCenter = filtersNav.getBoundingClientRect().left + 5 + clamped + thumb.offsetWidth / 2 - filtersNav.scrollLeft;
+        let closest = buttons[0];
+        let bestDist = Infinity;
+        buttons.forEach(b => {
+          const dist = Math.abs(getNavOffset(b).center - thumbCenter);
+          if (dist < bestDist) {
+            bestDist = dist;
+            closest = b;
+          }
+        });
+        thumb.style.width = `${closest.getBoundingClientRect().width}px`;
+        buttons.forEach(b => b.classList.toggle("active", b === closest));
+      });
+
+      function endTabDrag() {
+        if (!isDraggingTab) return;
+        isDraggingTab = false;
+        filtersNav.classList.remove("dragging");
+        const targetBtn = filtersNav.querySelector(".filter-btn.active") || buttons[0];
+        if (dragMoved) {
+          setActiveButton(targetBtn);
+          setTimeout(() => { dragMoved = false; }, 60);
+        } else {
+          positionThumb(targetBtn);
+        }
+      }
+
+      filtersNav.addEventListener("pointerup", endTabDrag);
+      filtersNav.addEventListener("pointercancel", endTabDrag);
+
+      // Expandable search logic
+      function openSearch() {
+        searchShell.classList.add("open");
+        setTimeout(() => searchInput.focus(), 140);
+      }
+
+      function closeSearch() {
+        queryText = "";
+        searchInput.value = "";
+        searchShell.classList.remove("open");
+        applyFilters();
+        requestAnimationFrame(() => positionThumb(filtersNav.querySelector(".filter-btn.active")));
+      }
+
+      searchToggle.addEventListener("click", () => {
+        if (searchShell.classList.contains("open")) {
+          searchInput.focus();
+        } else {
+          openSearch();
+        }
+      });
+
+      searchClear.addEventListener("click", closeSearch);
+
+      searchInput.addEventListener("input", () => {
+        queryText = searchInput.value;
+        applyFilters();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && searchShell.classList.contains("open")) {
+          closeSearch();
+        }
+      });
+
+      const activeInit = filtersNav.querySelector(".filter-btn.active");
+      requestAnimationFrame(() => positionThumb(activeInit));
+      window.addEventListener("resize", () => positionThumb(filtersNav.querySelector(".filter-btn.active")));
+
+      // ============================================================
+      // 2. Apple-style spotlight sheen & subtle 3D tilt on cards
+      // ============================================================
+      const isTouch = window.matchMedia("(pointer: coarse)").matches;
+      const surfaces = document.querySelectorAll(".glass-surface");
+
+      surfaces.forEach(el => {
+        el.addEventListener("pointermove", (e) => {
+          const r = el.getBoundingClientRect();
+          const x = e.clientX - r.left;
+          const y = e.clientY - r.top;
+          el.style.setProperty("--mx", `${x}px`);
+          el.style.setProperty("--my", `${y}px`);
+          if (!isTouch && e.pointerType === "mouse") {
+            const rx = ((y / r.height) - 0.5) * -4.2;
+            const ry = ((x / r.width) - 0.5) * 4.2;
+            el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+          }
+        });
+
+        el.addEventListener("pointerleave", () => {
+          el.style.transform = "";
+        });
+      });
+
+      // ============================================================
+      // 3. Interactive piling flowers & stars canvas
+      //    - Gentle falling blossoms & petals
+      //    - Soft pile along the bottom edge of the screen
+      //    - Mouse / finger breeze lifts & scatters flowers
+      //    - Tap / click empty space blooms a new burst of flowers
+      // ============================================================
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const canvas = document.getElementById("flower-canvas");
+      const ctx = canvas.getContext("2d");
+
+      let W = 0;
+      let H = 0;
+      let DPR = 1;
+      const BIN_SIZE = 10;
+      let bins = [];
+      let numBins = 0;
+
+      const PALETTE = [
+        { fill: "rgba(243, 205, 214, 0.88)", core: "rgba(232, 201, 142, 0.92)" }, // blush
+        { fill: "rgba(227, 166, 180, 0.86)", core: "rgba(248, 238, 230, 0.9)" },  // rose
+        { fill: "rgba(232, 201, 142, 0.82)", core: "rgba(255, 248, 232, 0.95)" }, // gold
+        { fill: "rgba(248, 238, 230, 0.82)", core: "rgba(227, 166, 180, 0.88)" }, // ivory
+        { fill: "rgba(218, 132, 158, 0.84)", core: "rgba(232, 201, 142, 0.92)" }  // deep rose
+      ];
+
+      const MAX_FLOWERS = isTouch ? 120 : 220;
+      const flowers = [];
+      const stars = [];
+
+      const pointer = {
+        x: -9999,
+        y: -9999,
+        vx: 0,
+        vy: 0,
+        active: false,
+        lastMove: 0
+      };
+
+      function initStars() {
+        stars.length = 0;
+        const count = Math.min(60, Math.floor((W * H) / 18000));
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * H * 0.85,
+            r: 0.7 + Math.random() * 1.4,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.008 + Math.random() * 0.018
+          });
+        }
+      }
+
+      function resetBins() {
+        numBins = Math.max(1, Math.ceil(W / BIN_SIZE));
+        bins = new Float32Array(numBins);
+      }
+
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        resetBins();
+        // Rebuild pile gently on resize
+        flowers.forEach(f => {
+          f.settled = false;
+          if (f.y > H - 10) f.y = H - 20 - Math.random() * 60;
+        });
+        initStars();
+      }
+
+      function getPileTop(x) {
+        const idx = Math.max(0, Math.min(numBins - 1, Math.floor(x / BIN_SIZE)));
+        return H - bins[idx];
+      }
+
+      function addPileHeight(x, amount) {
+        const idx = Math.max(0, Math.min(numBins - 1, Math.floor(x / BIN_SIZE)));
+        const maxPile = Math.min(120, H * 0.16);
+        // Spread gently to neighbors for organic mound shape
+        const weights = [0.22, 0.55, 1, 0.55, 0.22];
+        for (let k = -2; k <= 2; k++) {
+          const j = idx + k;
+          if (j >= 0 && j < numBins) {
+            bins[j] = Math.min(maxPile, bins[j] + amount * weights[k + 2]);
+          }
+        }
+      }
+
+      function erodePileAt(x, radius, strength) {
+        const center = Math.floor(x / BIN_SIZE);
+        const span = Math.ceil(radius / BIN_SIZE);
+        for (let j = Math.max(0, center - span); j <= Math.min(numBins - 1, center + span); j++) {
+          const d = Math.abs(j - center) / Math.max(1, span);
+          bins[j] = Math.max(0, bins[j] - strength * (1 - d * d));
+        }
+      }
+
+      function createFlower(x, y, burst = false) {
+        const isBlossom = Math.random() < 0.44;
+        const size = isBlossom ? (6 + Math.random() * 6.5) : (5 + Math.random() * 5.5);
+        const palette = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+        const angle = Math.random() * Math.PI * 2;
+        const speed = burst ? (0.9 + Math.random() * 1.9) : 0;
+        const dir = Math.random() * Math.PI * 2;
+        return {
+          x: x ?? Math.random() * W,
+          y: y ?? -20 - Math.random() * H * 0.4,
+          vx: burst ? Math.cos(dir) * speed : (Math.random() - 0.5) * 0.28,
+          vy: burst ? Math.sin(dir) * speed - 0.75 : (0.28 + Math.random() * 0.36),
+          size,
+          rot: angle,
+          vrot: (Math.random() - 0.5) * 0.018,
+          swayPhase: Math.random() * Math.PI * 2,
+          swayAmp: 0.45 + Math.random() * 0.65,
+          swaySpeed: 0.008 + Math.random() * 0.011,
+          isBlossom,
+          palette,
+          settled: false,
+          pileBin: -1,
+          pileAdd: size * 0.42
+        };
+      }
+
+      function spawnBloom(x, y, count = 9) {
+        for (let i = 0; i < count; i++) {
+          if (flowers.length >= MAX_FLOWERS) {
+            // Recycle the oldest settled flower to keep FPS silky
+            const idx = flowers.findIndex(f => f.settled);
+            flowers.splice(idx !== -1 ? idx : 0, 1);
+          }
+          flowers.push(createFlower(x, y, true));
+        }
+      }
+
+      function drawFlower(f) {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.fillStyle = f.palette.fill;
+
+        if (f.isBlossom) {
+          // Clean 5-petal blossom
+          const r = f.size;
+          for (let i = 0; i < 5; i++) {
+            ctx.save();
+            ctx.rotate((Math.PI * 2 * i) / 5);
+            ctx.beginPath();
+            ctx.ellipse(0, -r * 0.52, r * 0.34, r * 0.52, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.fillStyle = f.palette.core;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Soft curved petal
+          const r = f.size;
+          ctx.beginPath();
+          ctx.moveTo(0, -r);
+          ctx.bezierCurveTo(r * 0.85, -r * 0.45, r * 0.72, r * 0.65, 0, r * 0.95);
+          ctx.bezierCurveTo(-r * 0.72, r * 0.65, -r * 0.85, -r * 0.45, 0, -r);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function triggerGlobalBreeze() {
+        for (let j = 0; j < numBins; j++) bins[j] = 0;
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        flowers.forEach(f => {
+          f.settled = false;
+          f.vy = -(1.5 + Math.random() * 2.4);
+          f.vx = dir * (0.9 + Math.random() * 2.1) + (Math.random() - 0.5) * 0.9;
+          f.vrot = (Math.random() - 0.5) * 0.07;
+        });
+        spawnBloom(W * (0.25 + Math.random() * 0.5), H * 0.68, 12);
+      }
+
+      // Seed initial flowers + a soft starter pile at the bottom
+      resize();
+      const initialCount = isTouch ? 34 : 78;
+      for (let i = 0; i < initialCount; i++) {
+        if (i < initialCount * 0.52) {
+          const f = createFlower(Math.random() * W, H - 8, false);
+          f.settled = true;
+          f.y = getPileTop(f.x) - f.size * 0.3;
+          addPileHeight(f.x, f.pileAdd);
+          flowers.push(f);
+        } else {
+          flowers.push(createFlower(Math.random() * W, Math.random() * H * 0.85, false));
+        }
+      }
+
+      // Pointer & touch listeners (passive so scrolling stays native & smooth)
+      function updatePointer(x, y) {
+        if (pointer.active) {
+          pointer.vx = Math.max(-18, Math.min(18, x - pointer.x));
+          pointer.vy = Math.max(-18, Math.min(18, y - pointer.y));
+        }
+        pointer.x = x;
+        pointer.y = y;
+        pointer.active = true;
+        pointer.lastMove = performance.now();
+      }
+
+      window.addEventListener("pointermove", (e) => {
+        updatePointer(e.clientX, e.clientY);
+      }, { passive: true });
+
+      window.addEventListener("pointerleave", () => {
+        pointer.active = false;
+        pointer.vx = 0;
+        pointer.vy = 0;
+      });
+
+      window.addEventListener("pointerdown", (e) => {
+        updatePointer(e.clientX, e.clientY);
+        // Only spawn a bloom burst when tapping/clicking background (not cards/buttons)
+        if (!e.target.closest("a, button, .glass-surface, .filters")) {
+          spawnBloom(e.clientX, e.clientY, isTouch ? 8 : 10);
+        }
+      }, { passive: true });
+
+      document.getElementById("breeze-btn").addEventListener("click", triggerGlobalBreeze);
+      window.addEventListener("resize", resize);
+
+      let frame = 0;
+      function tick() {
+        frame++;
+        ctx.clearRect(0, 0, W, H);
+
+        // Twinkling stars
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const alpha = 0.2 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase + frame * s.speed));
+          ctx.fillStyle = `rgba(232, 201, 142, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Slowly spawn fresh petals so it keeps feeling alive and dreamy
+        if (!reducedMotion && frame % 52 === 0 && flowers.length < MAX_FLOWERS) {
+          flowers.push(createFlower());
+        }
+
+        const now = performance.now();
+        const breezeActive = pointer.active && (now - pointer.lastMove < 180);
+        const breezeRadius = isTouch ? 92 : 115;
+        const breezeR2 = breezeRadius * breezeRadius;
+
+        if (breezeActive && pointer.y > H - 180) {
+          erodePileAt(pointer.x, breezeRadius * 0.75, 0.9);
+        }
+
+        for (let i = 0; i < flowers.length; i++) {
+          const f = flowers[i];
+
+          // Mouse / finger repulsion field
+          if (breezeActive) {
+            const dx = f.x - pointer.x;
+            const dy = f.y - pointer.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < breezeR2 && d2 > 0.01) {
+              const dist = Math.sqrt(d2);
+              const force = (1 - dist / breezeRadius);
+              f.settled = false;
+              f.vx += (dx / dist) * force * 0.95 + pointer.vx * force * 0.09;
+              f.vy += (dy / dist) * force * 0.95 + pointer.vy * force * 0.08 - force * 0.55;
+              f.vrot += (Math.random() - 0.5) * 0.03 * force;
+            }
+          }
+
+          if (!f.settled && !reducedMotion) {
+            f.swayPhase += f.swaySpeed;
+            f.vx += Math.sin(f.swayPhase) * 0.018 * f.swayAmp;
+            f.vy += 0.011; // extra-soft drifting gravity
+            f.vx *= 0.986;
+            f.vy = Math.min(1.45, f.vy * 0.99);
+            f.vrot *= 0.988;
+
+            f.x += f.vx;
+            f.y += f.vy;
+            f.rot += f.vrot;
+
+            // Wrap horizontally
+            if (f.x < -20) f.x = W + 20;
+            if (f.x > W + 20) f.x = -20;
+
+            // Settle onto the bottom pile
+            const floorY = getPileTop(f.x) - f.size * 0.25;
+            if (f.y >= floorY && f.vy > 0) {
+              f.y = floorY;
+              f.vx = 0;
+              f.vy = 0;
+              f.vrot = 0;
+              f.settled = true;
+              addPileHeight(f.x, f.pileAdd);
+            }
+          }
+
+          drawFlower(f);
+        }
+
+        // Dampen pointer velocity
+        pointer.vx *= 0.8;
+        pointer.vy *= 0.8;
+
+        requestAnimationFrame(tick);
+      }
+
+      tick();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Noche de Linternas 3D — Para Salo</title>
+
+  <!-- Vista previa para WhatsApp / redes -->
+  <meta name="description" content="Escena 3D hecha completamente con la palabra 'salo': bote con Salo y Jose, castillo de cuento, lago circular y linternas que se encienden y suben al lanzar un deseo. ✨🏮" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Shalo" />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:title" content="Noche de Linternas 3D · Para Salo" />
+  <meta property="og:description" content="Escena 3D hecha completamente con la palabra 'salo'. ✨🏮" />
+  <meta property="og:url" content="https://joxxemola.github.io/shalo.0.1/proyectos-3d/linternas-salo/" />
+  <meta property="og:image" content="https://joxxemola.github.io/shalo.0.1/assets/preview-linternas-3d.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Noche de Linternas 3D · Para Salo" />
+  <meta name="twitter:description" content="Escena 3D hecha completamente con la palabra 'salo'. ✨🏮" />
+  <meta name="twitter:image" content="https://joxxemola.github.io/shalo.0.1/assets/preview-linternas-3d.jpg" />
+
+  <style>
+    :root {
+      --bg: #000000;
+      --fg: rgba(255, 250, 240, 0.94);
+      --muted: rgba(255, 236, 200, 0.6);
+      --glass: rgba(14, 11, 22, 0.74);
+      --border: rgba(255, 220, 152, 0.2);
+      --accent: #ffbe5c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: Consolas, "SF Mono", "JetBrains Mono", Menlo, "Courier New", monospace;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    #gl-canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #gl-canvas:active { cursor: grabbing; }
+
+    .hud-top {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: max(14px, env(safe-area-inset-left));
+      right: max(14px, env(safe-area-inset-right));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.45s ease;
+    }
+
+    .hud-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .hud-badge {
+      pointer-events: auto;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 11px;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: calc(100vw - 180px);
+    }
+
+    .hud-badge .dot {
+      width: 6px;
+      height: 6px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .dedication {
+      position: fixed;
+      top: calc(max(14px, env(safe-area-inset-top)) + 44px);
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+      z-index: 9;
+      width: min(92vw, 520px);
+      font-family: Georgia, "Times New Roman", serif;
+      transition: opacity 0.45s ease;
+      animation: dedicationIn 2.2s ease 0.8s both;
+    }
+
+    .dedication .title {
+      display: block;
+      font-size: clamp(0.84rem, 2.5vw, 1.05rem);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255, 248, 232, 0.94);
+      text-shadow: 0 0 12px rgba(255, 194, 92, 0.52);
+    }
+
+    .dedication .title b {
+      color: #ffe6a8;
+      font-weight: 600;
+    }
+
+    .dedication .line {
+      display: block;
+      width: 68px;
+      height: 1px;
+      margin: 7px auto;
+      background: linear-gradient(90deg, transparent, rgba(255, 214, 138, 0.78), transparent);
+    }
+
+    .dedication .tx {
+      display: block;
+      font-size: clamp(0.76rem, 2vw, 0.92rem);
+      font-style: italic;
+      color: rgba(244, 226, 250, 0.78);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+    }
+
+    @keyframes dedicationIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(max(14px, env(safe-area-inset-top)) + 114px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(24, 14, 34, 0.86);
+      border: 1px solid rgba(255, 218, 144, 0.45);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 11px;
+      letter-spacing: 0.03em;
+      color: #ffe8b0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      z-index: 15;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hud-bottom {
+      position: fixed;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+      pointer-events: none;
+      width: min(96vw, 680px);
+      transition: opacity 0.45s ease;
+    }
+
+    .hud-hint {
+      font-size: 10.5px;
+      letter-spacing: 0.03em;
+      color: rgba(255, 240, 210, 0.48);
+      text-align: center;
+    }
+
+    .hud-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      pointer-events: auto;
+    }
+
+    .btn, .toggle-ui-btn {
+      text-decoration: none;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 11px;
+      color: var(--fg);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.22s ease;
+    }
+
+    .btn:hover, .toggle-ui-btn:hover {
+      background: rgba(255, 190, 92, 0.16);
+      border-color: rgba(255, 224, 152, 0.55);
+    }
+
+    .btn.active {
+      background: rgba(255, 190, 92, 0.24);
+      border-color: rgba(255, 224, 152, 0.72);
+      color: #fff8e6;
+      box-shadow: 0 0 14px rgba(255, 184, 78, 0.28);
+    }
+
+    .btn.wish {
+      background: linear-gradient(135deg, rgba(255, 228, 152, 0.94), rgba(255, 174, 76, 0.94));
+      border-color: rgba(255, 248, 222, 0.95);
+      color: #1c0f16;
+      font-weight: 700;
+      box-shadow: 0 0 22px rgba(255, 184, 78, 0.42);
+    }
+
+    .btn.wish:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    .ui-hidden .hud-badge,
+    .ui-hidden .hud-bottom,
+    .ui-hidden .back-btn,
+    .ui-hidden .dedication {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 560px) {
+      .hud-badge { display: none; }
+      .hud-top { justify-content: flex-end; }
+      .hud-hint { display: none; }
+      .btn { padding: 7px 11px; font-size: 10.5px; }
+      .dedication { top: calc(max(14px, env(safe-area-inset-top)) + 42px); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gl-canvas"></canvas>
+
+  <div class="hud-top">
+    <div class="hud-badge">
+      <span class="dot"></span>
+      <span>noche de linternas 3d · "salo"</span>
+    </div>
+    <div class="hud-top-right">
+      <a class="toggle-ui-btn back-btn" href="../../index.html" aria-label="Volver a Shalo">← Shalo</a>
+      <button class="toggle-ui-btn" id="btn-ui" type="button" title="Ocultar o mostrar controles (tecla H)">Ocultar UI</button>
+    </div>
+  </div>
+
+  <div class="dedication" aria-label="Dedicatoria de Año Nuevo para Salo">
+    <span class="title">Feliz Año Nuevo · Para <b>Salo</b></span>
+    <span class="line"></span>
+    <span class="tx">Que cada deseo que suba hoy nos encuentre siempre juntos</span>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    ✨ Las linternas se encienden y suben por ti, Salo
+  </div>
+
+  <div class="hud-bottom">
+    <div class="hud-hint" id="hud-hint">Oprime "Lanzar deseo" para soltar las dos linternas desde el bote</div>
+    <div class="hud-controls">
+      <button class="btn wish" id="btn-wish" type="button">✨ Lanzar deseo</button>
+      <button class="btn" id="btn-replay" type="button">↺ Reiniciar</button>
+      <button class="btn active" id="btn-tour" type="button">✦ Zoom auto</button>
+      <button class="btn active" id="btn-spin" type="button">⟳ Rotar</button>
+      <button class="btn" id="btn-macro" type="button">🔍 Ver palabras</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("gl-canvas");
+
+      // ============================================================
+      // 1. MATH HELPERS & DETERMINISTIC RNG
+      // ============================================================
+      function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+      function mix(a, b, t) { return a + (b - a) * t; }
+      function mixRGB(c1, c2, t) {
+        return [mix(c1[0], c2[0], t), mix(c1[1], c2[1], t), mix(c1[2], c2[2], t)];
+      }
+      function norm3(v) {
+        const l = Math.hypot(v[0], v[1], v[2]) || 1;
+        return [v[0] / l, v[1] / l, v[2] / l];
+      }
+      function cross3(a, b) {
+        return [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0]
+        ];
+      }
+
+      let seed = 31122026;
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      }
+      function randRange(a, b) { return a + rand() * (b - a); }
+
+      // ============================================================
+      // 2. GLYPH PARTICLE BUFFERS (100% "salo" typography, high density)
+      //    group:
+      //      0 = boat, stern lantern, castle, flora (bobs gently on boat)
+      //      1 = circular lake disc (ripples + golden reflections)
+      //      2 = sky lanterns (wait dimly at water, ignite & rise on "Lanzar deseo")
+      //      3 = clouds & stars (twilight blue/violet swirl)
+      //      4 = Jose & Salo seated (synced cleanly with boat bob)
+      // ============================================================
+      const FIRST_CHAR = 32;
+      const WORD = "salo";
+      const posArr = [];
+      const normArr = [];
+      const colArr = [];
+      const charArr = [];
+      const sizeArr = [];
+      const groupArr = [];
+      const delayArr = [];
+      const metaArr = []; // x=phase, y=speed/riseHeight, z=swayAmp
+
+      function charToIndex(ch) {
+        if (!ch || typeof ch !== "string") return 0;
+        const code = ch.charCodeAt(0);
+        if (code < FIRST_CHAR || code >= FIRST_CHAR + 95) return 0;
+        return code - FIRST_CHAR;
+      }
+
+      function wordChar(i) {
+        return WORD[((Math.floor(i) % WORD.length) + WORD.length) % WORD.length];
+      }
+
+      function pushPoint(p, n, col, ch, size, group, delay, phase = 0, speed = 0, sway = 0) {
+        posArr.push(p[0], p[1], p[2]);
+        normArr.push(n[0], n[1], n[2]);
+        colArr.push(col[0], col[1], col[2]);
+        charArr.push(charToIndex(ch));
+        sizeArr.push(size);
+        groupArr.push(group);
+        delayArr.push(delay);
+        metaArr.push(phase, speed, sway);
+      }
+
+      const reflectionSources = [];
+      const WATER_Y = -1.72;
+
+      // ============================================================
+      // 3. SCENE BUILDERS
+      // ============================================================
+
+      // 3A. Dense Wooden Gondola Boat (sweeping stern on left & bow on right)
+      function buildBoat() {
+        const woodDark = [0.28, 0.14, 0.10];
+        const woodMid  = [0.58, 0.30, 0.19];
+        const woodLit  = [0.88, 0.52, 0.30];
+        const trimGold = [0.98, 0.72, 0.38];
+
+        const uSteps = 104;
+        const vSteps = 28;
+        for (let iu = 0; iu <= uSteps; iu++) {
+          const u = (iu / uSteps) * 2 - 1;
+          const x = u * 2.65;
+          const beam = Math.pow(Math.max(0, 1 - u * u), 0.72) * 0.96;
+          const keelY = WATER_Y + 0.08 + Math.pow(Math.abs(u), 2.3) * 1.48;
+          const gunwaleY = -0.86 + Math.pow(Math.abs(u), 2.5) * 1.66;
+
+          for (let iv = 0; iv <= vSteps; iv++) {
+            const v = iv / vSteps;
+            const ang = (v - 0.5) * Math.PI;
+            const side = Math.sin(ang) * beam;
+            const y = mix(keelY, gunwaleY, Math.pow(Math.abs(Math.sin(ang)), 0.75) * 0.92 + v * 0.08);
+            const z = side * 0.8;
+            const nearHero = Math.exp(-Math.pow(x + 0.55, 2) * 0.7);
+            const shade = clamp(v * 0.72 + (1 - Math.abs(u)) * 0.28, 0, 1);
+            const col = mixRGB(mixRGB(woodDark, woodMid, shade), woodLit, nearHero * 0.68 + (v > 0.88 ? 0.32 : 0));
+            pushPoint([x, y, z], norm3([0, -0.2 + v * 0.35, Math.sign(side || 1) * 0.85]), col, wordChar(iu + iv), 0.06, 4, 0.14 + Math.abs(u) * 0.12);
+          }
+
+          // Top gunwale rim
+          for (const sgn of [-1, 1]) {
+            pushPoint([x, gunwaleY + 0.03, sgn * beam * 0.8], [0, 1, sgn * 0.3], trimGold, wordChar(iu), 0.06, 4, 0.2);
+          }
+        }
+
+        // Cross benches (Jose left, Salo right)
+        [-1.22, 1.32].forEach(bx => {
+          for (let bz = -0.58; bz <= 0.58; bz += 0.11) {
+            for (let dx = -0.24; dx <= 0.24; dx += 0.12) {
+              pushPoint([bx + dx, -0.78, bz], [0, 1, 0], woodMid, wordChar(bx * 10 + bz * 10), 0.056, 4, 0.24);
+            }
+          }
+        });
+
+        // Tall sweeping stern & bow curls
+        for (let i = 0; i <= 34; i++) {
+          const t = i / 34;
+          pushPoint([-2.62 - Math.sin(t * Math.PI * 1.1) * 0.18, 0.78 + t * 0.38, 0], [0, 0.6, 0.8], trimGold, wordChar(i), 0.06, 4, 0.24);
+          pushPoint([2.62 + Math.sin(t * Math.PI * 1.1) * 0.2, 0.78 + t * 0.44, 0], [0, 0.6, 0.8], trimGold, wordChar(i), 0.06, 4, 0.24);
+        }
+
+        // Coiled rope in left stern
+        for (let a = 0; a < 56; a++) {
+          const t = a / 56;
+          const ang = t * Math.PI * 7;
+          const r = 0.08 + t * 0.24;
+          pushPoint([-1.92 + Math.cos(ang) * r, -0.48 + Math.sin(ang) * r * 0.45, 0.08], [0, 0.5, 0.8], [0.8, 0.6, 0.38], wordChar(a), 0.052, 4, 0.28);
+        }
+
+        // Hanging brass stern lantern (far left)
+        const sx = -2.84, sy = 0.58, sz = 0.02;
+        for (let r = 0; r < 8; r++) {
+          const ry = sy - 0.18 + (r / 7) * 0.36;
+          const rad = 0.11 + 0.05 * Math.sin((r / 7) * Math.PI);
+          for (let k = 0; k < 14; k++) {
+            const ang = (Math.PI * 2 * k) / 14;
+            pushPoint([sx + Math.cos(ang) * rad, ry, sz + Math.sin(ang) * rad], norm3([Math.cos(ang), 0.1, Math.sin(ang)]), [1.0, 0.84, 0.38], wordChar(r + k), 0.052, 4, 0.3);
+          }
+        }
+        pushPoint([sx, sy, sz], [0, 0, 1], [1.0, 0.98, 0.84], "*", 0.12, 4, 0.3);
+        reflectionSources.push({ x: sx, z: sz, strength: 0.78 });
+      }
+
+      // 3B. Couple Seated Cleanly in the Boat: Jose (left) & Salo (right, CHESTNUT BROWN HAIR)
+      function buildCouple() {
+        const skin      = [0.95, 0.76, 0.64];
+        const hairDark  = [0.20, 0.13, 0.10];
+        const vest      = [0.16, 0.44, 0.48];
+        const shirt     = [0.95, 0.90, 0.84];
+        const pants     = [0.24, 0.20, 0.22];
+        const gownLo    = [0.58, 0.30, 0.80];
+        const gownHi    = [0.92, 0.66, 0.98];
+        // Rich warm chestnut brown hair for Salo!
+        const hairBrownDark  = [0.26, 0.14, 0.09];
+        const hairBrownMid   = [0.44, 0.25, 0.15];
+        const hairBrownLight = [0.60, 0.36, 0.22];
+        const flowerC   = [[1.0, 0.56, 0.74], [1.0, 0.88, 0.48], [0.94, 0.95, 1.0]];
+
+        // --- JOSE (cleanly seated on left bench at x = -1.22, y = -0.78) ---
+        const jx = -1.22;
+        // Seated legs resting forward inside boat
+        for (let i = 0; i < 16; i++) {
+          const t = i / 15;
+          for (const side of [-0.11, 0.11]) {
+            pushPoint([jx + 0.08 + t * 0.48, -0.74 - Math.sin(t * Math.PI * 0.5) * 0.06, 0.08 + side], [0, 0.8, 0.5], pants, wordChar(i), 0.054, 4, 0.32);
+          }
+        }
+        // Torso & teal vest (higher density)
+        for (let iy = 0; iy < 20; iy++) {
+          const ty = iy / 19;
+          const y = -0.74 + ty * 0.74;
+          const rw = mix(0.24, 0.28, ty);
+          for (let ix = 0; ix < 16; ix++) {
+            const ang = (ix / 16) * Math.PI * 2;
+            const px = jx + Math.cos(ang) * rw;
+            const pz = 0.08 + Math.sin(ang) * 0.19;
+            const isSleeve = Math.abs(Math.cos(ang)) > 0.7 && ty > 0.22 && ty < 0.84;
+            pushPoint([px, y, pz], norm3([Math.cos(ang), 0.1, Math.sin(ang)]), isSleeve ? shirt : vest, wordChar(iy + ix), 0.052, 4, 0.34);
+          }
+        }
+        // Seated arms reaching gently toward the hero lantern
+        for (let i = 0; i <= 18; i++) {
+          const t = i / 18;
+          const ax = mix(jx + 0.24, jx + 0.84, t);
+          const ay = mix(-0.18, -0.06, t);
+          const az = mix(0.14, 0.2, t);
+          pushPoint([ax, ay, az], [0, 0.3, 0.9], t < 0.76 ? shirt : skin, wordChar(i), 0.052, 4, 0.36);
+          pushPoint([ax, ay - 0.05, az - 0.04], [0, 0.2, 0.9], t < 0.76 ? shirt : skin, wordChar(i + 1), 0.052, 4, 0.36);
+        }
+        // Head & dark hair (smoothly bobbing with boat group 4)
+        for (let ip = 0; ip < 14; ip++) {
+          const phi = (ip / 13) * Math.PI;
+          for (let it = 0; it < 18; it++) {
+            const th = (it / 17) * Math.PI * 2;
+            const r = 0.195;
+            const nx = Math.sin(phi) * Math.cos(th);
+            const ny = Math.cos(phi);
+            const nz = Math.sin(phi) * Math.sin(th);
+            const isHair = ny > 0.18 || nz < -0.15;
+            pushPoint([jx + 0.02 + nx * r, 0.18 + ny * r * 1.08, 0.09 + nz * r], [nx, ny, nz], isHair ? hairDark : skin, wordChar(ip + it), 0.05, 4, 0.38);
+          }
+        }
+
+        // --- SALO (right side of boat, lilac dress, CHESTNUT BROWN flowing hair, hand raised) ---
+        const rx = 1.38;
+        // Flowing lilac skirt draped inside boat
+        for (let iv = 0; iv < 28; iv++) {
+          const v = iv / 27;
+          const y = mix(-0.88, -0.06, v);
+          const radX = mix(0.6, 0.21, v);
+          const shiftX = mix(-0.34, 0.05, v);
+          for (let iu = 0; iu < 24; iu++) {
+            const ang = (iu / 24) * Math.PI * 2;
+            const fold = 1 + 0.09 * Math.sin(ang * 5);
+            const px = rx + shiftX + Math.cos(ang) * radX * fold;
+            const pz = 0.12 + Math.sin(ang) * radX * 0.62;
+            const col = mixRGB(gownLo, gownHi, v * 0.58 + 0.42 * (0.5 + 0.5 * Math.cos(ang)));
+            pushPoint([px, y, pz], norm3([Math.cos(ang), 0.25, Math.sin(ang)]), col, wordChar(iv + iu), 0.052, 4, 0.35 + (1 - v) * 0.1);
+          }
+        }
+        // Fitted bodice
+        for (let iy = 0; iy < 16; iy++) {
+          const ty = iy / 15;
+          const y = -0.06 + ty * 0.58;
+          const rw = mix(0.16, 0.22, ty);
+          for (let ix = 0; ix < 16; ix++) {
+            const ang = (ix / 16) * Math.PI * 2;
+            pushPoint([rx + 0.06 + Math.cos(ang) * rw, y, 0.12 + Math.sin(ang) * 0.16], norm3([Math.cos(ang), 0.1, Math.sin(ang)]), mixRGB(gownLo, gownHi, 0.45 + 0.45 * ty), wordChar(iy + ix), 0.05, 4, 0.38);
+          }
+        }
+        // Graceful arm raised up toward the lanterns
+        for (let i = 0; i <= 22; i++) {
+          const t = i / 22;
+          const ax = mix(rx + 0.16, rx + 0.74, t);
+          const ay = mix(0.38, 1.28, t);
+          const az = mix(0.14, 0.28, t);
+          pushPoint([ax, ay, az], [0.2, 0.3, 0.9], t < 0.45 ? gownHi : skin, wordChar(i), 0.052, 4, 0.42);
+          pushPoint([ax + 0.04, ay - 0.03, az], [0.2, 0.3, 0.9], t < 0.45 ? gownHi : skin, wordChar(i + 2), 0.052, 4, 0.42);
+        }
+        // Head with chestnut brown hair
+        for (let ip = 0; ip < 14; ip++) {
+          const phi = (ip / 13) * Math.PI;
+          for (let it = 0; it < 18; it++) {
+            const th = (it / 17) * Math.PI * 2;
+            const r = 0.19;
+            const nx = Math.sin(phi) * Math.cos(th);
+            const ny = Math.cos(phi);
+            const nz = Math.sin(phi) * Math.sin(th);
+            const isHair = ny > 0.2 || nz < -0.05 || Math.abs(nx) > 0.72;
+            const hCol = mixRGB(hairBrownDark, hairBrownLight, 0.35 + 0.65 * Math.max(0, ny));
+            pushPoint([rx + 0.04 + nx * r, 0.74 + ny * r * 1.08, 0.12 + nz * r], [nx, ny, nz], isHair ? hCol : skin, wordChar(ip + it), 0.05, 4, 0.42);
+          }
+        }
+        // Long flowing chestnut brown hair cascading across the boat with tiny pastel flowers
+        for (let i = 0; i < 160; i++) {
+          const t = i / 159;
+          const hx = mix(rx - 0.02, rx - 1.24, t) + Math.sin(t * 10) * 0.09;
+          const hy = mix(0.68, -0.78, Math.pow(t, 0.85)) + Math.cos(t * 15) * 0.05;
+          const hz = mix(0.18, 0.36, t) + (rand() - 0.5) * 0.2;
+          const isFl = i % 11 === 0;
+          const hCol = mixRGB(hairBrownDark, hairBrownMid, 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 14)));
+          const col = isFl ? flowerC[i % flowerC.length] : mixRGB(hCol, hairBrownLight, rand() * 0.45);
+          pushPoint([hx, hy, hz], [0, 0.4, 0.9], col, wordChar(i), isFl ? 0.07 : 0.056, 4, 0.44 + t * 0.12);
+        }
+      }
+
+      // 3C. Fairytale Castle on Rocky Island (replaces the bridge!)
+      function buildCastle() {
+        const rockDark  = [0.18, 0.16, 0.28];
+        const rockLit   = [0.34, 0.30, 0.46];
+        const wallDark  = [0.36, 0.33, 0.50];
+        const wallLit   = [0.64, 0.60, 0.78];
+        const roofDark  = [0.18, 0.20, 0.44];
+        const roofLit   = [0.36, 0.34, 0.68];
+        const winGold   = [1.00, 0.84, 0.44];
+        const cz = -7.6;
+
+        // Rocky island base rising right out of the lake
+        for (let i = 0; i < 620; i++) {
+          const ang = randRange(0, Math.PI * 2);
+          const rad = Math.sqrt(rand()) * 3.8;
+          const x = Math.cos(ang) * rad;
+          const z = cz + Math.sin(ang) * rad * 0.65;
+          const h = (1 - rad / 3.8) * 1.45;
+          const y = WATER_Y + rand() * h;
+          const col = mixRGB(rockDark, rockLit, clamp((y - WATER_Y) / 1.4, 0, 1));
+          pushPoint([x, y, z], norm3([Math.cos(ang), 0.4, Math.sin(ang)]), col, wordChar(i), 0.074, 0, 0.38);
+        }
+
+        // Main keep walls + battlements
+        for (let x = -2.2; x <= 2.2; x += 0.18) {
+          for (let y = -0.75; y <= 1.15; y += 0.18) {
+            const isWin = Math.abs(x) < 1.8 && Math.abs(((x + 2.2) % 0.88) - 0.44) < 0.11 && y > -0.25 && y < 0.38;
+            const col = isWin ? winGold : mixRGB(wallDark, wallLit, (y + 0.75) / 1.9);
+            pushPoint([x, y, cz + 0.95], [0, 0.1, 0.98], col, wordChar(x * 10 + y * 10), 0.07, 0, 0.42);
+          }
+          // Battlement merlon
+          if (Math.floor((x + 2.2) / 0.36) % 2 === 0) {
+            pushPoint([x, 1.32, cz + 0.95], [0, 0.5, 0.85], wallLit, wordChar(x * 10), 0.068, 0, 0.44);
+          }
+        }
+
+        function addTower(tx, tz, rad, height, roofH) {
+          const rSteps = 14;
+          const hSteps = Math.max(8, Math.floor(height / 0.19));
+          for (let iy = 0; iy <= hSteps; iy++) {
+            const t = iy / hSteps;
+            const y = -0.75 + t * height;
+            for (let ir = 0; ir < rSteps; ir++) {
+              const ang = (ir / rSteps) * Math.PI * 2;
+              const nx = Math.cos(ang), nz = Math.sin(ang);
+              const isWin = nz > 0.55 && t > 0.25 && t < 0.85 && (Math.abs(nx) < 0.22) && (iy % 4 === 1 || iy % 4 === 2);
+              const col = isWin ? winGold : mixRGB(wallDark, wallLit, 0.25 + 0.75 * t);
+              pushPoint([tx + nx * rad, y, tz + nz * rad], norm3([nx, 0.08, nz]), col, wordChar(iy + ir), 0.068, 0, 0.46);
+            }
+          }
+          // Conical slate-violet roof
+          const coneSteps = Math.max(6, Math.floor(roofH / 0.18));
+          for (let iy = 0; iy <= coneSteps; iy++) {
+            const t = iy / coneSteps;
+            const y = -0.75 + height + t * roofH;
+            const cr = rad * 1.24 * (1 - t);
+            const cRing = Math.max(4, Math.floor(rSteps * (1 - t * 0.65)));
+            for (let ir = 0; ir < cRing; ir++) {
+              const ang = (ir / cRing) * Math.PI * 2;
+              pushPoint([tx + Math.cos(ang) * cr, y, tz + Math.sin(ang) * cr], norm3([Math.cos(ang), 0.45, Math.sin(ang)]), mixRGB(roofDark, roofLit, 0.2 + 0.8 * t), wordChar(iy + ir), 0.068, 0, 0.5);
+            }
+          }
+          // Glowing spire finial
+          pushPoint([tx, -0.75 + height + roofH + 0.2, tz], [0, 0, 1], winGold, "*", 0.14, 0, 0.54);
+        }
+
+        // Tall central spire + 6 flanking towers
+        addTower(0.0, cz - 0.1, 0.72, 4.9, 2.2);
+        addTower(-1.55, cz + 0.35, 0.48, 3.3, 1.5);
+        addTower(1.55, cz + 0.3, 0.48, 3.1, 1.45);
+        addTower(-0.95, cz - 0.9, 0.44, 3.8, 1.65);
+        addTower(0.95, cz - 0.85, 0.42, 3.5, 1.55);
+        addTower(-2.45, cz + 0.25, 0.36, 2.2, 1.15);
+        addTower(2.45, cz + 0.2, 0.36, 2.3, 1.15);
+
+        reflectionSources.push({ x: 0.0, z: cz, strength: 1.0 });
+        reflectionSources.push({ x: -1.55, z: cz, strength: 0.6 });
+        reflectionSources.push({ x: 1.55, z: cz, strength: 0.6 });
+      }
+
+      // 3D. Foreground Flora (Red bush bottom-left, white lilies bottom-right, leafy branch top-left)
+      function buildForegroundFlora() {
+        const redPalette = [[0.94, 0.24, 0.28], [1.0, 0.46, 0.44], [0.78, 0.16, 0.22], [1.0, 0.70, 0.48]];
+        const leafPalette= [[0.14, 0.44, 0.24], [0.28, 0.64, 0.34], [0.46, 0.74, 0.36]];
+        for (let i = 0; i < 820; i++) {
+          const ang = randRange(0, Math.PI * 2);
+          const rad = Math.sqrt(rand()) * 2.1;
+          const x = -3.35 + Math.cos(ang) * rad * 1.12;
+          const y = -2.65 + rand() * 1.05 * (1 - rad * 0.32);
+          const z = 2.6 + Math.sin(ang) * rad * 0.55;
+          const isFlower = rand() < 0.5 && y > -2.35;
+          const col = isFlower ? redPalette[Math.floor(rand() * redPalette.length)] : leafPalette[Math.floor(rand() * leafPalette.length)];
+          pushPoint([x, y, z], [0, 0.45, 0.88], col, wordChar(i), isFlower ? 0.072 : 0.064, 0, 0.58);
+        }
+
+        const lilyCols = [[0.98, 0.96, 0.90], [0.88, 0.95, 0.84], [1.0, 0.92, 0.70]];
+        for (let i = 0; i < 580; i++) {
+          const x = 1.85 + rand() * 2.85;
+          const y = -2.65 + rand() * 1.05;
+          const z = 2.35 + rand() * 1.15;
+          const isPetal = rand() < 0.4 && y > -2.25;
+          const col = isPetal ? lilyCols[Math.floor(rand() * lilyCols.length)] : leafPalette[Math.floor(rand() * leafPalette.length)];
+          pushPoint([x, y, z], [0, 0.5, 0.85], col, wordChar(i), isPetal ? 0.076 : 0.066, 0, 0.58);
+        }
+
+        // Top-left leafy branch
+        for (let b = 0; b < 6; b++) {
+          for (let i = 0; i < 72; i++) {
+            const t = i / 71;
+            const x = -5.6 + t * (2.8 + b * 0.52) + (rand() - 0.5) * 0.32;
+            const y = 4.9 - b * 0.32 - Math.pow(t, 1.3) * 1.45 + (rand() - 0.5) * 0.28;
+            const z = 1.8 + (rand() - 0.5) * 0.6;
+            const col = mixRGB([0.18, 0.46, 0.26], [0.60, 0.84, 0.42], rand() * 0.8 + t * 0.2);
+            pushPoint([x, y, z], [0, -0.3, 0.95], col, wordChar(i + b), 0.07, 0, 0.62);
+          }
+        }
+      }
+
+      // 3E. Floating Sky Lanterns:
+      //     - group 2: ambient lanterns ALREADY LIT and gently rising across the sky from water level
+      //     - group 5: ONLY the 2 hero lanterns at Jose's arm — ignite & rise on "Lanzar deseo"!
+      function addLantern(cx, cz, radius, height, delay, speed, sway, brightBoost = 1.0, group = 2, customStartY = null) {
+        const topCol = [1.0 * brightBoost, 0.58 * brightBoost, 0.20 * brightBoost];
+        const midCol = [1.0 * brightBoost, 0.82 * brightBoost, 0.38 * brightBoost];
+        const botCol = [1.0 * brightBoost, 0.97 * brightBoost, 0.76 * brightBoost];
+        const rows = radius > 0.26 ? 12 : 7;
+        const cols = radius > 0.26 ? 20 : 12;
+        const phase = randRange(0, Math.PI * 2);
+        const startY = customStartY !== null ? customStartY : (WATER_Y + height * 0.52);
+
+        for (let r = 0; r < rows; r++) {
+          const t = r / (rows - 1);
+          const y = startY + (t - 0.5) * height;
+          const profile = 0.74 + 0.36 * Math.sin(t * Math.PI);
+          const col = t < 0.35 ? mixRGB(botCol, midCol, t / 0.35) : mixRGB(midCol, topCol, (t - 0.35) / 0.65);
+          for (let c = 0; c < cols; c++) {
+            const ang = (c / cols) * Math.PI * 2;
+            const nx = Math.cos(ang), nz = Math.sin(ang);
+            pushPoint(
+              [cx + nx * radius * profile, y, cz + nz * radius * profile],
+              norm3([nx, (t - 0.5) * 0.2, nz]),
+              col,
+              wordChar(r * cols + c),
+              radius > 0.26 ? 0.062 : 0.056,
+              group,
+              delay,
+              phase,
+              speed,
+              sway
+            );
+          }
+        }
+        pushPoint([cx, startY - height * 0.24, cz], [0, 0, 1], [1.0, 0.98, 0.86], "*", radius * 0.42, group, delay, phase, speed, sway);
+      }
+
+      function buildLanterns() {
+        // ONLY these 2 hero lanterns start at Jose's reaching arm and rise when Salo clicks "Lanzar deseo"!
+        addLantern(-0.42, 0.26, 0.27, 0.50, 0.0, 0.72, 0.16, 1.24, 5, -0.02);
+        addLantern(-0.74, 0.52, 0.25, 0.46, 0.45, 0.64, 0.18, 1.2, 5, -0.26);
+        reflectionSources.push({ x: -0.42, z: 0.26, strength: 1.0 });
+        reflectionSources.push({ x: -0.74, z: 0.52, strength: 0.9 });
+
+        // Right-side foreground dramatic lanterns (already lit & floating)
+        const rightHeroes = [
+          [2.75, -0.7, 0.36, 0.68],
+          [3.42, -1.6, 0.34, 0.64],
+          [1.92, -2.1, 0.30, 0.58],
+          [3.65, -0.9, 0.32, 0.60],
+          [1.05, -2.8, 0.28, 0.52]
+        ];
+        rightHeroes.forEach(([x, z, r, h], i) => {
+          addLantern(x, z, r, h, 0.2 + i * 0.12, randRange(0.45, 0.72), randRange(0.16, 0.26), 1.1, 2);
+          reflectionSources.push({ x, z, strength: 0.85 });
+        });
+
+        // 155 ambient sky lanterns already lit & rising continuously from water level!
+        const total = 155;
+        for (let i = 0; i < total; i++) {
+          const ang = randRange(0, Math.PI * 2);
+          const rad = 1.6 + Math.sqrt(rand()) * 5.8;
+          const x = Math.cos(ang) * rad;
+          const z = Math.sin(ang) * rad - 1.2;
+          const scale = randRange(0.12, 0.24);
+          // Random phase offset via delay so many are already mid-air at page load!
+          addLantern(x, z, scale, scale * 1.84, randRange(0, 12.0), randRange(0.42, 0.92), randRange(0.18, 0.42), randRange(0.92, 1.14), 2);
+        }
+      }
+
+      // 3F. Swirling twilight blue/violet clouds & starry sky
+      function buildSkyCloudsAndStars() {
+        const cloudA = [0.16, 0.28, 0.54];
+        const cloudB = [0.38, 0.38, 0.68];
+        const cloudWarm = [0.76, 0.56, 0.60];
+
+        for (let i = 0; i < 2400; i++) {
+          const t = rand();
+          const x = randRange(-10, 10);
+          const y = randRange(0.4, 8.8);
+          const z = randRange(-16.5, -9.8);
+          const band = Math.exp(-Math.pow((y - (x * 0.35 + 4.3)) / 2.7, 2));
+          if (rand() > band * 0.92 + 0.16) continue;
+          const col = mixRGB(mixRGB(cloudA, cloudB, t), cloudWarm, clamp(band * 0.48 * (1 - y / 9), 0, 0.45));
+          pushPoint([x, y, z], [0, 0, 1], col, wordChar(i), randRange(0.085, 0.145), 3, 0.1, randRange(0, Math.PI * 2), 0.12, 0.12);
+        }
+
+        for (let i = 0; i < 360; i++) {
+          const x = randRange(-12, 12);
+          const y = randRange(1.2, 9.5);
+          const z = randRange(-18.5, -13.5);
+          const col = rand() < 0.45 ? [1.0, 0.94, 0.78] : [0.84, 0.88, 1.0];
+          pushPoint([x, y, z], [0, 0, 1], col, "*", randRange(0.055, 0.095), 3, 0, randRange(0, 6.28), randRange(1.2, 2.8), 0);
+        }
+      }
+
+      // 3G. CIRCULAR Lake Disc (like the circular snow ground of Navidad 3D!)
+      function buildWater() {
+        const waterDark = [0.06, 0.14, 0.30];
+        const waterMid  = [0.16, 0.34, 0.56];
+        const goldRefl  = [1.00, 0.78, 0.38];
+
+        const maxR = 7.4;
+        const rings = 52;
+        for (let r = 0; r <= rings; r++) {
+          const rad = (r / rings) * maxR;
+          const count = r === 0 ? 1 : Math.max(12, Math.floor(rad * 18));
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2 + r * 0.19;
+            const x = Math.cos(ang) * rad;
+            const z = Math.sin(ang) * rad - 1.4;
+            let refl = 0;
+            for (let k = 0; k < reflectionSources.length; k++) {
+              const rs = reflectionSources[k];
+              const dx = x - rs.x;
+              refl += rs.strength * Math.exp(-dx * dx * 1.4) * 0.38;
+            }
+            const edgeFade = clamp(1 - Math.pow(rad / maxR, 2.4), 0.18, 1);
+            const ripple = 0.5 + 0.5 * Math.sin(rad * 3.8 + ang * 2.0);
+            const base = mixRGB(waterDark, waterMid, ripple * 0.72);
+            const col = mixRGB(base, goldRefl, clamp(refl * (0.45 + 0.55 * ripple), 0, 0.95));
+            const finalCol = [col[0] * edgeFade, col[1] * edgeFade, col[2] * edgeFade];
+            pushPoint([x, WATER_Y, z], [0, 1, 0], finalCol, wordChar(r + i), 0.066, 1, 0.08, rad * 1.4 + ang, 0.05, 0.05);
+          }
+        }
+      }
+
+      // 3H. Golden "2027" + rose-gold "TE AMO" floating above the castle (group 6)
+      //     Reveals softly as the 2 wish lanterns climb high into the sky!
+      const BITMAP_FONT = {
+        "2": ["01110", "10001", "00001", "00110", "01000", "10000", "11111"],
+        "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
+        "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+        "T": ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+        "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+        "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+        "M": ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
+        "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+        " ": ["000",   "000",   "000",   "000",   "000",   "000",   "000"]
+      };
+
+      function buildSkyTextLine(text, centerY, zPos, dotStep, size, colMain, colAccent, delayBase, glyphIdxOffset) {
+        let totalCols = 0;
+        for (const ch of text) totalCols += (BITMAP_FONT[ch] || BITMAP_FONT[" "])[0].length + 1;
+        totalCols -= 1;
+
+        let curCol = 0;
+        let idx = glyphIdxOffset;
+        for (let ci = 0; ci < text.length; ci++) {
+          const ch = text[ci];
+          const grid = BITMAP_FONT[ch] || BITMAP_FONT[" "];
+          const rows = grid.length;
+          const cols = grid[0].length;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (grid[r][c] !== "1") continue;
+              const x = (curCol + c - totalCols / 2) * dotStep;
+              const y = centerY + (rows / 2 - r) * dotStep;
+              // Double micro-jittered layer for lush crisp golden density
+              const chDelay = delayBase + ci * 0.22 + r * 0.03;
+              const col = mixRGB(colMain, colAccent, (rows - r) / rows * 0.65 + (rand() * 0.2));
+              pushPoint([x, y, zPos], [0, 0, 1], col, wordChar(idx++), size, 6, chDelay, randRange(0, 6.28), 2.4, 0.02);
+              pushPoint([x + dotStep * 0.34, y - dotStep * 0.22, zPos + 0.04], [0, 0, 1], colAccent, wordChar(idx++), size * 0.84, 6, chDelay + 0.08, randRange(0, 6.28), 2.8, 0.02);
+            }
+          }
+          curCol += cols + 1;
+        }
+      }
+
+      function buildFinaleSkyText() {
+        const zText = -7.0;
+        // "2027" in radiant warm gold floating cleanly above the castle spire (y = 6.55)
+        buildSkyTextLine("2027", 8.55, zText, 0.165, 0.088, [1.0, 0.78, 0.34], [1.0, 0.96, 0.76], 2.4, 0);
+        // "TE AMO" softly in rose-gold just beneath "2027" and above the spire tip
+        buildSkyTextLine("TE AMO", 7.25, zText + 0.15, 0.125, 0.072, [0.95, 0.64, 0.76], [1.0, 0.90, 0.78], 3.4, 17);
+
+        // Delicate golden sparkle halo framing the sky text
+        for (let i = 0; i < 64; i++) {
+          const x = randRange(-3.4, 3.4);
+          const y = randRange(6.65, 9.45);
+          const z = zText + randRange(-0.5, 0.4);
+          pushPoint([x, y, z], [0, 0, 1], i % 2 === 0 ? [1.0, 0.92, 0.68] : [0.98, 0.78, 0.86], "*", randRange(0.06, 0.10), 6, randRange(2.6, 4.4), randRange(0, 6.28), randRange(2.0, 4.2), 0.05);
+        }
+      }
+
+      // Build entire scene
+      buildSkyCloudsAndStars();
+      buildWater();
+      buildCastle();
+      buildBoat();
+      buildCouple();
+      buildLanterns();
+      buildForegroundFlora();
+      buildFinaleSkyText();
+
+      const totalInstances = charArr.length;
+
+      // ============================================================
+      // 4. WEBGL2 INSTANCED GLYPH-ATLAS RENDERER
+      // ============================================================
+      const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
+      if (!gl) {
+        document.body.innerHTML = '<div style="color:#fff;padding:40px;text-align:center;">Tu navegador no soporta WebGL2.</div>';
+        return;
+      }
+
+      const ATLAS_COLS = 16;
+      const ATLAS_ROWS = 6;
+      const CELL_SIZE = 64;
+
+      function createGlyphAtlas() {
+        const c = document.createElement("canvas");
+        c.width = ATLAS_COLS * CELL_SIZE;
+        c.height = ATLAS_ROWS * CELL_SIZE;
+        const ctx = c.getContext("2d");
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = 'bold 46px Consolas, "SF Mono", "JetBrains Mono", Menlo, "Courier New", monospace';
+
+        for (let i = 0; i < 95; i++) {
+          const ch = String.fromCharCode(FIRST_CHAR + i);
+          const col = i % ATLAS_COLS;
+          const row = Math.floor(i / ATLAS_COLS);
+          ctx.fillText(ch, col * CELL_SIZE + CELL_SIZE * 0.5, row * CELL_SIZE + CELL_SIZE * 0.52);
+        }
+
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        return tex;
+      }
+
+      const glyphTexture = createGlyphAtlas();
+
+      const vsSource = `#version 300 es
+        precision highp float;
+
+        layout(location = 0) in vec2 aQuadPos;
+        layout(location = 1) in vec3 aPos;
+        layout(location = 2) in vec3 aNormal;
+        layout(location = 3) in vec3 aColor;
+        layout(location = 4) in float aCharIdx;
+        layout(location = 5) in float aSize;
+        layout(location = 6) in float aGroup;
+        layout(location = 7) in float aDelay;
+        layout(location = 8) in vec3 aMeta;
+
+        uniform mat4 uProj;
+        uniform mat4 uView;
+        uniform float uTime;
+        uniform float uAmbientPhase; // smoothly slows down when wish is launched
+        uniform float uAmbientDim;   // 0.0 normal -> 1.0 dimmed during wish
+        uniform float uLaunchTime;   // < 0 before Salo clicks "Lanzar deseo"
+        uniform float uSceneRot;
+        uniform float uPassGlow;
+        uniform float uCssHeight;
+
+        out vec2 vUv;
+        out vec2 vLocalPos;
+        out vec3 vColor;
+        out float vAlpha;
+        out float vGlowPass;
+        out float vMacroT;
+
+        float easeOutCubic(float t) {
+          float x = clamp(t, 0.0, 1.0);
+          return 1.0 - pow(1.0 - x, 3.0);
+        }
+
+        mat3 rotYMat(float a) {
+          float c = cos(a), s = sin(a);
+          return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c);
+        }
+
+        void main() {
+          vec3 pos = aPos;
+          vec3 norm = aNormal;
+          float reveal = easeOutCubic(clamp((uTime - aDelay * 0.25) / 1.0, 0.0, 1.0));
+          float shimmer = 1.0;
+          float lanternGlow = 0.0;
+
+          if (aGroup > 0.5 && aGroup < 1.5) {
+            // Circular lake gentle ripples (brighter gold after lanterns ignite!)
+            pos.y += sin(uTime * 1.5 + aMeta.x) * 0.04;
+            float launchWarm = (uLaunchTime >= 0.0) ? smoothstep(0.0, 2.2, uLaunchTime) : 0.0;
+            shimmer = (0.78 + 0.26 * sin(uTime * 2.0 + aMeta.x)) * (0.78 + 0.34 * launchWarm);
+          } else if (aGroup > 1.5 && aGroup < 2.5) {
+            // Ambient sky lanterns: continuously rising from water, smoothly dimming & slowing during wish!
+            float rise = mod((uAmbientPhase + aDelay) * aMeta.y, 9.8);
+            pos.y += rise;
+            pos.x += sin(uAmbientPhase * 0.75 + aMeta.x) * aMeta.z;
+            pos.z += cos(uAmbientPhase * 0.6 + aMeta.x) * aMeta.z * 0.45;
+            float baseShimmer = 0.96 + 0.16 * sin(uTime * 3.4 + aMeta.x);
+            shimmer = baseShimmer * mix(1.0, 0.42, uAmbientDim);
+            lanternGlow = mix(0.62, 0.22, uAmbientDim);
+          } else if (aGroup > 2.5 && aGroup < 3.5) {
+            // Twilight clouds & stars
+            pos.x += sin(uTime * 0.12 + aMeta.x) * aMeta.z;
+            shimmer = 0.72 + 0.35 * sin(uTime * aMeta.y + aMeta.x);
+          } else if (aGroup > 5.5) {
+            // Finale sky message ("2027" + "TE AMO") above the castle — reveals after wish lanterns rise!
+            if (uLaunchTime < 0.0) {
+              gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+              vAlpha = 0.0;
+              return;
+            }
+            float localT = max(0.0, uLaunchTime - aDelay);
+            reveal = easeOutCubic(clamp(localT / 1.35, 0.0, 1.0));
+            if (reveal <= 0.005) {
+              gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+              vAlpha = 0.0;
+              return;
+            }
+            pos.y += (1.0 - reveal) * -0.45 + sin(uTime * 1.4 + aMeta.x) * aMeta.z;
+            shimmer = 0.94 + 0.24 * sin(uTime * aMeta.y + aMeta.x);
+            lanternGlow = 0.78 * reveal;
+          } else if (aGroup > 4.5) {
+            // ONLY the 2 special wish lanterns at Jose's arm!
+            if (uLaunchTime < 0.0) {
+              pos.y += sin(uTime * 0.92) * 0.036;
+              shimmer = 0.30 + 0.08 * sin(uTime * 2.4 + aMeta.x);
+              lanternGlow = 0.16;
+            } else {
+              float localT = max(0.0, uLaunchTime - aDelay);
+              float ignite = smoothstep(0.0, 0.85, localT);
+              float riseT = max(0.0, localT - 0.15);
+              pos.y += riseT * aMeta.y * 1.18;
+              pos.x += sin(uTime * 0.9 + aMeta.x) * aMeta.z * smoothstep(0.0, 1.0, riseT);
+              pos.z -= riseT * 0.12;
+              shimmer = mix(0.30, 1.28 + 0.15 * sin(uTime * 4.0 + aMeta.x), ignite);
+              lanternGlow = mix(0.16, 0.92, ignite);
+            }
+          } else if (aGroup > 3.5) {
+            // Synchronized gentle boat + couple bobbing
+            pos.y += sin(uTime * 0.92) * 0.036;
+          }
+
+          mat3 rMat = rotYMat(uSceneRot);
+          pos = rMat * pos;
+          norm = rMat * norm;
+
+          vec4 viewPos = uView * vec4(pos, 1.0);
+          vec3 viewNorm = normalize((uView * vec4(norm, 0.0)).xyz);
+
+          float sizeMul = (uPassGlow > 0.5) ? (1.8 + lanternGlow * 1.8) : mix(0.65, 1.0, reveal);
+          float worldSize = aSize * sizeMul;
+          viewPos.xy += aQuadPos * worldSize;
+          gl_Position = uProj * viewPos;
+
+          float cssQuadPx = 0.5 * uCssHeight * (worldSize * uProj[1][1]) / max(0.15, -viewPos.z);
+          vMacroT = smoothstep(8.0, 15.0, cssQuadPx);
+
+          float col = mod(aCharIdx, 16.0);
+          float row = floor(aCharIdx / 16.0);
+          vec2 cellUv = vec2(aQuadPos.x + 0.5, 0.5 - aQuadPos.y) * 0.88 + 0.06;
+          vUv = vec2((col + cellUv.x) / 16.0, (row + cellUv.y) / 6.0);
+          vLocalPos = aQuadPos;
+
+          float light = 0.72 + 0.44 * abs(viewNorm.z);
+          vColor = aColor * light * shimmer;
+          vAlpha = (uPassGlow > 0.5) ? (lanternGlow * 0.18 * reveal) : reveal;
+          vGlowPass = uPassGlow;
+        }
+      `;
+
+      const fsSource = `#version 300 es
+        precision highp float;
+
+        uniform sampler2D uAtlas;
+        in vec2 vUv;
+        in vec2 vLocalPos;
+        in vec3 vColor;
+        in float vAlpha;
+        in float vGlowPass;
+        in float vMacroT;
+
+        out vec4 fragColor;
+
+        void main() {
+          if (vAlpha <= 0.01) discard;
+
+          if (vGlowPass > 0.5) {
+            float r = length(vLocalPos) * 2.0;
+            float halo = exp(-r * r * 2.4);
+            fragColor = vec4(vColor * 1.38, halo * vAlpha);
+            return;
+          }
+
+          float glyphAlpha = texture(uAtlas, vUv).a;
+          float radial = length(vLocalPos);
+          float cutoff = mix(0.48, 0.28, vMacroT);
+
+          if (glyphAlpha > cutoff) {
+            fragColor = vec4(vColor * mix(1.14, 1.05, vMacroT), 1.0);
+          } else if (radial < mix(0.44, 0.30, vMacroT)) {
+            float baseShade = mix(0.76 + 0.24 * glyphAlpha, 0.04, vMacroT);
+            fragColor = vec4(vColor * baseShade, 1.0);
+          } else {
+            discard;
+          }
+        }
+      `;
+
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+        return s;
+      }
+
+      const program = gl.createProgram();
+      gl.attachShader(program, compile(gl.VERTEX_SHADER, vsSource));
+      gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fsSource));
+      gl.linkProgram(program);
+
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+
+      const quadBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-0.5,-0.5, 0.5,-0.5, -0.5,0.5, 0.5,0.5]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+      function uploadInstanced(loc, data, size) {
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+        gl.vertexAttribDivisor(loc, 1);
+      }
+
+      uploadInstanced(1, posArr, 3);
+      uploadInstanced(2, normArr, 3);
+      uploadInstanced(3, colArr, 3);
+      uploadInstanced(4, charArr, 1);
+      uploadInstanced(5, sizeArr, 1);
+      uploadInstanced(6, groupArr, 1);
+      uploadInstanced(7, delayArr, 1);
+      uploadInstanced(8, metaArr, 3);
+      gl.bindVertexArray(null);
+
+      const uProj = gl.getUniformLocation(program, "uProj");
+      const uView = gl.getUniformLocation(program, "uView");
+      const uTime = gl.getUniformLocation(program, "uTime");
+      const uAmbientPhase = gl.getUniformLocation(program, "uAmbientPhase");
+      const uAmbientDim = gl.getUniformLocation(program, "uAmbientDim");
+      const uLaunchTime = gl.getUniformLocation(program, "uLaunchTime");
+      const uSceneRot = gl.getUniformLocation(program, "uSceneRot");
+      const uPassGlow = gl.getUniformLocation(program, "uPassGlow");
+      const uCssHeight = gl.getUniformLocation(program, "uCssHeight");
+      const uAtlas = gl.getUniformLocation(program, "uAtlas");
+
+      function perspective(fov, aspect, near, far) {
+        const f = 1 / Math.tan(fov / 2);
+        const nf = 1 / (near - far);
+        return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, (2 * far * near) * nf, 0]);
+      }
+
+      function lookAt(eye, target, up) {
+        const z = norm3([eye[0] - target[0], eye[1] - target[1], eye[2] - target[2]]);
+        const x = norm3(cross3(up, z));
+        const y = cross3(z, x);
+        return new Float32Array([
+          x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0,
+          -(x[0]*eye[0] + x[1]*eye[1] + x[2]*eye[2]),
+          -(y[0]*eye[0] + y[1]*eye[1] + y[2]*eye[2]),
+          -(z[0]*eye[0] + z[1]*eye[1] + z[2]*eye[2]), 1
+        ]);
+      }
+
+      let yaw = 0.0, pitch = 0.08, dist = 9.6, camTargetY = 0.35;
+      let targetYaw = 0.0, targetPitch = 0.08, targetDist = 9.6, desiredTargetY = 0.35;
+      let sceneRot = 0.0;
+      let autoSpin = true;
+      let autoTour = true;
+      let macroMode = false;
+      let wishFollowActive = false;
+      let startTime = performance.now();
+      let launchStartMs = -1; // -1 until Salo presses "Lanzar deseo"
+      let ambientPhase = 0.0;
+      let ambientDim = 0.0;
+      let ambientSpeed = 1.0;
+      let lastFrameMs = performance.now();
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+      }
+
+      // Controls
+      const btnWish = document.getElementById("btn-wish");
+      btnWish.addEventListener("click", () => {
+        if (launchStartMs < 0) {
+          launchStartMs = performance.now();
+          wishFollowActive = true;
+          macroMode = false;
+          document.getElementById("btn-macro").classList.remove("active");
+          btnWish.textContent = "↺ Reiniciar deseo";
+          showToast("✨ Dos linternas suben hacia el cielo con un mensaje para ti, Salo");
+        } else {
+          launchStartMs = -1;
+          wishFollowActive = false;
+          desiredTargetY = 0.35;
+          targetPitch = 0.08;
+          targetDist = 9.6;
+          btnWish.textContent = "✨ Lanzar deseo";
+          showToast("Las dos linternas esperan listas junto al bote ✨");
+        }
+      });
+
+      document.getElementById("btn-replay").addEventListener("click", () => {
+        startTime = performance.now();
+        launchStartMs = -1;
+        wishFollowActive = false;
+        btnWish.textContent = "✨ Lanzar deseo";
+        targetYaw = 0;
+        targetPitch = 0.08;
+        targetDist = 9.6;
+        desiredTargetY = 0.35;
+        macroMode = false;
+        document.getElementById("btn-macro").classList.remove("active");
+      });
+
+      const btnTour = document.getElementById("btn-tour");
+      btnTour.addEventListener("click", () => {
+        autoTour = !autoTour;
+        btnTour.classList.toggle("active", autoTour);
+      });
+
+      const btnSpin = document.getElementById("btn-spin");
+      btnSpin.addEventListener("click", () => {
+        autoSpin = !autoSpin;
+        btnSpin.classList.toggle("active", autoSpin);
+      });
+
+      const btnMacro = document.getElementById("btn-macro");
+      btnMacro.addEventListener("click", () => {
+        macroMode = !macroMode;
+        wishFollowActive = false;
+        btnMacro.classList.toggle("active", macroMode);
+        desiredTargetY = macroMode ? 0.35 : (launchStartMs >= 0 ? 2.1 : 0.35);
+        targetDist = macroMode ? 3.2 : 9.6;
+        targetPitch = macroMode ? 0.02 : 0.08;
+      });
+
+      const btnUi = document.getElementById("btn-ui");
+      function toggleUI() {
+        const h = document.body.classList.toggle("ui-hidden");
+        btnUi.textContent = h ? "Mostrar UI" : "Ocultar UI";
+      }
+      btnUi.addEventListener("click", toggleUI);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "h" || e.key === "H") toggleUI();
+      });
+
+      // Touch / mouse orbit + pinch zoom
+      let dragging = false, lx = 0, ly = 0, pinchD = 0, pinchZ = 9.6;
+      canvas.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        dragging = true; lx = e.clientX; ly = e.clientY;
+        autoTour = false; wishFollowActive = false; btnTour.classList.remove("active");
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        targetYaw -= (e.clientX - lx) * 0.006;
+        targetPitch = clamp(targetPitch + (e.clientY - ly) * 0.005, -0.18, 0.58);
+        lx = e.clientX; ly = e.clientY;
+      }, { passive: true });
+      window.addEventListener("pointerup", () => { dragging = false; });
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        autoTour = false; wishFollowActive = false; btnTour.classList.remove("active");
+        targetDist = clamp(targetDist + e.deltaY * 0.008, 2.2, 17.5);
+      }, { passive: false });
+      canvas.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 2) {
+          dragging = false;
+          pinchD = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          pinchZ = targetDist;
+        }
+      }, { passive: true });
+      canvas.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 2 && pinchD > 0) {
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          targetDist = clamp(pinchZ * (pinchD / d), 2.2, 17.5);
+        }
+      }, { passive: true });
+
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.clearColor(0, 0, 0, 1);
+
+      function frame(now) {
+        const dt = Math.min((now - lastFrameMs) / 1000, 0.05);
+        lastFrameMs = now;
+        const t = (now - startTime) / 1000;
+        const launchT = launchStartMs < 0 ? -1.0 : (now - launchStartMs) / 1000;
+
+        // Smoothly dim & slow ambient lanterns when wish is launched (zero position jump!)
+        const wishActive = launchStartMs >= 0;
+        const targetDim = wishActive ? 1.0 : 0.0;
+        const targetSpeed = wishActive ? 0.28 : 1.0;
+        ambientDim += (targetDim - ambientDim) * Math.min(1, dt * 2.2);
+        ambientSpeed += (targetSpeed - ambientSpeed) * Math.min(1, dt * 2.2);
+        ambientPhase += dt * ambientSpeed;
+
+        if (autoSpin && !dragging) sceneRot = Math.sin(t * 0.14) * 0.24;
+
+        // Smooth cinematic camera follow as the 2 wish lanterns rise toward "2027 · TE AMO"
+        if (wishFollowActive && wishActive && !dragging && !macroMode) {
+          const followP = clamp(launchT / 6.0, 0, 1);
+          const easeF = 1 - Math.pow(1 - followP, 3);
+          desiredTargetY = mix(0.35, 3.35, easeF);
+          targetPitch = mix(0.08, 0.12, easeF);
+          targetDist = mix(9.6, 13.0, easeF);
+        } else if (autoTour && !dragging && !macroMode && !wishActive) {
+          desiredTargetY = 0.35;
+          targetDist = 9.6 + Math.sin(t * 0.26) * 1.3;
+          targetPitch = 0.08 + Math.sin(t * 0.2) * 0.05;
+        }
+
+        yaw += (targetYaw - yaw) * 0.08;
+        pitch += (targetPitch - pitch) * 0.08;
+        dist += (targetDist - dist) * 0.08;
+        camTargetY += (desiredTargetY - camTargetY) * 0.05;
+
+        const target = [0, camTargetY, -0.8];
+        const eye = [
+          target[0] + Math.sin(yaw) * Math.cos(pitch) * dist,
+          target[1] + Math.sin(pitch) * dist,
+          target[2] + Math.cos(yaw) * Math.cos(pitch) * dist
+        ];
+
+        const proj = perspective(44 * Math.PI / 180, canvas.width / Math.max(1, canvas.height), 0.1, 65);
+        const view = lookAt(eye, target, [0, 1, 0]);
+
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.useProgram(program);
+        gl.bindVertexArray(vao);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, glyphTexture);
+        gl.uniform1i(uAtlas, 0);
+        gl.uniformMatrix4fv(uProj, false, proj);
+        gl.uniformMatrix4fv(uView, false, view);
+        gl.uniform1f(uTime, t);
+        gl.uniform1f(uAmbientPhase, ambientPhase);
+        gl.uniform1f(uAmbientDim, ambientDim);
+        gl.uniform1f(uLaunchTime, launchT);
+        gl.uniform1f(uSceneRot, sceneRot);
+        gl.uniform1f(uCssHeight, window.innerHeight);
+
+        gl.depthMask(true);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.uniform1f(uPassGlow, 0.0);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, totalInstances);
+
+        gl.depthMask(false);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        gl.uniform1f(uPassGlow, 1.0);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, totalInstances);
+
+        gl.depthMask(true);
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

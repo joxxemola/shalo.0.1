@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tulipán 3D — Para Salo</title>
+  <!-- Vista previa para WhatsApp / redes -->
+  <meta name="description" content="Un tulipán tridimensional animado hecho con caracteres y luz. 🌷" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Shalo" />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:title" content="Tulipán 3D · Para Salo" />
+  <meta property="og:description" content="Un tulipán tridimensional animado hecho con caracteres y luz. 🌷" />
+  <meta property="og:url" content="https://joxxemola.github.io/shalo.0.1/flores/Tulipan_3D.html" />
+  <meta property="og:image" content="https://joxxemola.github.io/shalo.0.1/assets/banner-shalo.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Tulipán 3D · Para Salo" />
+  <meta name="twitter:description" content="Un tulipán tridimensional animado hecho con caracteres y luz. 🌷" />
+  <meta name="twitter:image" content="https://joxxemola.github.io/shalo.0.1/assets/banner-shalo.jpg" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+    }
+    canvas {
+      display: block;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const textCanvas = document.createElement("canvas");
+    const textCtx = textCanvas.getContext("2d");
+    const glowCanvas = document.createElement("canvas");
+    const glowCtx = glowCanvas.getContext("2d");
+
+    const DURATION = 10.0;
+    const CELL_W = 10;
+    const CELL_H = 14;
+    const RAMP = " .:-=+*#%@";
+    const WORD = "bloom";
+
+    let width = 0;
+    let height = 0;
+    let cols = 0;
+    let rows = 0;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      textCanvas.width = width;
+      textCanvas.height = height;
+
+      glowCanvas.width = Math.max(1, Math.floor(width / 4));
+      glowCanvas.height = Math.max(1, Math.floor(height / 4));
+
+      cols = Math.floor(width / CELL_W);
+      rows = Math.floor(height / CELL_H);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+
+    function clamp(v, lo, hi) {
+      return v < lo ? lo : v > hi ? hi : v;
+    }
+
+    function smoothstep(edge0, edge1, x) {
+      const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+      return t * t * (3 - 2 * t);
+    }
+
+    function mix(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    // Color palette: type 1 = tulip petals (magenta -> pink -> white), type 2 = stem/leaf (deep green -> lime)
+    function shadeColor(intensity, type, alpha = 1) {
+      const i = clamp(intensity, 0, 1);
+      let r, g, b;
+      if (type === 2) {
+        if (i < 0.5) {
+          const t = i / 0.5;
+          r = mix(14, 48, t);
+          g = mix(68, 168, t);
+          b = mix(24, 58, t);
+        } else {
+          const t = (i - 0.5) / 0.5;
+          r = mix(48, 145, t);
+          g = mix(168, 242, t);
+          b = mix(58, 125, t);
+        }
+      } else {
+        if (i < 0.45) {
+          const t = i / 0.45;
+          r = mix(125, 232, t);
+          g = mix(16, 78, t);
+          b = mix(64, 142, t);
+        } else if (i < 0.8) {
+          const t = (i - 0.45) / 0.35;
+          r = mix(232, 255, t);
+          g = mix(78, 185, t);
+          b = mix(142, 215, t);
+        } else {
+          const t = (i - 0.8) / 0.2;
+          r = 255;
+          g = mix(185, 248, t);
+          b = mix(215, 255, t);
+        }
+      }
+      return `rgba(${r | 0}, ${g | 0}, ${b | 0}, ${alpha.toFixed(3)})`;
+    }
+
+    function hash2(x, y) {
+      let n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+      return n - Math.floor(n);
+    }
+
+    function rotate3D(x, y, z, rx, ry) {
+      const cy = Math.cos(ry), sy = Math.sin(ry);
+      const x1 = x * cy + z * sy;
+      const z1 = -x * sy + z * cy;
+
+      const cx = Math.cos(rx), sx = Math.sin(rx);
+      const y2 = y * cx - z1 * sx;
+      const z2 = y * sx + z1 * cx;
+      return [x1, y2, z2];
+    }
+
+    // Tulip petal: 2 layers of 3 overlapping cupped petals forming a chalice/goblet
+    function tulipPetalPoint(layer, petalIdx, u, v, openAmt, elapsed) {
+      const total = 3;
+      const baseAngle = (petalIdx / total) * Math.PI * 2 + layer * (Math.PI / 3);
+      const sway = Math.sin(elapsed * 1.5 + petalIdx + layer) * 0.012 * openAmt;
+      const angle = baseAngle + sway;
+
+      // Tulip petal width: broad rounded belly in the middle, tapered at base and tip
+      const widthEnv = Math.sin(Math.pow(u, 0.65) * Math.PI) * (0.34 + 0.04 * layer);
+      const localX = v * widthEnv;
+
+      // Cupped cross-section (concave inside, rounded outside)
+      const cup = (1 - v * v) * 0.13;
+
+      // Tulip chalice profile: starts narrow at stem top (y=0.05), swells outward, then curves up
+      const openSpread = 0.08 + openAmt * (0.20 + layer * 0.08);
+      const belly = Math.sin(u * Math.PI * 0.85) * (0.24 + openSpread);
+      const tipCurl = Math.pow(u, 2.2) * (openAmt * 0.14 - 0.10); // slightly inward in bud, gently flared in bloom
+      const rBase = 0.03 + layer * 0.025;
+      const r = rBase + belly + tipCurl + cup * 0.35;
+
+      const petalHeight = 0.72 * (0.45 + 0.55 * smoothstep(0.0, 0.35, openAmt + 0.25));
+      const y = 0.05 - u * petalHeight;
+
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
+
+      const px = r * cosA - localX * sinA;
+      const pz = r * sinA + localX * cosA;
+      return [px, y, pz];
+    }
+
+    // Green stem: gently curved 3D cylinder from tulip base (y=0.06) down to y=1.08
+    function stemPoint(u, theta, growAmt) {
+      const stemLen = 1.02 * growAmt;
+      const y = 0.06 + u * stemLen;
+      const curveX = Math.sin(u * Math.PI * 0.9) * 0.045;
+      const curveZ = Math.sin(u * Math.PI * 0.6) * 0.02;
+      const radius = 0.038 * (1 + 0.15 * u) * (1 - 0.15 * Math.exp(-u * 8));
+      const px = curveX + Math.cos(theta) * radius;
+      const pz = curveZ + Math.sin(theta) * radius;
+      return [px, y, pz];
+    }
+
+    // Single lance-shaped tulip leaf emerging from lower stem and sweeping up & out
+    function leafPoint(u, v, growAmt) {
+      const leafGrow = smoothstep(0.15, 0.85, growAmt);
+      const len = 0.85 * leafGrow;
+      // Start near lower stem (y=0.82), sweep outward to the right/front and upward
+      const startY = 0.82;
+      const startX = 0.02;
+
+      // Leaf spine curve
+      const pxSpine = startX + Math.pow(u, 0.85) * 0.52 * leafGrow;
+      const pySpine = startY - Math.sin(u * Math.PI * 0.62) * len * 0.82 + Math.pow(u, 2.4) * 0.10;
+      const pzSpine = Math.sin(u * Math.PI * 0.8) * 0.16 * leafGrow;
+
+      // Lanceolate width profile: narrow at base, widest around u=0.35, pointed tip at u=1
+      const widthEnv = Math.sin(Math.pow(u, 0.6) * Math.PI) * 0.16 * (1 - 0.35 * u) * leafGrow;
+      // V-shaped trough along the leaf midrib
+      const fold = Math.abs(v) * 0.045 * leafGrow;
+
+      const px = pxSpine - v * widthEnv * 0.25;
+      const py = pySpine - fold;
+      const pz = pzSpine + v * widthEnv;
+      return [px, py, pz];
+    }
+
+    const L = (() => {
+      const lx = -0.35, ly = -0.62, lz = 0.70;
+      const m = Math.hypot(lx, ly, lz);
+      return [lx / m, ly / m, lz / m];
+    })();
+
+    let startTime = performance.now();
+
+    function render(now) {
+      const elapsed = ((now - startTime) / 1000) % DURATION;
+      const t = elapsed / DURATION;
+
+      const seedGrow = smoothstep(0.0, 0.18, t);
+      const openAmt = smoothstep(0.16, 0.60, t);
+      const dissolveAmt = smoothstep(0.68, 0.94, t);
+      const endFade = 1.0 - smoothstep(0.92, 0.995, t);
+
+      const scaleFactor = mix(0.22, 1.0, seedGrow) * Math.min(width, height) * 0.35;
+      const rotY = elapsed * 0.28 - 0.25;
+      const rotX = 0.22 + Math.sin(elapsed * 0.6) * 0.04;
+
+      const totalCells = cols * rows;
+      const zBuf = new Float32Array(totalCells).fill(-1e9);
+      const iBuf = new Float32Array(totalCells);
+      const cBuf = new Uint16Array(totalCells);
+      const tBuf = new Uint8Array(totalCells); // 1 = petal, 2 = stem/leaf
+
+      const cx = cols * 0.48;
+      const cy = rows * 0.40;
+      const eps = 0.025;
+
+      function plotSample(rx, ry, rz, nx, ny, nz, intensity, type, allowWord) {
+        if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+        const depth = 2.8 - rz;
+        const persp = 2.3 / Math.max(0.5, depth);
+        const col = Math.round(cx + (rx * scaleFactor * persp) / CELL_W);
+        const row = Math.round(cy + (ry * scaleFactor * persp) / CELL_H);
+        if (col < 0 || col >= cols || row < 0 || row >= rows) return;
+
+        const idx = row * cols + col;
+        if (rz > zBuf[idx]) {
+          zBuf[idx] = rz;
+          iBuf[idx] = intensity;
+          tBuf[idx] = type;
+          let ch;
+          if (allowWord && intensity > 0.42 && intensity < 0.78 && ((col + row) % 3 !== 0)) {
+            ch = WORD.charCodeAt((col + row * 2) % WORD.length);
+          } else {
+            const rIdx = Math.min(RAMP.length - 1, Math.floor(intensity * RAMP.length));
+            ch = RAMP.charCodeAt(Math.max(1, rIdx));
+          }
+          cBuf[idx] = ch;
+        }
+      }
+
+      // 1. Render Tulip Petals (2 layers x 3 petals)
+      for (let l = 0; l < 2; l++) {
+        const uSteps = 34;
+        const vSteps = 22;
+        for (let p = 0; p < 3; p++) {
+          for (let iu = 0; iu <= uSteps; iu++) {
+            const u = iu / uSteps;
+            for (let iv = 0; iv <= vSteps; iv++) {
+              const v = (iv / vSteps) * 2 - 1;
+
+              const [px, py, pz] = tulipPetalPoint(l, p, u, v, openAmt, elapsed);
+              const [pu, pyu, pzu] = tulipPetalPoint(l, p, Math.min(1, u + eps), v, openAmt, elapsed);
+              const [pv, pyv, pzv] = tulipPetalPoint(l, p, u, Math.min(1, v + eps), openAmt, elapsed);
+
+              const [rx, ry, rz] = rotate3D(px, py, pz, rotX, rotY);
+              const [rxu, ryu, rzu] = rotate3D(pu, pyu, pzu, rotX, rotY);
+              const [rxv, ryv, rzv] = rotate3D(pv, pyv, pzv, rotX, rotY);
+
+              const tx1 = rxu - rx, ty1 = ryu - ry, tz1 = rzu - rz;
+              const tx2 = rxv - rx, ty2 = ryv - ry, tz2 = rzv - rz;
+              let nx = ty1 * tz2 - tz1 * ty2;
+              let ny = tz1 * tx2 - tx1 * tz2;
+              let nz = tx1 * ty2 - ty1 * tx2;
+              const nm = Math.hypot(nx, ny, nz) || 1;
+              nx /= nm; ny /= nm; nz /= nm;
+              if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+
+              const diff = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+              const rim = Math.pow(1 - Math.abs(nz), 1.7) * 0.24;
+              const tipGlow = Math.pow(u, 1.3) * 0.20;
+              const layerShade = l === 0 ? 0.85 : 1.0;
+              const intensity = clamp((0.20 + 0.70 * diff + rim + tipGlow) * layerShade, 0.10, 1.0);
+
+              plotSample(rx, ry, rz, nx, ny, nz, intensity, 1, true);
+            }
+          }
+        }
+      }
+
+      // 2. Render Green Stem
+      const stemUSteps = 44;
+      const stemTSteps = 16;
+      for (let iu = 0; iu <= stemUSteps; iu++) {
+        const u = iu / stemUSteps;
+        for (let it = 0; it < stemTSteps; it++) {
+          const theta = (it / stemTSteps) * Math.PI * 2;
+          const [px, py, pz] = stemPoint(u, theta, seedGrow);
+          const [rx, ry, rz] = rotate3D(px, py, pz, rotX, rotY);
+          const [nx, ny, nz] = rotate3D(Math.cos(theta), 0, Math.sin(theta), rotX, rotY);
+
+          const diff = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+          const intensity = clamp(0.22 + 0.72 * diff, 0.12, 0.95);
+          plotSample(rx, ry, rz, nx, ny, nz, intensity, 2, false);
+        }
+      }
+
+      // 3. Render Green Tulip Leaf
+      const leafUSteps = 36;
+      const leafVSteps = 14;
+      for (let iu = 0; iu <= leafUSteps; iu++) {
+        const u = iu / leafUSteps;
+        for (let iv = 0; iv <= leafVSteps; iv++) {
+          const v = (iv / leafVSteps) * 2 - 1;
+          const [px, py, pz] = leafPoint(u, v, seedGrow);
+          const [pu, pyu, pzu] = leafPoint(Math.min(1, u + eps), v, seedGrow);
+          const [pv, pyv, pzv] = leafPoint(u, Math.min(1, v + eps), seedGrow);
+
+          const [rx, ry, rz] = rotate3D(px, py, pz, rotX, rotY);
+          const [rxu, ryu, rzu] = rotate3D(pu, pyu, pzu, rotX, rotY);
+          const [rxv, ryv, rzv] = rotate3D(pv, pyv, pzv, rotX, rotY);
+
+          const tx1 = rxu - rx, ty1 = ryu - ry, tz1 = rzu - rz;
+          const tx2 = rxv - rx, ty2 = ryv - ry, tz2 = rzv - rz;
+          let nx = ty1 * tz2 - tz1 * ty2;
+          let ny = tz1 * tx2 - tx1 * tz2;
+          let nz = tx1 * ty2 - ty1 * tx2;
+          const nm = Math.hypot(nx, ny, nz) || 1;
+          nx /= nm; ny /= nm; nz /= nm;
+          if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+
+          const diff = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+          const tipGlow = Math.pow(u, 1.4) * 0.16;
+          const intensity = clamp(0.22 + 0.68 * diff + tipGlow, 0.12, 0.98);
+          plotSample(rx, ry, rz, nx, ny, nz, intensity, 2, false);
+        }
+      }
+
+      // Draw crisp ASCII layer
+      textCtx.clearRect(0, 0, width, height);
+      textCtx.font = `bold ${CELL_H}px "JetBrains Mono", "Fira Code", Consolas, monospace`;
+      textCtx.textBaseline = "top";
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c;
+          const chCode = cBuf[idx];
+          if (!chCode) continue;
+
+          const intensity = iBuf[idx];
+          const type = tBuf[idx];
+          const ch = String.fromCharCode(chCode);
+
+          let drawX = c * CELL_W;
+          let drawY = r * CELL_H;
+          let alpha = endFade;
+
+          if (dissolveAmt > 0) {
+            const normX = (c - cx) / (cols * 0.25);
+            const h1 = hash2(c, r);
+            const h2 = hash2(r * 1.7, c * 0.9);
+            const trigger = clamp((dissolveAmt * 1.65) - (0.5 - normX * 0.45) - h1 * 0.25, 0, 1);
+
+            if (trigger > 0) {
+              const drift = Math.pow(trigger, 1.35) * (width * 0.52) * (0.4 + h2 * 0.9);
+              drawX += drift;
+              drawY += Math.sin(h1 * 12 + trigger * 5) * 28 * trigger - trigger * 18 * (h2 - 0.3);
+              alpha *= Math.max(0, 1 - trigger * 1.15);
+            }
+          }
+
+          if (alpha <= 0.01 || drawX > width + 20) continue;
+
+          textCtx.fillStyle = shadeColor(intensity, type, alpha);
+          textCtx.fillText(ch, drawX, drawY);
+        }
+      }
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, width, height);
+
+      glowCtx.clearRect(0, 0, glowCanvas.width, glowCanvas.height);
+      glowCtx.drawImage(textCanvas, 0, 0, glowCanvas.width, glowCanvas.height);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.filter = "blur(10px)";
+      ctx.globalAlpha = 0.75;
+      ctx.drawImage(glowCanvas, 0, 0, width, height);
+      ctx.restore();
+
+      ctx.drawImage(textCanvas, 0, 0);
+
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+  </script>
+
+<!-- Botón volver a Shalo -->
+<style>
+  .shalo-back-btn {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    left: max(14px, env(safe-area-inset-left));
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: #f8eee6;
+    background: rgba(24, 10, 18, 0.58);
+    border: 1px solid rgba(255, 240, 232, 0.22);
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px -10px rgba(0, 0, 0, 0.65);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .shalo-back-btn:hover {
+    background: rgba(44, 16, 28, 0.78);
+    border-color: rgba(232, 201, 142, 0.58);
+    transform: translateY(-1px);
+  }
+  .shalo-back-btn:active {
+    transform: scale(0.95);
+  }
+</style>
+<a class="shalo-back-btn" href="../index.html" aria-label="Volver a la página principal de Shalo">← Shalo</a>
+
+</body>
+</html>

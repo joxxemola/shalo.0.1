@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14060d" />
+  <title>Feliz Año Nuevo 2027 · Para Salo</title>
+
+  <!-- Vista previa para WhatsApp / redes -->
+  <meta name="description" content="Una carta especial de fin de año para mi Shalo, despidiendo el 2026 y recibiendo el 2027 juntos. 🎆💌" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Shalo" />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:title" content="Feliz Año Nuevo 2027 · Para Salo" />
+  <meta property="og:description" content="Una carta especial de fin de año para mi Shalo. 🎆💌" />
+  <meta property="og:url" content="https://joxxemola.github.io/shalo.0.1/cartas/Feliz_Ano_2027.html" />
+  <meta property="og:image" content="https://joxxemola.github.io/shalo.0.1/assets/preview-linternas-3d.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Feliz Año Nuevo 2027 · Para Salo" />
+  <meta name="twitter:description" content="Una carta especial de fin de año para mi Shalo. 🎆💌" />
+  <meta name="twitter:image" content="https://joxxemola.github.io/shalo.0.1/assets/preview-linternas-3d.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Tenor+Sans&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --wine-deep: #11050b;
+      --wine: #250c14;
+      --rose: #e3a6b4;
+      --rose-soft: #f3cdd6;
+      --gold: #cda45e;
+      --gold-bright: #e8c98e;
+      --cream: #f8eee6;
+      --muted: rgba(248, 238, 230, 0.72);
+      --line: rgba(232, 201, 142, 0.3);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 95% 55% at 50% -10%, rgba(132, 44, 70, 0.52), transparent 65%),
+        radial-gradient(ellipse 70% 50% at 15% 42%, rgba(205, 164, 94, 0.1), transparent 60%),
+        radial-gradient(ellipse 75% 55% at 85% 78%, rgba(227, 166, 180, 0.11), transparent 62%),
+        linear-gradient(180deg, var(--wine-deep) 0%, #1b0811 50%, #0f0409 100%);
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      overflow-x: hidden;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      animation: twinkle ease-in-out infinite alternate;
+    }
+
+    .spark-drop {
+      position: absolute;
+      top: -8%;
+      color: var(--gold-bright);
+      opacity: 0;
+      animation: drift linear infinite;
+      will-change: transform, opacity;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.15; transform: scale(0.8); }
+      to { opacity: 0.9; transform: scale(1.4); }
+    }
+
+    @keyframes drift {
+      0% { transform: translateY(-6vh) translateX(0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.52; }
+      86% { opacity: 0.36; }
+      100% { transform: translateY(110vh) translateX(24px) rotate(180deg); opacity: 0; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .shalo-back-btn {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: max(14px, env(safe-area-inset-left));
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--cream);
+      background: rgba(24, 10, 18, 0.58);
+      border: 1px solid rgba(255, 240, 232, 0.22);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px -10px rgba(0, 0, 0, 0.65);
+      transition: transform 0.25s var(--spring), background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .shalo-back-btn:hover {
+      background: rgba(44, 16, 28, 0.78);
+      border-color: rgba(232, 201, 142, 0.58);
+      transform: translateY(-1px);
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: min(680px, 100%);
+      margin: 0 auto;
+      padding: 78px 20px 64px;
+    }
+
+    .letter {
+      border-radius: 28px;
+      border: 1px solid rgba(232, 201, 142, 0.34);
+      background:
+        radial-gradient(ellipse 90% 40% at 50% 0%, rgba(125, 44, 67, 0.42), transparent 65%),
+        rgba(28, 10, 18, 0.66);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 30px 70px -22px rgba(0, 0, 0, 0.82),
+        0 0 34px rgba(205, 164, 94, 0.12);
+      padding: clamp(28px, 6vw, 52px) clamp(22px, 5vw, 48px);
+      animation: fadeUp 0.9s var(--spring) both;
+    }
+
+    .eyebrow {
+      text-align: center;
+      display: block;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.64rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2rem, 6vw, 2.9rem);
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.12;
+      background: linear-gradient(180deg, #fffaf6 0%, #f5dfd2 60%, #e5be86 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .divider {
+      width: 108px;
+      height: 1px;
+      margin: 22px auto 28px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      position: relative;
+    }
+
+    .divider::after {
+      content: "✦";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--gold-bright);
+      font-size: 0.72rem;
+      padding: 0 8px;
+      background: #210a14;
+      border-radius: 999px;
+    }
+
+    .saludo {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.32rem;
+      font-style: italic;
+      color: var(--rose-soft);
+      margin-bottom: 18px;
+    }
+
+    p {
+      font-size: clamp(1.12rem, 2.6vw, 1.24rem);
+      color: var(--cream);
+      margin-bottom: 18px;
+      text-wrap: pretty;
+    }
+
+    .quote {
+      margin: 24px 0;
+      padding: 16px 20px;
+      border-left: 2px solid var(--gold-bright);
+      background: rgba(232, 201, 142, 0.08);
+      border-radius: 0 16px 16px 0;
+      font-style: italic;
+      color: var(--rose-soft);
+      font-size: 1.16rem;
+    }
+
+    .signature {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      text-align: right;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.22rem;
+      font-style: italic;
+      color: var(--gold-bright);
+    }
+
+    .signature span {
+      display: block;
+      margin-top: 4px;
+      font-style: normal;
+      font-weight: 600;
+      color: var(--cream);
+      font-size: 1.4rem;
+    }
+
+    .actions {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .actions[hidden] {
+      display: none;
+    }
+
+    .btn-lantern {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #1a0d16;
+      background: linear-gradient(135deg, #ffe29e, #ffb654);
+      box-shadow: 0 10px 28px rgba(255, 182, 73, 0.36);
+      transition: transform 0.25s var(--spring), filter 0.2s ease;
+    }
+
+    .btn-lantern:hover { transform: translateY(-2px); filter: brightness(1.06); }
+
+    .btn-cal {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.64rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cream);
+      border: 1px solid rgba(255, 240, 232, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+      transition: all 0.25s var(--spring);
+    }
+
+    .btn-cal:hover { border-color: var(--gold-bright); background: rgba(232, 201, 142, 0.14); }
+
+    @media (max-width: 520px) {
+      .wrap { padding: 72px 14px 48px; }
+      .letter { border-radius: 22px; }
+      .actions a { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" id="ambient" aria-hidden="true"></div>
+  <a class="shalo-back-btn" href="../index.html" aria-label="Volver a Shalo">← Shalo</a>
+
+  <main class="wrap">
+    <article class="letter">
+      <span class="eyebrow">31 de diciembre</span>
+      <h1>Feliz Año Nuevo, mi Shalo</h1>
+      <div class="divider"></div>
+
+      <div class="saludo">Mi Shalo,</div>
+
+      <p>Llegamos al último día del año y, antes de que el reloj nos lleve al 2027, quería regalarte un rinconcito tranquilo solo para decirte gracias.</p>
+
+      <p>Gracias por cada risa que me regalaste este año, por las conversaciones que se hicieron eternas, por tus abrazos que lo curan todo y por esa paz tan bonita que siento simplemente por saber que estás en mi vida.</p>
+
+      <div class="quote">“Si pudiera elegir de nuevo cada día de este año, volvería a elegir los mismos momentos, las mismas risas y volvería a elegirte a ti, una y mil veces.”</div>
+
+      <p>Me llena de orgullo verte tan entregada a tus sueños y a tu carrera de enfermería. Admiro demasiado tu disciplina, tu valentía y ese corazón gigante que tienes para cuidar a los demás incluso en los días pesados. Nunca olvides que aquí siempre voy a estar para apoyarte, escucharte y cuidarte a ti también.</p>
+
+      <p>Para este <strong>2027</strong> le pido a Diosito que te llene de salud, calma, metas cumplidas y motivos infinitos para sonreír. Y a mí solo me queda pedir que la vida nos siga encontrando juntos, sumando cartas, flores, aventuras y muchas noches bonitas más.</p>
+
+      <p>Ahora sí, cuando quieras, abre tu sorpresa de fin de año y lanza tus dos deseos conmigo al cielo.</p>
+
+      <div class="signature">
+        Con todo mi amor hoy y siempre,
+        <span>Tu Spider-Man ❤️</span>
+      </div>
+
+      <div class="actions" id="letter-actions" hidden>
+        <a class="btn-lantern" href="../proyectos-3d/linternas-salo/index.html">🏮 Abrir Noche de Linternas 3D →</a>
+        <a class="btn-cal" href="../calendario-adviento/index.html">← Volver al calendario</a>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      // Solo mostrar los botones inferiores si se abrió desde el calendario de adviento
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("from") === "calendario") {
+        const actions = document.getElementById("letter-actions");
+        if (actions) actions.hidden = false;
+      }
+
+      const ambient = document.getElementById("ambient");
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 42; i++) {
+        const s = document.createElement("span");
+        s.className = "star";
+        s.style.left = `${Math.random() * 100}%`;
+        s.style.top = `${Math.random() * 100}%`;
+        s.style.animationDuration = `${2.2 + Math.random() * 3.8}s`;
+        s.style.animationDelay = `${-Math.random() * 4}s`;
+        frag.appendChild(s);
+      }
+      const glyphs = ["✦", "·", "✿", "✧"];
+      for (let i = 0; i < 16; i++) {
+        const d = document.createElement("span");
+        d.className = "spark-drop";
+        d.textContent = glyphs[i % glyphs.length];
+        d.style.left = `${Math.random() * 100}%`;
+        d.style.fontSize = `${0.68 + Math.random() * 0.7}rem`;
+        d.style.animationDuration = `${14 + Math.random() * 14}s`;
+        d.style.animationDelay = `${-Math.random() * 22}s`;
+        frag.appendChild(d);
+      }
+      ambient.appendChild(frag);
+    })();
+  </script>
+</body>
+</html>
