@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#14060d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Shalo" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/assets/icon-180.png" />
+  <link rel="icon" type="image/png" href="/assets/icon-192.png" />
+  <link rel="stylesheet" href="/assets/notificaciones.css" />
   <title>Calendario de Adviento · Para Salo</title>
   <!-- Vista previa para WhatsApp / redes -->
   <meta name="description" content="31 pequeños detalles, recuerdos, fotos y promesas que se abren día a día. 🎄✨" />
@@ -1087,11 +1094,6 @@
     </footer>
   </main>
 
-  <button class="breeze-fab" id="breeze-btn" type="button" aria-label="Lanzar una brisa a las flores" title="Lanzar una brisa">
-    <span aria-hidden="true">🌬️</span>
-    <span class="text">Brisa</span>
-  </button>
-
   <!-- Modal -->
   <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal" id="modal">
@@ -2052,12 +2054,11 @@
       window.addEventListener("pointerleave", () => { pointer.active = false; pointer.vx = 0; pointer.vy = 0; });
       window.addEventListener("pointerdown", (e) => {
         updatePointer(e.clientX, e.clientY);
-        if (!e.target.closest("a, button, .door, .filters, .search-shell, .modal")) {
+        if (!e.target.closest("a, button, .door, .filters, .search-shell, .modal, .notif-panel, .notif-backdrop")) {
           spawnBloom(e.clientX, e.clientY, isTouch ? 8 : 10);
         }
       }, { passive: true });
 
-      document.getElementById("breeze-btn").addEventListener("click", triggerGlobalBreeze);
       window.addEventListener("resize", resize);
 
       let frame = 0;
@@ -2141,5 +2142,6 @@
       tick();
     })();
   </script>
+  <script src="/assets/notificaciones.js" defer></script>
 </body>
 </html>
