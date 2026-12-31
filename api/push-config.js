@@ -1,6 +1,7 @@
 import { hasBlobStorage, hasVapidConfig } from "./_lib/push.js";
 import { hasRedis } from "./_lib/redis.js";
 import { hasEmailConfig } from "./_lib/email.js";
+import { hasGmailConfig, getAuthGateEnabled } from "./_lib/auth.js";
 
 export async function GET() {
   try {
@@ -9,6 +10,8 @@ export async function GET() {
     const storageConfigured = hasBlobStorage();
     const redisConfigured = hasRedis();
     const emailConfigured = hasEmailConfig();
+    const gmailConfigured = hasGmailConfig();
+    const authGateEnabled = await getAuthGateEnabled();
 
     return Response.json(
       {
@@ -16,6 +19,8 @@ export async function GET() {
         storageConfigured,
         redisConfigured,
         emailConfigured,
+        gmailConfigured,
+        authGateEnabled,
         schedulesConfigured: redisConfigured && configured && storageConfigured,
         publicKey: configured ? publicKey : null
       },

@@ -1,0 +1,242 @@
+/* Pantalla de inicio de sesión con código por correo — Shalo */
+.shalo-auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(132, 44, 70, 0.56), transparent 65%),
+    rgba(11, 4, 8, 0.88);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.shalo-auth-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.shalo-auth-card {
+  position: relative;
+  width: min(410px, 100%);
+  border-radius: 28px;
+  border: 1px solid rgba(232, 201, 142, 0.34);
+  background: linear-gradient(180deg, rgba(40, 14, 24, 0.88), rgba(22, 8, 14, 0.94));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 30px 70px -18px rgba(0, 0, 0, 0.92),
+    0 0 40px rgba(232, 201, 142, 0.08);
+  padding: 32px 24px 26px;
+  text-align: center;
+  color: #f8eee6;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  transform: translateY(14px) scale(0.97);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shalo-auth-overlay.open .shalo-auth-card {
+  transform: translateY(0) scale(1);
+}
+
+.shalo-auth-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 240, 232, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8eee6;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.shalo-auth-close[hidden] { display: none; }
+
+.shalo-auth-eyebrow {
+  display: inline-block;
+  font-family: 'Tenor Sans', sans-serif;
+  font-size: 0.54rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #e8c98e;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 201, 142, 0.28);
+  background: rgba(232, 201, 142, 0.08);
+  margin-bottom: 14px;
+}
+
+.shalo-auth-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 600;
+  color: #fffaf6;
+  margin-bottom: 6px;
+}
+
+.shalo-auth-sub {
+  font-size: 1.06rem;
+  font-style: italic;
+  color: #f3cdd6;
+  line-height: 1.4;
+  margin-bottom: 20px;
+}
+
+.shalo-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  text-align: left;
+}
+
+.shalo-auth-form[hidden] { display: none; }
+
+.shalo-auth-label {
+  font-family: 'Tenor Sans', sans-serif;
+  font-size: 0.52rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(232, 201, 142, 0.85);
+  margin-left: 4px;
+}
+
+.shalo-auth-input {
+  width: 100%;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 240, 232, 0.18);
+  background: rgba(14, 5, 10, 0.65);
+  color: #f8eee6;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.12rem;
+  padding: 12px 15px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.shalo-auth-input:focus {
+  border-color: rgba(232, 201, 142, 0.68);
+  box-shadow: 0 0 18px rgba(232, 201, 142, 0.14);
+}
+
+.shalo-auth-input.code-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.5rem;
+  letter-spacing: 0.42em;
+  text-align: center;
+  padding: 13px 10px 13px 18px;
+}
+
+.shalo-auth-btn {
+  margin-top: 8px;
+  width: 100%;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 201, 142, 0.65);
+  background: linear-gradient(135deg, rgba(232, 201, 142, 0.38), rgba(227, 166, 180, 0.26));
+  color: #fffaf6;
+  font-family: 'Tenor Sans', sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 13px 18px;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+}
+
+.shalo-auth-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(232, 201, 142, 0.52), rgba(227, 166, 180, 0.34));
+  transform: translateY(-1px);
+}
+
+.shalo-auth-btn:disabled { opacity: 0.55; cursor: wait; }
+
+.shalo-auth-link {
+  border: none;
+  background: transparent;
+  color: rgba(243, 205, 214, 0.8);
+  font-family: 'Tenor Sans', sans-serif;
+  font-size: 0.52rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-top: 8px;
+  cursor: pointer;
+  text-align: center;
+  align-self: center;
+}
+
+.shalo-auth-link:hover { color: #fffaf6; }
+
+.shalo-auth-msg {
+  margin-top: 10px;
+  min-height: 20px;
+  font-size: 0.96rem;
+  line-height: 1.35;
+  color: #f3cdd6;
+  text-align: center;
+}
+
+.shalo-auth-msg.ok { color: #d7f7e0; }
+.shalo-auth-msg.err { color: #ffb3c4; }
+
+/* Discreet signed-in pill (top-left, opposite search icon) */
+.shalo-user-pill {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  z-index: 44;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 240, 232, 0.18);
+  background: rgba(24, 9, 16, 0.72);
+  backdrop-filter: blur(20px) saturate(175%);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  color: #f8eee6;
+  font-family: 'Tenor Sans', sans-serif;
+  font-size: 0.54rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.78);
+}
+
+.shalo-user-pill button {
+  border: none;
+  background: transparent;
+  color: #e8c98e;
+  font-family: inherit;
+  font-size: 0.5rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-left: 1px solid rgba(255, 240, 232, 0.16);
+  padding-left: 8px;
+}
+
+.shalo-user-pill button:hover { color: #fffaf6; }
+
+@media (max-width: 600px) {
+  .shalo-user-pill {
+    height: 40px;
+    max-width: calc(100vw - 76px);
+    overflow: hidden;
+  }
+  .shalo-user-pill .u-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

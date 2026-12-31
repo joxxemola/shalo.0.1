@@ -297,8 +297,9 @@
     <input id="secret" type="password" placeholder="Tu clave secreta de Vercel" required autocomplete="current-password" />
 
     <div style="margin-top: 16px;" class="tabs">
-      <button class="tab-btn active" type="button" data-tab="push">Avisos y programación</button>
-      <button class="tab-btn" type="button" data-tab="activity">Actividad y deseos</button>
+      <button class="tab-btn active" type="button" data-tab="push">Avisos</button>
+      <button class="tab-btn" type="button" data-tab="activity">Actividad</button>
+      <button class="tab-btn" type="button" data-tab="users">Acceso</button>
     </div>
 
     <!-- TAB 1: Push & Scheduled -->
@@ -369,6 +370,29 @@
       </div>
     </section>
 
+    <!-- TAB 3: Users & OTP Login Gate -->
+    <section class="panel" id="panel-users" hidden>
+      <div class="item" style="align-items:center;">
+        <div>
+          <strong>Exigir inicio de sesión con código</strong>
+          <small id="gate-state-text">Opcional (desactivado — no bloquea la página)</small>
+        </div>
+        <button class="del-btn" id="toggle-gate-btn" type="button">Activar</button>
+      </div>
+
+      <div class="row" style="margin-top:12px;">
+        <button class="action" id="refresh-users-btn" type="button">Cargar usuarios</button>
+        <a class="action ghost" href="/index.html?login=1" target="_blank" style="text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Probar login →</a>
+      </div>
+
+      <div class="result" id="users-result"></div>
+
+      <div class="mini-title">Usuarios registrados (correo verificado)</div>
+      <div class="list-box" id="users-list">
+        <div class="empty-msg">Sin consultar todavía.</div>
+      </div>
+    </section>
+
     <a class="back" href="/index.html">← Volver a Shalo</a>
   </main>
 
@@ -417,7 +441,9 @@
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
         document.getElementById("panel-push").hidden = t !== "push";
         document.getElementById("panel-activity").hidden = t !== "activity";
+        document.getElementById("panel-users").hidden = t !== "users";
         if (t === "activity" && secretEl.value.trim()) loadActivity();
+        if (t === "users" && secretEl.value.trim()) loadUsers();
       });
     });
 
@@ -436,7 +462,9 @@
           pill("Vercel Blob", d.storageConfigured),
           pill("Upstash Redis", d.redisConfigured),
           pill("Resend Email", d.emailConfigured),
-          pill("Schedules", d.schedulesConfigured)
+          pill("Schedules", d.schedulesConfigured),
+          pill("Gmail OTP", d.gmailConfigured),
+          pill(d.authGateEnabled ? "Login: ACTIVO" : "Login: Opcional", Boolean(d.authGateEnabled))
         ].join("");
       } catch (_) {
         statusGrid.innerHTML = pill("Sin conexión", false);
@@ -555,6 +583,100 @@
       }
     }
 
+    const toggleGateBtn = document.getElementById("toggle-gate-btn");
+    const gateStateText = document.getElementById("gate-state-text");
+    const refreshUsersBtn = document.getElementById("refresh-users-btn");
+    const usersResult = document.getElementById("users-result");
+    const usersList = document.getElementById("users-list");
+    let currentGate = false;
+
+    function updateGateUI(enabled) {
+      currentGate = Boolean(enabled);
+      gateStateText.textContent = currentGate
+        ? "ACTIVO (pide nombre, correo y código al entrar)"
+        : "Opcional (desactivado — no bloquea la página)";
+      toggleGateBtn.textContent = currentGate ? "Desactivar" : "Activar";
+    }
+
+    async function loadUsers() {
+      const secret = secretEl.value.trim();
+      if (!secret) {
+        usersResult.textContent = "Escribe tu contraseña ADMIN_SECRET arriba primero.";
+        usersResult.classList.add("show");
+        return;
+      }
+      refreshUsersBtn.disabled = true;
+      try {
+        const res = await fetch("/api/auth?scope=admin", {
+          headers: { Authorization: `Bearer ${secret}` }
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          usersResult.textContent = `Error (${res.status}): ${data.error || "no autorizado"}`;
+          usersResult.classList.add("show");
+          return;
+        }
+        updateGateUI(data.gateEnabled);
+        usersResult.textContent = data.gmailConfigured
+          ? `Gmail SMTP listo · Usuarios verificados: ${(data.users || []).length}`
+          : `Falta configurar GMAIL_USER y GMAIL_APP_PASSWORD en Vercel · Usuarios verificados: ${(data.users || []).length}`;
+        usersResult.classList.add("show");
+        usersList.innerHTML = data.users && data.users.length
+          ? data.users.map(u => `
+            <div class="item">
+              <div>
+                <strong>${esc(u.name)}</strong> — ${esc(u.email)}
+                <small>Último acceso: ${esc(fmtDate(u.lastLoginAt))} · Ingresos: ${esc(u.loginCount)}</small>
+              </div>
+            </div>
+          `).join("")
+          : `<div class="empty-msg">Todavía nadie ha verificado su correo.</div>`;
+      } catch (_) {
+        usersResult.textContent = "Error al consultar usuarios.";
+        usersResult.classList.add("show");
+      } finally {
+        refreshUsersBtn.disabled = false;
+      }
+    }
+
+    toggleGateBtn.addEventListener("click", async () => {
+      const secret = secretEl.value.trim();
+      if (!secret) {
+        usersResult.textContent = "Escribe tu contraseña ADMIN_SECRET arriba primero.";
+        usersResult.classList.add("show");
+        return;
+      }
+      toggleGateBtn.disabled = true;
+      try {
+        const res = await fetch("/api/auth", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${secret}`
+          },
+          body: JSON.stringify({ action: "toggle-gate", enabled: !currentGate })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          usersResult.textContent = `No se pudo cambiar (${res.status}): ${data.error}`;
+          usersResult.classList.add("show");
+          return;
+        }
+        updateGateUI(data.gateEnabled);
+        usersResult.textContent = data.gateEnabled
+          ? "Inicio de sesión ACTIVADO en rincondeshalo.vercel.app."
+          : "Inicio de sesión desactivado (la página vuelve a estar abierta).";
+        usersResult.classList.add("show");
+        loadConfig();
+      } catch (_) {
+        usersResult.textContent = "Error de conexión.";
+        usersResult.classList.add("show");
+      } finally {
+        toggleGateBtn.disabled = false;
+      }
+    });
+
+    refreshUsersBtn.addEventListener("click", loadUsers);
     checkBtn.addEventListener("click", loadSubscribersAndQueue);
     refreshActivityBtn.addEventListener("click", loadActivity);
 

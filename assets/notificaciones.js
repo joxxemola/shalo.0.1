@@ -253,7 +253,20 @@
       cta: m.cta || (m.url && m.url !== "/" ? "Abrir →" : null)
     }));
     const autos = buildAutomaticNotifications();
-    return [...remote, ...autos, ...MANUAL_NOTIFICATIONS];
+    const uName = window.SHALO_USER && window.SHALO_USER.name
+      ? String(window.SHALO_USER.name).trim().split(/\s+/)[0]
+      : "";
+    const manuals = MANUAL_NOTIFICATIONS.map(m => {
+      if (m.id === "nota-bienvenida-2026" && uName) {
+        return {
+          ...m,
+          title: `Bienvenida, ${uName}`,
+          body: `Cada carta, flor y escena la hice pensando en ti, ${uName}. Activa los avisos para no perderte ninguna sorpresa.`
+        };
+      }
+      return m;
+    });
+    return [...remote, ...autos, ...manuals];
   }
 
   // Construcción del DOM (reemplaza el antiguo botón de Brisa)
@@ -674,6 +687,7 @@
   }
 
   // Inicializa al cargar
+  window.addEventListener("shalo-user-ready", () => render());
   render();
   initPush();
   loadRemoteFeed();
