@@ -4,6 +4,7 @@
    ===================================================================== */
 (() => {
   const READ_KEY = "shalo_notif_read_v1";
+  const GROUPS_KEY = "shalo_notif_groups_v1";
   const DEC31_UNLOCK = new Date("2026-12-31T22:00:00-05:00");
   const isAboveDock = document.body.dataset.notifDock === "true";
 
@@ -33,6 +34,7 @@
 
   // Estado
   let readSet = loadReadSet();
+  let groupOpenState = loadGroupState();
   let remoteMessages = [];
   let pushState = {
     supported: false,
@@ -63,6 +65,38 @@
     try {
       localStorage.setItem(READ_KEY, JSON.stringify([...readSet].slice(-200)));
     } catch (_) {}
+  }
+
+  function loadGroupState() {
+    const defaults = { desbloqueos: true, mensajes: true };
+    try {
+      const raw = localStorage.getItem(GROUPS_KEY);
+      if (!raw) return defaults;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        return {
+          desbloqueos: parsed.desbloqueos !== false,
+          mensajes: parsed.mensajes !== false
+        };
+      }
+    } catch (_) {}
+    return defaults;
+  }
+
+  function saveGroupState() {
+    try {
+      localStorage.setItem(GROUPS_KEY, JSON.stringify(groupOpenState));
+    } catch (_) {}
+  }
+
+  function sortUnreadFirst(items) {
+    const unread = [];
+    const read = [];
+    for (const item of items) {
+      if (readSet.has(item.id)) read.push(item);
+      else unread.push(item);
+    }
+    return [...unread, ...read];
   }
 
   function formatCountdown(ms) {
@@ -407,25 +441,60 @@
     markReadBtn.hidden = unreadCount === 0;
   }
 
+  function renderGroupHtml(key, label, items) {
+    if (!items.length) return "";
+    const sorted = sortUnreadFirst(items);
+    const unreadCount = sorted.filter(i => !readSet.has(i.id)).length;
+    const isOpen = groupOpenState[key] !== false;
+    const countLabel = unreadCount > 0
+      ? (unreadCount === 1 ? "1 nueva" : `${unreadCount} nuevas`)
+      : String(sorted.length);
+    const bodyId = `notif-group-${key}`;
+
+    return `
+      <div class="notif-group${isOpen ? " is-open" : ""}" data-group="${escapeHtml(key)}">
+        <button class="notif-group-toggle" type="button" aria-expanded="${isOpen}" aria-controls="${escapeHtml(bodyId)}">
+          <span class="notif-group-left">
+            <span class="notif-group-label">${escapeHtml(label)}</span>
+            <span class="notif-group-count${unreadCount > 0 ? " has-unread" : ""}">${escapeHtml(countLabel)}</span>
+          </span>
+          <svg class="notif-group-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="notif-group-body" id="${escapeHtml(bodyId)}">
+          <div class="notif-group-inner">
+            ${sorted.map(renderItemHtml).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function render() {
     const all = getAllNotifications();
-    const mensajes = all.filter(i => i.group === "mensajes");
-    const desbloqueos = all.filter(i => i.group === "desbloqueos");
+    const groups = [
+      { key: "desbloqueos", label: "Sorpresas y desbloqueos", items: all.filter(i => i.group === "desbloqueos") },
+      { key: "mensajes", label: "Mensajes y notas", items: all.filter(i => i.group === "mensajes") }
+    ].filter(g => g.items.length > 0);
+
+    // Pone primero el grupo que tenga notificaciones sin leer
+    groups.sort((a, b) => {
+      const aUnread = a.items.some(i => !readSet.has(i.id)) ? 0 : 1;
+      const bUnread = b.items.some(i => !readSet.has(i.id)) ? 0 : 1;
+      return aUnread - bUnread;
+    });
 
     let html = renderPushCardHtml();
-    if (desbloqueos.length) {
-      html += `<div class="notif-group-label">Sorpresas y desbloqueos</div>`;
-      html += desbloqueos.map(renderItemHtml).join("");
-    }
-    if (mensajes.length) {
-      html += `<div class="notif-group-label">Mensajes y notas</div>`;
-      html += mensajes.map(renderItemHtml).join("");
-    }
-    if (!desbloqueos.length && !mensajes.length) {
+    if (groups.length) {
+      html += groups.map(g => renderGroupHtml(g.key, g.label, g.items)).join("");
+    } else {
       html += `<div class="notif-empty">Todo está al día ✨</div>`;
     }
 
+    const prevScrollTop = scrollEl.scrollTop;
     scrollEl.innerHTML = html;
+    scrollEl.scrollTop = prevScrollTop;
 
     const subBtn = scrollEl.querySelector("#notif-sub-btn");
     if (subBtn) subBtn.addEventListener("click", subscribeToPush);
@@ -433,19 +502,35 @@
     const unsubBtn = scrollEl.querySelector("#notif-unsub-btn");
     if (unsubBtn) unsubBtn.addEventListener("click", unsubscribeFromPush);
 
+    scrollEl.querySelectorAll(".notif-group-toggle").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const groupEl = btn.closest(".notif-group");
+        if (!groupEl) return;
+        const key = groupEl.dataset.group;
+        const nextOpen = !groupEl.classList.contains("is-open");
+        groupEl.classList.toggle("is-open", nextOpen);
+        btn.setAttribute("aria-expanded", String(nextOpen));
+        groupOpenState[key] = nextOpen;
+        saveGroupState();
+      });
+    });
+
     scrollEl.querySelectorAll(".notif-item").forEach(el => {
       el.addEventListener("click", (e) => {
         const id = el.dataset.id;
+        const clickedLink = Boolean(e.target.closest("a.notif-item-cta"));
         if (id && !readSet.has(id)) {
           readSet.add(id);
           saveReadSet();
-          el.classList.remove("is-unread");
-          updateBadge();
-        }
-        if (e.target.closest("a.notif-item-cta")) {
-          // Deja navegar normalmente
+          if (clickedLink) {
+            el.classList.remove("is-unread");
+            updateBadge();
+            return;
+          }
+          render();
           return;
         }
+        if (clickedLink) return;
       });
     });
 
