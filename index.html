@@ -625,7 +625,7 @@
         0 0 28px rgba(232, 201, 142, 0.12);
     }
 
-    .glass-surface:active {
+    .glass-surface:not(.carousel-card):active {
       transform: scale(0.985) !important;
     }
 
@@ -686,7 +686,197 @@
       filter: drop-shadow(0 6px 18px rgba(232, 201, 142, 0.36));
     }
 
-    /* Featured 3D grid */
+    /* Featured 3D Coverflow / stacked carousel */
+    .carousel-3d {
+      position: relative;
+      width: 100%;
+      padding: 12px 0 6px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+
+    .carousel-stage {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      padding: 16px 0 22px;
+      cursor: grab;
+    }
+
+    .carousel-stage.is-dragging {
+      cursor: grabbing;
+    }
+
+    .carousel-track {
+      position: relative;
+      width: 100%;
+      min-height: 430px;
+      transition: height 0.35s var(--spring);
+    }
+
+    .carousel-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(410px, 64vw);
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius);
+      transform-origin: center center;
+      will-change: transform, opacity;
+      transition:
+        transform 0.56s var(--spring),
+        opacity 0.42s ease,
+        filter 0.42s ease,
+        border-color 0.32s ease,
+        box-shadow 0.42s ease;
+    }
+
+    .carousel-card.pos-0 {
+      transform: translate(-50%, -50%) translateX(0) scale(1);
+      opacity: 1;
+      z-index: 3;
+      border-color: rgba(232, 201, 142, 0.42);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 30px 64px -20px rgba(0, 0, 0, 0.86),
+        0 0 32px rgba(232, 201, 142, 0.14);
+    }
+
+    .carousel-card.pos-0.time-locked {
+      opacity: 0.96;
+      border-color: rgba(232, 201, 142, 0.34) !important;
+    }
+
+    .carousel-card.pos-left {
+      transform: translate(-50%, -50%) translateX(-56%) scale(0.84) perspective(1100px) rotateY(8deg);
+      opacity: 0.72;
+      filter: brightness(0.82);
+      z-index: 2;
+      cursor: pointer;
+    }
+
+    .carousel-card.pos-right {
+      transform: translate(-50%, -50%) translateX(56%) scale(0.84) perspective(1100px) rotateY(-8deg);
+      opacity: 0.72;
+      filter: brightness(0.82);
+      z-index: 2;
+      cursor: pointer;
+    }
+
+    .carousel-card.pos-left:hover,
+    .carousel-card.pos-right:hover {
+      opacity: 0.86;
+      filter: brightness(0.92);
+    }
+
+    .carousel-card.pos-hidden {
+      transform: translate(-50%, -50%) scale(0.72);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .carousel-card.pos-left .featured-actions,
+    .carousel-card.pos-right .featured-actions {
+      pointer-events: none;
+    }
+
+    .carousel-card.pos-0:hover {
+      transform: translate(-50%, -50%) translateX(0) scale(1.015);
+    }
+
+    .carousel-card.pos-0 .featured-media img {
+      transition: transform 0.7s var(--spring);
+    }
+
+    .carousel-card.pos-0:hover .featured-media img {
+      transform: scale(1.05);
+    }
+
+    .carousel-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 2px;
+    }
+
+    .carousel-nav[hidden] {
+      display: none;
+    }
+
+    .carousel-arrow {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 240, 232, 0.2);
+      background: rgba(34, 12, 21, 0.66);
+      backdrop-filter: blur(16px) saturate(165%);
+      -webkit-backdrop-filter: blur(16px) saturate(165%);
+      color: var(--gold-bright);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 10px 24px -10px rgba(0, 0, 0, 0.75);
+      transition: transform 0.22s var(--spring), background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .carousel-arrow:hover {
+      background: rgba(54, 20, 34, 0.84);
+      border-color: var(--line-strong);
+      transform: scale(1.06);
+    }
+
+    .carousel-arrow:active {
+      transform: scale(0.92);
+    }
+
+    .carousel-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 240, 232, 0.12);
+      background: rgba(24, 9, 16, 0.52);
+    }
+
+    .carousel-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(248, 238, 230, 0.28);
+      cursor: pointer;
+      transition: width 0.34s var(--spring), background 0.25s ease;
+    }
+
+    .carousel-dot.active {
+      width: 22px;
+      background: linear-gradient(90deg, var(--gold-bright), var(--rose));
+      box-shadow: 0 0 10px rgba(232, 201, 142, 0.45);
+    }
+
+    .carousel-hint {
+      text-align: center;
+      margin-top: 8px;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.54rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(248, 238, 230, 0.46);
+    }
+
+    .carousel-hint[hidden] {
+      display: none;
+    }
+
     .featured-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -1334,7 +1524,31 @@
       .highlight-icon { font-size: 1.8rem; }
       .highlight-meta { width: 100%; justify-content: space-between; }
 
-      /* Mobile 1-column 3D cards */
+      /* Mobile Coverflow 3D carousel */
+      .carousel-3d {
+        margin: 0 -14px;
+        padding: 4px 0 6px;
+        width: calc(100% + 28px);
+      }
+      .carousel-stage { padding: 10px 0 16px; }
+      .carousel-track { min-height: 318px; }
+      .carousel-card { width: min(268px, 72vw); border-radius: 22px; }
+      .carousel-card.pos-left {
+        transform: translate(-50%, -50%) translateX(-34%) scale(0.84) perspective(900px) rotateY(6deg);
+        opacity: 0.58;
+        filter: brightness(0.76);
+      }
+      .carousel-card.pos-right {
+        transform: translate(-50%, -50%) translateX(34%) scale(0.84) perspective(900px) rotateY(-6deg);
+        opacity: 0.58;
+        filter: brightness(0.76);
+      }
+      .carousel-card.pos-0:hover {
+        transform: translate(-50%, -50%) translateX(0) scale(1);
+      }
+      .carousel-arrow { width: 34px; height: 34px; }
+      .carousel-nav { gap: 12px; }
+      .carousel-hint { font-size: 0.48rem; letter-spacing: 0.16em; margin-top: 7px; }
       .featured-grid { grid-template-columns: 1fr; gap: 12px; }
       .featured-card { border-radius: 20px; }
       .featured-badge { top: 10px; left: 10px; padding: 4px 10px; font-size: 0.52rem; }
@@ -1540,8 +1754,10 @@
 
       <div class="section-body" id="panel-3d">
         <div class="section-inner">
-          <div class="featured-grid">
-        <article class="featured-card glass-surface time-locked" data-unlock="2026-12-31T22:00:00-05:00" data-unlock-label="Noche de Linternas 3D" data-open-badge="Especial 31 dic · 3D" data-open-cta="Abrir experiencia →">
+          <div class="carousel-3d" id="carousel-3d" aria-roledescription="carrusel" aria-label="Proyectos 3D">
+            <div class="carousel-stage" id="carousel-stage">
+              <div class="carousel-track" id="carousel-track">
+        <article class="featured-card carousel-card glass-surface time-locked" data-carousel-idx="0" data-unlock="2026-12-31T22:00:00-05:00" data-unlock-label="Noche de Linternas 3D" data-open-badge="Especial 31 dic · 3D" data-open-cta="Abrir experiencia →">
           <a class="featured-media" href="proyectos-3d/linternas-salo/index.html" aria-label="Noche de Linternas 3D (se desbloquea el 31 dic a las 10:00 PM)">
             <img src="assets/preview-linternas-3d.jpg" alt="Vista previa de Noche de Linternas 3D" />
             <span class="featured-badge lock-badge">🔒 31 dic · 10:00 PM</span>
@@ -1555,9 +1771,9 @@
           </div>
         </article>
 
-        <article class="featured-card glass-surface">
+        <article class="featured-card carousel-card glass-surface" data-carousel-idx="1">
           <a class="featured-media" href="proyectos-3d/navidad-salo/index.html" aria-label="Abrir Navidad 3D">
-            <img src="assets/preview-navidad-3d.jpg" alt="Vista previa de Navidad 3D" loading="lazy" />
+            <img src="assets/preview-navidad-3d.jpg" alt="Vista previa de Navidad 3D" />
             <span class="featured-badge">WebGL · Música</span>
           </a>
           <div class="featured-body">
@@ -1570,9 +1786,9 @@
           </div>
         </article>
 
-        <article class="featured-card glass-surface">
+        <article class="featured-card carousel-card glass-surface" data-carousel-idx="2">
           <a class="featured-media" href="proyectos-3d/ramo-salo/index.html" aria-label="Abrir Ramo 3D">
-            <img src="assets/preview-ramo-3d.jpg" alt="Vista previa de Ramo 3D" loading="lazy" />
+            <img src="assets/preview-ramo-3d.jpg" alt="Vista previa de Ramo 3D" />
             <span class="featured-badge">WebGL · Interactivo</span>
           </a>
           <div class="featured-body">
@@ -1584,6 +1800,27 @@
             </div>
           </div>
         </article>
+              </div>
+            </div>
+
+            <div class="carousel-nav" id="carousel-nav">
+              <button class="carousel-arrow" id="carousel-prev" type="button" aria-label="Proyecto 3D anterior">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <div class="carousel-dots" id="carousel-dots" role="tablist" aria-label="Elegir proyecto 3D">
+                <button class="carousel-dot active" type="button" data-dot="0" aria-label="Ver Noche de Linternas 3D"></button>
+                <button class="carousel-dot" type="button" data-dot="1" aria-label="Ver Navidad 3D"></button>
+                <button class="carousel-dot" type="button" data-dot="2" aria-label="Ver Ramo 3D"></button>
+              </div>
+              <button class="carousel-arrow" id="carousel-next" type="button" aria-label="Siguiente proyecto 3D">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+            <div class="carousel-hint" id="carousel-hint">Desliza o toca los lados para cambiar de escena</div>
           </div>
         </div>
       </div>
@@ -2015,6 +2252,7 @@
         });
 
         syncAccordionUI();
+        if (window.updateCarousel3D) window.updateCarousel3D();
         emptyState.classList.toggle("show", totalVisible === 0);
       }
 
@@ -2191,13 +2429,14 @@
       const surfaces = document.querySelectorAll(".glass-surface");
 
       surfaces.forEach(el => {
+        const inCarousel = el.classList.contains("carousel-card");
         el.addEventListener("pointermove", (e) => {
           const r = el.getBoundingClientRect();
           const x = e.clientX - r.left;
           const y = e.clientY - r.top;
           el.style.setProperty("--mx", `${x}px`);
           el.style.setProperty("--my", `${y}px`);
-          if (!isTouch && e.pointerType === "mouse") {
+          if (!inCarousel && !isTouch && e.pointerType === "mouse") {
             const rx = ((y / r.height) - 0.5) * -4.2;
             const ry = ((x / r.width) - 0.5) * 4.2;
             el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
@@ -2205,9 +2444,184 @@
         });
 
         el.addEventListener("pointerleave", () => {
-          el.style.transform = "";
+          if (!inCarousel) el.style.transform = "";
         });
       });
+
+      // ============================================================
+      // 2B. Coverflow 3D Carousel (cyclic wrap, swipe, arrows, dots)
+      // ============================================================
+      (() => {
+        const stage = document.getElementById("carousel-stage");
+        const track = document.getElementById("carousel-track");
+        const nav = document.getElementById("carousel-nav");
+        const hint = document.getElementById("carousel-hint");
+        const prevBtn = document.getElementById("carousel-prev");
+        const nextBtn = document.getElementById("carousel-next");
+        const cards = Array.from(document.querySelectorAll(".carousel-card"));
+        const dots = Array.from(document.querySelectorAll(".carousel-dot"));
+        if (!stage || !track || !cards.length) return;
+
+        let activeIdx = 0;
+
+        function getVisibleIndices() {
+          return cards
+            .map((c, i) => (c.classList.contains("search-hidden") ? -1 : i))
+            .filter(i => i >= 0);
+        }
+
+        function syncTrackHeight(visible) {
+          let maxH = 0;
+          visible.forEach(i => {
+            const h = cards[i].offsetHeight;
+            if (h > maxH) maxH = h;
+          });
+          if (maxH > 0) {
+            track.style.height = `${Math.ceil(maxH) + 14}px`;
+          }
+        }
+
+        function updateCarousel() {
+          const visible = getVisibleIndices();
+          if (!visible.length) return;
+
+          if (!visible.includes(activeIdx)) {
+            activeIdx = visible[0];
+          }
+          const posInVisible = visible.indexOf(activeIdx);
+          const count = visible.length;
+
+          cards.forEach(c => {
+            c.classList.remove("pos-0", "pos-left", "pos-right", "pos-hidden");
+          });
+
+          if (count === 1) {
+            cards[visible[0]].classList.add("pos-0");
+          } else {
+            visible.forEach((cardIdx, vIdx) => {
+              const card = cards[cardIdx];
+              let rel = (vIdx - posInVisible + count) % count;
+              if (rel === 0) {
+                card.classList.add("pos-0");
+              } else if (rel === 1) {
+                card.classList.add("pos-right");
+              } else if (rel === count - 1) {
+                card.classList.add("pos-left");
+              } else {
+                card.classList.add("pos-hidden");
+              }
+            });
+          }
+
+          dots.forEach((dot, i) => {
+            dot.classList.toggle("active", i === activeIdx);
+            dot.hidden = !visible.includes(i);
+          });
+
+          const showNav = count > 1;
+          if (nav) nav.hidden = !showNav;
+          if (hint) hint.hidden = !showNav;
+
+          requestAnimationFrame(() => syncTrackHeight(visible));
+        }
+
+        function step(delta) {
+          const visible = getVisibleIndices();
+          if (visible.length <= 1) return;
+          const pos = visible.indexOf(activeIdx);
+          const nextPos = (pos + delta + visible.length) % visible.length;
+          activeIdx = visible[nextPos];
+          updateCarousel();
+        }
+
+        if (prevBtn) prevBtn.addEventListener("click", () => step(-1));
+        if (nextBtn) nextBtn.addEventListener("click", () => step(1));
+
+        dots.forEach(dot => {
+          dot.addEventListener("click", () => {
+            const idx = Number(dot.dataset.dot);
+            if (!Number.isNaN(idx) && !cards[idx].classList.contains("search-hidden")) {
+              activeIdx = idx;
+              updateCarousel();
+            }
+          });
+        });
+
+        // Capture clicks on side cards so they glide to center instead of opening links / lock toasts
+        let didSwipe = false;
+        cards.forEach((card, idx) => {
+          card.addEventListener("click", (e) => {
+            if (didSwipe) {
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+            if (!card.classList.contains("pos-0")) {
+              e.preventDefault();
+              e.stopPropagation();
+              activeIdx = idx;
+              updateCarousel();
+            }
+          }, true);
+        });
+
+        // Touch / mouse drag swipe
+        let dragging = false;
+        let startX = 0;
+        let deltaX = 0;
+
+        stage.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+          dragging = true;
+          didSwipe = false;
+          startX = e.clientX;
+          deltaX = 0;
+          stage.classList.add("is-dragging");
+        });
+
+        window.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          deltaX = e.clientX - startX;
+          if (Math.abs(deltaX) > 10) didSwipe = true;
+        });
+
+        function finishSwipe() {
+          if (!dragging) return;
+          dragging = false;
+          stage.classList.remove("is-dragging");
+          if (Math.abs(deltaX) > 42) {
+            step(deltaX < 0 ? 1 : -1);
+          }
+          setTimeout(() => { didSwipe = false; }, 60);
+        }
+
+        window.addEventListener("pointerup", finishSwipe);
+        window.addEventListener("pointercancel", finishSwipe);
+
+        // Keyboard left/right support when carousel section is visible
+        document.addEventListener("keydown", (e) => {
+          if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+          const sec = stage.closest(".section");
+          if (!sec || sec.classList.contains("hidden") || (mobileMQ.matches && !sec.classList.contains("is-open"))) return;
+          const rect = stage.getBoundingClientRect();
+          if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+          if (e.key === "ArrowRight") step(1);
+          else if (e.key === "ArrowLeft") step(-1);
+        });
+
+        // Sync height on resize, image load, accordion open, and skeleton reveal
+        window.addEventListener("resize", () => syncTrackHeight(getVisibleIndices()));
+        cards.forEach(c => {
+          const img = c.querySelector("img");
+          if (img && !img.complete) img.addEventListener("load", () => syncTrackHeight(getVisibleIndices()));
+        });
+        const sec3d = document.querySelector('.section[data-section="3d"] .section-header');
+        if (sec3d) sec3d.addEventListener("click", () => setTimeout(() => syncTrackHeight(getVisibleIndices()), 80));
+
+        window.updateCarousel3D = updateCarousel;
+        updateCarousel();
+        setTimeout(() => syncTrackHeight(getVisibleIndices()), 750);
+      })();
 
       // ============================================================
       // 3. Interactive piling flowers & stars canvas
@@ -2433,7 +2847,7 @@
       window.addEventListener("pointerdown", (e) => {
         updatePointer(e.clientX, e.clientY);
         // Only spawn a bloom burst when tapping/clicking background (not cards/buttons/notifications)
-        if (!e.target.closest("a, button, .glass-surface, .filters, .search-shell, .notif-panel, .notif-backdrop")) {
+        if (!e.target.closest("a, button, .glass-surface, .filters, .search-shell, .notif-panel, .notif-backdrop, .carousel-3d")) {
           spawnBloom(e.clientX, e.clientY, isTouch ? 8 : 10);
         }
       }, { passive: true });
