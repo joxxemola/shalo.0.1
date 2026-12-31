@@ -269,6 +269,9 @@
       pointer-events: none;
     }
 
+    .react-slot { display: inline-flex; }
+    .react-slot:empty { display: none; }
+
     @media (max-width: 560px) {
       .hud-badge { display: none; }
       .hud-top { justify-content: flex-end; }
@@ -315,6 +318,7 @@
       <button class="btn active" id="btn-tour" type="button">✦ Zoom auto</button>
       <button class="btn active" id="btn-spin" type="button">⟳ Rotar</button>
       <button class="btn" id="btn-macro" type="button">🔍 Ver palabras</button>
+      <span id="shalo-react-slot" class="react-slot"></span>
     </div>
   </div>
 

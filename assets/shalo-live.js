@@ -53,8 +53,8 @@
     style.textContent = `
       .shalo-react-fab {
         position: fixed;
-        right: max(16px, env(safe-area-inset-right));
-        top: max(16px, env(safe-area-inset-top));
+        right: max(14px, env(safe-area-inset-right));
+        top: max(14px, env(safe-area-inset-top));
         z-index: 60;
         display: inline-flex;
         align-items: center;
@@ -74,14 +74,35 @@
         box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.72);
         transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease;
       }
+      .shalo-react-inline {
+        position: static;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 240, 232, 0.22);
+        background: rgba(24, 9, 16, 0.64);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: #f8eee6;
+        font-family: inherit;
+        font-size: 11px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform 0.22s ease, border-color 0.2s ease, background 0.2s ease;
+      }
+      .shalo-react-inline:hover,
       .shalo-react-fab:hover {
         transform: translateY(-1px);
         border-color: rgba(232, 201, 142, 0.6);
       }
+      .shalo-react-inline:active,
       .shalo-react-fab:active { transform: scale(0.93); }
+      .shalo-react-inline.is-active,
       .shalo-react-fab.is-active {
         border-color: rgba(227, 118, 148, 0.72);
-        background: rgba(88, 24, 48, 0.78);
+        background: rgba(88, 24, 48, 0.8);
         color: #ffe8ee;
       }
       .shalo-wish-overlay {
@@ -181,9 +202,10 @@
       let isActive = Boolean(reactedMap[page]);
       let count = Number(data.reactionCount || 0);
 
+      const slot = document.getElementById("shalo-react-slot");
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "shalo-react-fab" + (isActive ? " is-active" : "");
+      btn.className = (slot ? "shalo-react-inline" : "shalo-react-fab") + (isActive ? " is-active" : "");
       btn.setAttribute("aria-pressed", String(isActive));
       btn.setAttribute("aria-label", "Marcar que te encantó");
 
@@ -208,7 +230,8 @@
         }
       });
 
-      document.body.appendChild(btn);
+      if (slot) slot.appendChild(btn);
+      else document.body.appendChild(btn);
     } catch (_) {}
   }
 
