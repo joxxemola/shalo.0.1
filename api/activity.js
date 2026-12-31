@@ -1,12 +1,26 @@
 import { getRedis, hasRedis } from "./_lib/redis.js";
 import { requireAdmin } from "./_lib/push.js";
 import { sendMilestoneEmail } from "./_lib/email.js";
+import { getSessionUser } from "./_lib/auth.js";
 
 const ACTIVITY_KEY = "shalo:activity";
 const REACTIONS_KEY = "shalo:reactions";
 const WISHES_COUNT_KEY = "shalo:wishes:count";
 const WISHES_LIST_KEY = "shalo:wishes:list";
 const NOTIFIED_PREFIX = "shalo:emailed:";
+const ONLINE_ZSET = "shalo:online";
+const ONLINE_META = "shalo:online:meta";
+const ONLINE_WINDOW_MS = 120 * 1000; // 2 minutos
+
+function detectDeviceLabel(uaRaw) {
+  const ua = String(uaRaw || "");
+  if (/iPhone/i.test(ua)) return "iPhone";
+  if (/iPad/i.test(ua)) return "iPad";
+  if (/Android/i.test(ua)) return "Android";
+  if (/Macintosh|Mac OS/i.test(ua)) return "Mac";
+  if (/Windows/i.test(ua)) return "Windows";
+  return "Dispositivo";
+}
 
 const MILESTONE_PAGES = {
   "/cartas/Feliz_Ano_2027.html": "Carta Feliz Año Nuevo 2027",
@@ -33,19 +47,39 @@ export async function GET(request) {
     }
     if (!redis) {
       return Response.json(
-        { ok: true, redisConfigured: false, wishesCount: 0, wishes: [], reactions: {}, recentActivity: [] },
+        { ok: true, redisConfigured: false, wishesCount: 0, wishes: [], reactions: {}, recentActivity: [], onlineUsers: [] },
         { headers: { "Cache-Control": "no-store" } }
       );
     }
 
     try {
-      const [wishesCount, rawWishes, reactions, rawActivity] = await Promise.all([
+      const cutoff = Date.now() - ONLINE_WINDOW_MS;
+      const staleIds = await redis.zrange(ONLINE_ZSET, 0, cutoff, { byScore: true });
+      if (staleIds && staleIds.length) {
+        await Promise.all([
+          redis.zremrangebyscore(ONLINE_ZSET, 0, cutoff),
+          redis.hdel(ONLINE_META, ...staleIds.map(String))
+        ]).catch(() => {});
+      }
+
+      const [wishesCount, rawWishes, reactions, rawActivity, activeIds, metaMap] = await Promise.all([
         redis.get(WISHES_COUNT_KEY),
         redis.lrange(WISHES_LIST_KEY, 0, 39),
         redis.hgetall(REACTIONS_KEY),
-        redis.lrange(ACTIVITY_KEY, 0, 49)
+        redis.lrange(ACTIVITY_KEY, 0, 49),
+        redis.zrange(ONLINE_ZSET, cutoff, "+inf", { byScore: true }),
+        redis.hgetall(ONLINE_META)
       ]);
       const parseItem = (x) => (typeof x === "string" ? JSON.parse(x) : x);
+      const onlineUsers = (activeIds || [])
+        .map(id => {
+          const raw = metaMap && metaMap[String(id)];
+          if (!raw) return null;
+          return parseItem(raw);
+        })
+        .filter(Boolean)
+        .sort((a, b) => new Date(b.lastSeenAt || 0).getTime() - new Date(a.lastSeenAt || 0).getTime());
+
       return Response.json(
         {
           ok: true,
@@ -53,7 +87,8 @@ export async function GET(request) {
           wishesCount: Number(wishesCount || 0),
           wishes: (rawWishes || []).map(parseItem).filter(Boolean),
           reactions: reactions || {},
-          recentActivity: (rawActivity || []).map(parseItem).filter(Boolean)
+          recentActivity: (rawActivity || []).map(parseItem).filter(Boolean),
+          onlineUsers
         },
         { headers: { "Cache-Control": "no-store" } }
       );
@@ -103,6 +138,28 @@ export async function POST(request) {
     const label = String(data.label || page).trim().slice(0, 80);
     const text = String(data.text || "").trim().slice(0, 220);
     const nowIso = new Date().toISOString();
+
+    if (type === "heartbeat") {
+      const sid = String(data.sessionId || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
+      if (sid.length < 6) {
+        return Response.json({ ok: false, error: "invalid_session" }, { status: 400 });
+      }
+      const user = getSessionUser(request);
+      const entry = {
+        sessionId: sid,
+        name: user ? user.name : null,
+        email: user ? user.email : null,
+        page,
+        label,
+        device: detectDeviceLabel(request.headers.get("user-agent")),
+        lastSeenAt: nowIso
+      };
+      await Promise.all([
+        redis.zadd(ONLINE_ZSET, { score: Date.now(), member: sid }),
+        redis.hset(ONLINE_META, { [sid]: JSON.stringify(entry) })
+      ]);
+      return Response.json({ ok: true });
+    }
 
     if (type === "open") {
       const event = { type: "open", page, label, at: nowIso };

@@ -302,6 +302,35 @@
     isRedisAvailable: () => redisAvailable
   };
 
+  function getTabSessionId() {
+    const k = "shalo_presence_id";
+    try {
+      let id = sessionStorage.getItem(k);
+      if (!id) {
+        id = `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+        sessionStorage.setItem(k, id);
+      }
+      return id;
+    } catch (_) {
+      return `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+  }
+
+  function sendHeartbeat() {
+    if (document.visibilityState === "hidden") return;
+    postActivity({
+      type: "heartbeat",
+      sessionId: getTabSessionId(),
+      page,
+      label
+    });
+  }
+
   logOpen(page, label);
+  sendHeartbeat();
+  setInterval(sendHeartbeat, 45000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") sendHeartbeat();
+  });
   mountReactionPill();
 })();

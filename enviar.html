@@ -5,459 +5,760 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#14060d" />
-  <title>Panel de control · Shalo</title>
+  <title>Centro de control · Shalo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Tenor+Sans&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --wine-deep: #11050b;
+      --glass: rgba(34, 12, 21, 0.72);
+      --glass-strong: rgba(44, 16, 28, 0.82);
+      --border: rgba(255, 240, 232, 0.15);
+      --gold: #e8c98e;
+      --rose: #f3cdd6;
+      --cream: #f8eee6;
+      --muted: rgba(248, 238, 230, 0.68);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       min-height: 100dvh;
-      display: flex;
-      justify-content: center;
-      padding: 28px 14px 48px;
       background:
-        radial-gradient(ellipse 80% 55% at 50% -10%, rgba(132, 44, 70, 0.48), transparent 65%),
-        linear-gradient(180deg, #11050b 0%, #1b0811 50%, #10040a 100%);
-      color: #f8eee6;
+        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(132, 44, 70, 0.48), transparent 65%),
+        radial-gradient(ellipse 65% 45% at 10% 80%, rgba(205, 164, 94, 0.08), transparent 60%),
+        linear-gradient(180deg, var(--wine-deep) 0%, #1b0811 50%, #10040a 100%);
+      color: var(--cream);
       font-family: 'Cormorant Garamond', Georgia, serif;
+      -webkit-font-smoothing: antialiased;
     }
-    .card {
-      width: min(560px, 100%);
-      border-radius: 26px;
-      border: 1px solid rgba(255, 240, 232, 0.16);
-      background: rgba(34, 12, 21, 0.72);
+
+    [hidden] { display: none !important; }
+
+    /* Unlock Gate (asks ADMIN_SECRET once) */
+    .gate-wrap {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .gate-card {
+      width: min(410px, 100%);
+      border-radius: 28px;
+      border: 1px solid rgba(232, 201, 142, 0.34);
+      background: linear-gradient(180deg, rgba(40, 14, 24, 0.88), rgba(22, 8, 14, 0.94));
       backdrop-filter: blur(26px) saturate(175%);
       -webkit-backdrop-filter: blur(26px) saturate(175%);
-      box-shadow: 0 26px 60px -18px rgba(0, 0, 0, 0.85);
-      padding: 26px 22px 22px;
-      align-self: flex-start;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 30px 70px -18px rgba(0, 0, 0, 0.92);
+      padding: 34px 26px 26px;
+      text-align: center;
     }
-    .tag {
+
+    .eyebrow {
+      display: inline-block;
       font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.56rem;
+      font-size: 0.54rem;
       letter-spacing: 0.24em;
       text-transform: uppercase;
-      color: #e8c98e;
-      display: block;
+      color: var(--gold);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 201, 142, 0.28);
+      background: rgba(232, 201, 142, 0.08);
+      margin-bottom: 12px;
+    }
+
+    .gate-card h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.95rem;
+      font-weight: 500;
       margin-bottom: 6px;
     }
-    h1 {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 1.72rem;
-      font-weight: 500;
-      margin-bottom: 4px;
-    }
-    .sub {
-      color: rgba(248, 238, 230, 0.7);
-      font-size: 1.02rem;
-      margin-bottom: 16px;
+
+    .gate-card p {
+      color: var(--rose);
       font-style: italic;
+      font-size: 1.06rem;
+      margin-bottom: 20px;
+      line-height: 1.4;
     }
-    .status-grid {
+
+    /* Main Dashboard Shell */
+    .dash-wrap {
+      width: min(1240px, 100%);
+      margin: 0 auto;
+      padding: max(22px, env(safe-area-inset-top)) 18px max(48px, env(safe-area-inset-bottom));
+    }
+
+    .dash-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(232, 201, 142, 0.2);
+    }
+
+    .dash-title-block h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.65rem, 3vw, 2.15rem);
+      font-weight: 500;
+      line-height: 1.1;
+    }
+
+    .dash-title-block p {
+      color: var(--muted);
+      font-style: italic;
+      font-size: 1.04rem;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-strip {
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
+
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 240, 232, 0.16);
+      border: 1px solid var(--border);
       background: rgba(16, 5, 10, 0.55);
       font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.52rem;
-      letter-spacing: 0.12em;
+      font-size: 0.5rem;
+      letter-spacing: 0.13em;
       text-transform: uppercase;
-      color: rgba(248, 238, 230, 0.72);
+      color: var(--muted);
     }
+
     .pill.ok {
       border-color: rgba(134, 214, 158, 0.45);
       background: rgba(42, 92, 60, 0.3);
       color: #d7f7e0;
     }
+
     .pill.off {
       border-color: rgba(232, 201, 142, 0.3);
-      color: #e8c98e;
+      color: var(--gold);
     }
-    .tabs {
+
+    /* 4-card Bento Grid — ALL visible & usable simultaneously */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .box {
+      border-radius: 26px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(26px) saturate(175%);
+      -webkit-backdrop-filter: blur(26px) saturate(175%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 22px 50px -20px rgba(0, 0, 0, 0.82);
+      padding: 22px 22px 20px;
       display: flex;
-      gap: 6px;
-      padding: 4px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 240, 232, 0.14);
-      background: rgba(16, 5, 10, 0.5);
-      margin-bottom: 16px;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
     }
-    .tab-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: rgba(248, 238, 230, 0.68);
+
+    .box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(232, 201, 142, 0.18);
+    }
+
+    .box-head h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.32rem;
+      font-weight: 500;
+      color: var(--cream);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .box-badge {
       font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.56rem;
-      letter-spacing: 0.15em;
+      font-size: 0.5rem;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      padding: 9px 10px;
+      padding: 4px 10px;
       border-radius: 999px;
-      cursor: pointer;
+      border: 1px solid rgba(232, 201, 142, 0.34);
+      background: rgba(232, 201, 142, 0.09);
+      color: var(--gold);
+      white-space: nowrap;
     }
-    .tab-btn.active {
-      background: linear-gradient(135deg, rgba(232, 201, 142, 0.3), rgba(227, 166, 180, 0.22));
-      border: 1px solid rgba(232, 201, 142, 0.48);
-      color: #fffaf6;
+
+    .box-badge.live {
+      border-color: rgba(134, 214, 158, 0.5);
+      background: rgba(42, 92, 60, 0.35);
+      color: #d7f7e0;
     }
-    .panel[hidden] { display: none; }
+
+    .live-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6ee7a8;
+      box-shadow: 0 0 10px #6ee7a8;
+      animation: pulseLive 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseLive {
+      0%, 100% { opacity: 0.5; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
     label {
       display: block;
       font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.54rem;
+      font-size: 0.52rem;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: rgba(232, 201, 142, 0.85);
-      margin: 13px 0 6px;
+      margin-bottom: 5px;
     }
+
+    .field { margin-top: 4px; }
+
     input, textarea, select {
       width: 100%;
       border-radius: 14px;
       border: 1px solid rgba(255, 240, 232, 0.16);
-      background: rgba(16, 5, 10, 0.6);
-      color: #f8eee6;
+      background: rgba(14, 5, 10, 0.62);
+      color: var(--cream);
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 1.06rem;
       padding: 10px 13px;
       outline: none;
+      transition: border-color 0.2s ease;
     }
-    input:focus, textarea:focus, select:focus { border-color: rgba(232, 201, 142, 0.62); }
-    textarea { min-height: 86px; resize: vertical; }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: rgba(232, 201, 142, 0.65);
+    }
+
+    textarea { min-height: 76px; resize: vertical; }
+
     .check {
       display: flex;
       align-items: center;
       gap: 9px;
-      margin-top: 12px;
-      font-size: 0.98rem;
-      color: rgba(248, 238, 230, 0.8);
+      font-size: 0.96rem;
+      color: rgba(248, 238, 230, 0.82);
+      cursor: pointer;
     }
+
     .check input { width: auto; }
+
     .schedule-box {
-      margin-top: 10px;
-      padding: 12px 13px;
-      border-radius: 16px;
+      padding: 11px 12px;
+      border-radius: 14px;
       border: 1px dashed rgba(232, 201, 142, 0.34);
-      background: rgba(16, 5, 10, 0.42);
+      background: rgba(14, 5, 10, 0.44);
     }
-    .schedule-box[hidden] { display: none; }
-    .schedule-note {
+
+    .note {
       font-size: 0.88rem;
       color: rgba(243, 205, 214, 0.78);
-      margin-top: 6px;
       font-style: italic;
+      margin-top: 5px;
     }
-    .row {
+
+    .btn-row {
       display: flex;
-      gap: 10px;
-      margin-top: 18px;
+      gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
-    button.action {
-      flex: 1;
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       border-radius: 999px;
       border: 1px solid rgba(232, 201, 142, 0.62);
       background: linear-gradient(135deg, rgba(232, 201, 142, 0.36), rgba(227, 166, 180, 0.24));
       color: #fffaf6;
       font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.6rem;
-      letter-spacing: 0.16em;
+      font-size: 0.56rem;
+      letter-spacing: 0.15em;
       text-transform: uppercase;
-      padding: 11px 16px;
+      padding: 10px 16px;
       cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.2s var(--spring), background 0.2s ease, opacity 0.2s ease;
     }
-    button.action.ghost {
-      flex: 0 0 auto;
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, rgba(232, 201, 142, 0.5), rgba(227, 166, 180, 0.34));
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+
+    .btn.ghost {
       background: rgba(255, 255, 255, 0.05);
       border-color: rgba(255, 240, 232, 0.2);
-      color: #f3cdd6;
+      color: var(--rose);
     }
-    button.action:disabled { opacity: 0.55; cursor: wait; }
+
+    .btn.ghost:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fffaf6;
+    }
+
+    .btn.small {
+      padding: 6px 12px;
+      font-size: 0.5rem;
+    }
+
+    .btn.full { width: 100%; }
+
     .result {
-      margin-top: 14px;
-      padding: 11px 14px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 240, 232, 0.14);
-      background: rgba(16, 5, 10, 0.52);
-      font-size: 0.98rem;
-      display: none;
+      padding: 10px 13px;
+      border-radius: 13px;
+      border: 1px solid rgba(232, 201, 142, 0.25);
+      background: rgba(14, 5, 10, 0.58);
+      font-size: 0.96rem;
+      line-height: 1.35;
     }
-    .result.show { display: block; }
-    .list-box {
-      margin-top: 14px;
+
+    .result.err { border-color: rgba(255, 150, 170, 0.45); color: #ffc1cf; }
+    .result.ok { border-color: rgba(134, 214, 158, 0.45); color: #d7f7e0; }
+
+    .mini-title {
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.52rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat {
+      border-radius: 16px;
+      border: 1px solid rgba(232, 201, 142, 0.2);
+      background: rgba(14, 5, 10, 0.52);
+      padding: 11px 8px;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.4rem;
+      color: #ffe8b8;
+      line-height: 1.1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 3px;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.46rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .scroll-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 2px;
     }
-    .mini-title {
-      font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.54rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: #e8c98e;
-      margin: 14px 0 6px;
-    }
+
     .item {
       border-radius: 14px;
       border: 1px solid rgba(255, 240, 232, 0.12);
-      background: rgba(16, 5, 10, 0.52);
+      background: rgba(14, 5, 10, 0.52);
       padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
       font-size: 0.96rem;
+      line-height: 1.35;
     }
+
     .item small {
       display: block;
       font-family: 'Tenor Sans', sans-serif;
       font-size: 0.48rem;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: rgba(232, 201, 142, 0.8);
-      margin-top: 2px;
+      color: rgba(232, 201, 142, 0.78);
+      margin-top: 3px;
     }
-    .del-btn {
-      border: 1px solid rgba(243, 205, 214, 0.35);
-      background: transparent;
-      color: #f3cdd6;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.48rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
-      margin-bottom: 12px;
-    }
-    .stat {
-      border-radius: 16px;
-      border: 1px solid rgba(232, 201, 142, 0.22);
-      background: rgba(16, 5, 10, 0.52);
-      padding: 12px 10px;
-      text-align: center;
-    }
-    .stat strong {
-      display: block;
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 1.5rem;
-      color: #ffe8b8;
-    }
-    .stat span {
-      font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.48rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: rgba(248, 238, 230, 0.72);
-    }
+
     .empty-msg {
       color: rgba(243, 205, 214, 0.72);
       font-style: italic;
       font-size: 0.96rem;
-      padding: 8px 2px;
+      padding: 6px 2px;
     }
-    .back {
-      display: inline-block;
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(232, 201, 142, 0.25);
+      background: rgba(14, 5, 10, 0.52);
+    }
+
+    .footer-meta {
       margin-top: 18px;
-      color: #e8c98e;
-      text-decoration: none;
-      font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.54rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-style: italic;
+    }
+
+    @media (max-width: 960px) {
+      .bento { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .dash-wrap { padding: max(16px, env(safe-area-inset-top)) 12px max(36px, env(safe-area-inset-bottom)); }
+      .box { padding: 18px 16px 16px; border-radius: 22px; }
+      .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <span class="tag">Panel privado · Jose</span>
-    <h1>Centro de control de Shalo</h1>
-    <p class="sub">Envía o programa notificaciones push, revisa suscriptores, confirmaciones de lectura, reacciones y deseos.</p>
+  <!-- PANTALLA 1: Solo pide la contraseña una vez -->
+  <section class="gate-wrap" id="gate-wrap">
+    <form class="gate-card" id="unlock-form">
+      <span class="eyebrow">✦ Panel privado · Jose</span>
+      <h1>Centro de control</h1>
+      <p>Escribe tu contraseña una sola vez para desbloquear y manejar todo al mismo tiempo.</p>
+      <div class="field" style="text-align:left;">
+        <label for="unlock-secret">Contraseña (ADMIN_SECRET)</label>
+        <input id="unlock-secret" type="password" placeholder="Tu clave secreta" required autocomplete="current-password" />
+      </div>
+      <div style="margin-top:16px;">
+        <button class="btn full" id="unlock-btn" type="submit">Entrar al panel</button>
+      </div>
+      <div class="result err" id="unlock-error" hidden style="margin-top:12px;"></div>
+      <div style="margin-top:16px;">
+        <a class="btn ghost small" href="/index.html">← Volver a Shalo</a>
+      </div>
+    </form>
+  </section>
 
-    <div class="status-grid" id="status-grid">
+  <!-- PANTALLA 2: Dashboard completo — 4 cuadros visibles y activos al tiempo -->
+  <div class="dash-wrap" id="dash-wrap" hidden>
+    <header class="dash-header">
+      <div class="dash-title-block">
+        <span class="eyebrow">✦ Centro de control · Shalo</span>
+        <h1>Todo en una sola vista</h1>
+        <p>Envía avisos, mira quién está conectado ahora mismo, revisa deseos y controla el acceso.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn ghost small" id="refresh-all-btn" type="button">↻ Actualizar todo</button>
+        <a class="btn ghost small" href="/index.html" target="_blank">Abrir página →</a>
+        <button class="btn ghost small" id="lock-btn" type="button">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <div class="status-strip" id="status-strip">
       <span class="pill">Comprobando conexiones…</span>
     </div>
 
-    <label for="secret">Contraseña (ADMIN_SECRET)</label>
-    <input id="secret" type="password" placeholder="Tu clave secreta de Vercel" required autocomplete="current-password" />
+    <main class="bento">
+      <!-- CUADRO 1: AVISOS Y PROGRAMACIÓN -->
+      <section class="box" aria-label="Avisos y programación">
+        <div class="box-head">
+          <h2>🔔 Avisos</h2>
+          <span class="box-badge" id="subs-badge">— suscritos</span>
+        </div>
 
-    <div style="margin-top: 16px;" class="tabs">
-      <button class="tab-btn active" type="button" data-tab="push">Avisos</button>
-      <button class="tab-btn" type="button" data-tab="activity">Actividad</button>
-      <button class="tab-btn" type="button" data-tab="users">Acceso</button>
+        <form id="push-form" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="field">
+            <label for="title">Título del aviso</label>
+            <input id="title" type="text" maxlength="80" placeholder="Ej: ¡Ya se abrió tu sorpresa del 31!" required />
+          </div>
+
+          <div class="field">
+            <label for="body">Mensaje</label>
+            <textarea id="body" maxlength="240" placeholder="Ej: Entra a tu rincón para lanzar tus deseos ✨" required></textarea>
+          </div>
+
+          <div class="field">
+            <label for="url">¿A dónde la lleva al tocarlo?</label>
+            <select id="url">
+              <option value="/index.html">Inicio (Shalo)</option>
+              <option value="/calendario-adviento/index.html">Calendario de Adviento</option>
+              <option value="/proyectos-3d/linternas-salo/index.html">Noche de Linternas 3D</option>
+              <option value="/cartas/Feliz_Ano_2027.html">Carta Feliz Año Nuevo 2027</option>
+              <option value="/proyectos-3d/navidad-salo/index.html">Navidad 3D</option>
+              <option value="/proyectos-3d/ramo-salo/index.html">Ramo 3D</option>
+            </select>
+          </div>
+
+          <label class="check">
+            <input id="save-feed" type="checkbox" checked />
+            Guardar también dentro de la campanita
+          </label>
+
+          <label class="check">
+            <input id="enable-schedule" type="checkbox" />
+            Programar para después (nube · Vercel Schedules)
+          </label>
+
+          <div class="schedule-box" id="schedule-box" hidden>
+            <label for="schedule-at">Fecha y hora (hora Colombia -05:00)</label>
+            <input id="schedule-at" type="datetime-local" />
+            <p class="note">En plan Hobby sale en ventanas de ~15 min, incluso con el computador apagado.</p>
+          </div>
+
+          <button class="btn full" id="send-btn" type="submit">Enviar aviso ahora</button>
+        </form>
+
+        <div class="result" id="push-result" hidden></div>
+
+        <div class="mini-title">Programados pendientes</div>
+        <div class="scroll-list" id="scheduled-list" style="max-height:170px;">
+          <div class="empty-msg">Cargando cola…</div>
+        </div>
+      </section>
+
+      <!-- CUADRO 2: USUARIOS DENTRO AHORA MISMO -->
+      <section class="box" aria-label="Usuarios dentro de la página ahora">
+        <div class="box-head">
+          <h2><span class="live-dot" aria-hidden="true"></span> Dentro ahora</h2>
+          <span class="box-badge live" id="online-badge">0 en vivo</span>
+        </div>
+
+        <p class="note" style="margin-top:0;">Se actualiza automáticamente cada 20 segundos. Muestra visitantes con la página abierta en los últimos 2 minutos.</p>
+
+        <div class="scroll-list" id="online-list" style="max-height:260px;">
+          <div class="empty-msg">Consultando presencia en vivo…</div>
+        </div>
+
+        <label class="check" style="margin-top:4px;">
+          <input id="auto-refresh" type="checkbox" checked />
+          Auto-actualizar cada 20 segundos
+        </label>
+      </section>
+
+      <!-- CUADRO 3: ACTIVIDAD Y DESEOS -->
+      <section class="box" aria-label="Actividad y deseos">
+        <div class="box-head">
+          <h2>✨ Actividad y deseos</h2>
+          <span class="box-badge" id="activity-badge">Redis en vivo</span>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat"><strong id="stat-subs">—</strong><span>Suscritos</span></div>
+          <div class="stat"><strong id="stat-online">—</strong><span>En vivo</span></div>
+          <div class="stat"><strong id="stat-wishes">—</strong><span>Deseos 3D</span></div>
+          <div class="stat"><strong id="stat-reacts">—</strong><span>Reacciones</span></div>
+        </div>
+
+        <div class="mini-title">Deseos escritos en Noche de Linternas 3D</div>
+        <div class="scroll-list" id="wishes-list" style="max-height:150px;">
+          <div class="empty-msg">Aún no hay deseos escritos.</div>
+        </div>
+
+        <div class="mini-title">Confirmaciones de lectura y eventos recientes</div>
+        <div class="scroll-list" id="activity-list" style="max-height:220px;">
+          <div class="empty-msg">Cargando actividad…</div>
+        </div>
+      </section>
+
+      <!-- CUADRO 4: ACCESO Y USUARIOS VERIFICADOS -->
+      <section class="box" aria-label="Acceso y usuarios verificados">
+        <div class="box-head">
+          <h2>🔐 Acceso y usuarios</h2>
+          <span class="box-badge" id="users-badge">0 registrados</span>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong style="font-size:1.05rem;">Inicio de sesión con código</strong>
+            <div class="note" id="gate-state-text" style="margin-top:2px;">Opcional (desactivado)</div>
+          </div>
+          <button class="btn small" id="toggle-gate-btn" type="button">Activar</button>
+        </div>
+
+        <div class="btn-row">
+          <a class="btn ghost small" href="/index.html?login=1" target="_blank">Probar pantalla de login →</a>
+          <button class="btn ghost small" id="refresh-users-btn" type="button">↻ Actualizar lista</button>
+        </div>
+
+        <div class="result" id="users-result" hidden></div>
+
+        <div class="mini-title">Usuarios con correo verificado</div>
+        <div class="scroll-list" id="users-list" style="max-height:250px;">
+          <div class="empty-msg">Todavía nadie ha verificado su correo.</div>
+        </div>
+      </section>
+    </main>
+
+    <div class="footer-meta">
+      <span id="last-sync">Sin actualizar aún</span>
+      <span>Shalo &amp; Jose · Panel privado</span>
     </div>
-
-    <!-- TAB 1: Push & Scheduled -->
-    <section class="panel" id="panel-push">
-      <form id="push-form">
-        <label for="title">Título del aviso</label>
-        <input id="title" type="text" maxlength="80" placeholder="Ej: ¡Ya se abrió tu sorpresa del 31!" required />
-
-        <label for="body">Mensaje</label>
-        <textarea id="body" maxlength="240" placeholder="Ej: Entra a tu rincón para lanzar tus deseos en Noche de Linternas 3D ✨" required></textarea>
-
-        <label for="url">¿A dónde la lleva al tocarlo?</label>
-        <select id="url">
-          <option value="/index.html">Inicio (Shalo)</option>
-          <option value="/calendario-adviento/index.html">Calendario de Adviento</option>
-          <option value="/proyectos-3d/linternas-salo/index.html">Noche de Linternas 3D</option>
-          <option value="/cartas/Feliz_Ano_2027.html">Carta Feliz Año Nuevo 2027</option>
-          <option value="/proyectos-3d/navidad-salo/index.html">Navidad 3D</option>
-          <option value="/proyectos-3d/ramo-salo/index.html">Ramo 3D</option>
-        </select>
-
-        <label class="check">
-          <input id="save-feed" type="checkbox" checked />
-          Guardar también dentro de la campanita
-        </label>
-
-        <label class="check">
-          <input id="enable-schedule" type="checkbox" />
-          Programar para después (en la nube con Vercel Schedules)
-        </label>
-
-        <div class="schedule-box" id="schedule-box" hidden>
-          <label for="schedule-at" style="margin-top:0;">Fecha y hora (hora Colombia -05:00)</label>
-          <input id="schedule-at" type="datetime-local" />
-          <p class="schedule-note">En Vercel Hobby se ejecuta automáticamente en ventanas de 15 min (incluso con tu computador apagado).</p>
-        </div>
-
-        <div class="row">
-          <button class="action ghost" id="check-btn" type="button">Ver suscritos</button>
-          <button class="action" id="send-btn" type="submit">Enviar aviso</button>
-        </div>
-      </form>
-
-      <div class="result" id="result"></div>
-      <div class="mini-title">Avisos programados pendientes</div>
-      <div class="list-box" id="scheduled-list">
-        <div class="empty-msg">Pulsa "Ver suscritos" con tu contraseña para consultar la cola.</div>
-      </div>
-    </section>
-
-    <!-- TAB 2: Activity, Reactions & Wishes -->
-    <section class="panel" id="panel-activity" hidden>
-      <div class="stats-row">
-        <div class="stat"><strong id="stat-subs">—</strong><span>Suscritos</span></div>
-        <div class="stat"><strong id="stat-wishes">—</strong><span>Deseos 3D</span></div>
-        <div class="stat"><strong id="stat-reacts">—</strong><span>Reacciones</span></div>
-      </div>
-      <button class="action" id="refresh-activity-btn" type="button" style="width:100%;">Actualizar actividad</button>
-
-      <div class="mini-title">Deseos escritos en Noche de Linternas 3D</div>
-      <div class="list-box" id="wishes-list">
-        <div class="empty-msg">Sin consultar todavía.</div>
-      </div>
-
-      <div class="mini-title">Confirmaciones de lectura y actividad reciente</div>
-      <div class="list-box" id="activity-list">
-        <div class="empty-msg">Sin consultar todavía.</div>
-      </div>
-    </section>
-
-    <!-- TAB 3: Users & OTP Login Gate -->
-    <section class="panel" id="panel-users" hidden>
-      <div class="item" style="align-items:center;">
-        <div>
-          <strong>Exigir inicio de sesión con código</strong>
-          <small id="gate-state-text">Opcional (desactivado — no bloquea la página)</small>
-        </div>
-        <button class="del-btn" id="toggle-gate-btn" type="button">Activar</button>
-      </div>
-
-      <div class="row" style="margin-top:12px;">
-        <button class="action" id="refresh-users-btn" type="button">Cargar usuarios</button>
-        <a class="action ghost" href="/index.html?login=1" target="_blank" style="text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Probar login →</a>
-      </div>
-
-      <div class="result" id="users-result"></div>
-
-      <div class="mini-title">Usuarios registrados (correo verificado)</div>
-      <div class="list-box" id="users-list">
-        <div class="empty-msg">Sin consultar todavía.</div>
-      </div>
-    </section>
-
-    <a class="back" href="/index.html">← Volver a Shalo</a>
-  </main>
+  </div>
 
   <script>
-    const statusGrid = document.getElementById("status-grid");
-    const secretEl = document.getElementById("secret");
-    const form = document.getElementById("push-form");
-    const checkBtn = document.getElementById("check-btn");
-    const sendBtn = document.getElementById("send-btn");
-    const resultEl = document.getElementById("result");
+    const SESSION_STORAGE_KEY = "shalo_admin_secret_v1";
+    let adminSecret = "";
+    let currentGate = false;
+    let refreshTimer = null;
+
+    const gateWrap = document.getElementById("gate-wrap");
+    const dashWrap = document.getElementById("dash-wrap");
+    const unlockForm = document.getElementById("unlock-form");
+    const unlockSecretInput = document.getElementById("unlock-secret");
+    const unlockBtn = document.getElementById("unlock-btn");
+    const unlockError = document.getElementById("unlock-error");
+
+    const statusStrip = document.getElementById("status-strip");
+    const refreshAllBtn = document.getElementById("refresh-all-btn");
+    const lockBtn = document.getElementById("lock-btn");
+    const lastSyncEl = document.getElementById("last-sync");
+
+    const subsBadge = document.getElementById("subs-badge");
+    const onlineBadge = document.getElementById("online-badge");
+    const usersBadge = document.getElementById("users-badge");
+
+    const pushForm = document.getElementById("push-form");
     const enableSchedule = document.getElementById("enable-schedule");
     const scheduleBox = document.getElementById("schedule-box");
     const scheduleAt = document.getElementById("schedule-at");
+    const sendBtn = document.getElementById("send-btn");
+    const pushResult = document.getElementById("push-result");
     const scheduledList = document.getElementById("scheduled-list");
 
-    const refreshActivityBtn = document.getElementById("refresh-activity-btn");
+    const onlineList = document.getElementById("online-list");
+    const autoRefreshCheck = document.getElementById("auto-refresh");
+
     const statSubs = document.getElementById("stat-subs");
+    const statOnline = document.getElementById("stat-online");
     const statWishes = document.getElementById("stat-wishes");
     const statReacts = document.getElementById("stat-reacts");
     const wishesList = document.getElementById("wishes-list");
     const activityList = document.getElementById("activity-list");
 
-    function showResult(text) {
-      resultEl.textContent = text;
-      resultEl.classList.add("show");
+    const gateStateText = document.getElementById("gate-state-text");
+    const toggleGateBtn = document.getElementById("toggle-gate-btn");
+    const refreshUsersBtn = document.getElementById("refresh-users-btn");
+    const usersResult = document.getElementById("users-result");
+    const usersList = document.getElementById("users-list");
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function fmtDate(iso) {
       if (!iso) return "";
       const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
       return d.toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short", timeZone: "America/Bogota" });
     }
 
+    function fmtAgo(iso) {
+      if (!iso) return "";
+      const sec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+      if (sec < 10) return "ahora mismo";
+      if (sec < 60) return `hace ${sec}s`;
+      return `hace ${Math.floor(sec / 60)}m`;
+    }
+
+    function showBoxMsg(el, text, kind = "") {
+      el.textContent = text;
+      el.className = "result" + (kind ? ` ${kind}` : "");
+      el.hidden = false;
+    }
+
     function pill(label, ok) {
-      return `<span class="pill ${ok ? "ok" : "off"}">${ok ? "●" : "○"} ${label}</span>`;
+      return `<span class="pill ${ok ? "ok" : "off"}">${ok ? "●" : "○"} ${esc(label)}</span>`;
     }
 
-    function esc(s) {
-      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    function authHeaders() {
+      return { Authorization: `Bearer ${adminSecret}` };
     }
 
-    // Tabs
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const t = btn.dataset.tab;
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
-        document.getElementById("panel-push").hidden = t !== "push";
-        document.getElementById("panel-activity").hidden = t !== "activity";
-        document.getElementById("panel-users").hidden = t !== "users";
-        if (t === "activity" && secretEl.value.trim()) loadActivity();
-        if (t === "users" && secretEl.value.trim()) loadUsers();
+    async function validateAndUnlock(secret) {
+      const res = await fetch("/api/send-push", {
+        headers: { Authorization: `Bearer ${secret}` }
       });
-    });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        throw new Error(res.status === 401 ? "Contraseña incorrecta." : `Error (${res.status}): ${d.error || "no disponible"}`);
+      }
+      adminSecret = secret;
+      try { sessionStorage.setItem(SESSION_STORAGE_KEY, secret); } catch (_) {}
+      gateWrap.hidden = true;
+      dashWrap.hidden = false;
+      await refreshAll();
+      startAutoRefresh();
+    }
 
-    enableSchedule.addEventListener("change", () => {
-      const on = enableSchedule.checked;
-      scheduleBox.hidden = !on;
-      sendBtn.textContent = on ? "Programar aviso" : "Enviar aviso";
-    });
+    function lockPanel() {
+      adminSecret = "";
+      stopAutoRefresh();
+      try { sessionStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
+      unlockSecretInput.value = "";
+      unlockError.hidden = true;
+      dashWrap.hidden = true;
+      gateWrap.hidden = false;
+    }
 
     async function loadConfig() {
       try {
         const res = await fetch("/api/push-config", { cache: "no-store" });
         const d = await res.json();
-        statusGrid.innerHTML = [
+        statusStrip.innerHTML = [
           pill("Push VAPID", d.configured),
           pill("Vercel Blob", d.storageConfigured),
           pill("Upstash Redis", d.redisConfigured),
@@ -466,17 +767,35 @@
           pill("Gmail OTP", d.gmailConfigured),
           pill(d.authGateEnabled ? "Login: ACTIVO" : "Login: Opcional", Boolean(d.authGateEnabled))
         ].join("");
+        updateGateUI(Boolean(d.authGateEnabled));
       } catch (_) {
-        statusGrid.innerHTML = pill("Sin conexión", false);
+        statusStrip.innerHTML = pill("Sin conexión", false);
       }
     }
 
-    function renderScheduled(items, redisOk) {
-      if (!redisOk) {
-        scheduledList.innerHTML = `<div class="empty-msg">Conecta Upstash Redis en Vercel para habilitar la cola programada.</div>`;
+    function updateGateUI(enabled) {
+      currentGate = Boolean(enabled);
+      gateStateText.textContent = currentGate
+        ? "ACTIVO (pide nombre, correo y código al entrar)"
+        : "Opcional (desactivado — la página está abierta)";
+      toggleGateBtn.textContent = currentGate ? "Desactivar" : "Activar";
+    }
+
+    async function loadPushQueue() {
+      const res = await fetch("/api/send-push", { headers: authHeaders(), cache: "no-store" });
+      if (res.status === 401) { lockPanel(); return; }
+      if (!res.ok) return;
+      const data = await res.json();
+      const total = Number(data.totalSubscribers || 0);
+      subsBadge.textContent = `${total} suscrito${total === 1 ? "" : "s"}`;
+      statSubs.textContent = String(total);
+
+      const items = data.scheduled || [];
+      if (!data.redisConfigured) {
+        scheduledList.innerHTML = `<div class="empty-msg">Upstash Redis no conectado.</div>`;
         return;
       }
-      if (!items || !items.length) {
+      if (!items.length) {
         scheduledList.innerHTML = `<div class="empty-msg">No hay avisos programados pendientes.</div>`;
         return;
       }
@@ -487,202 +806,144 @@
             <div>${esc(it.body)}</div>
             <small>${esc(fmtDate(it.scheduledAt))} · ${esc(it.url)}</small>
           </div>
-          <button class="del-btn" type="button" data-del-id="${esc(it.id)}">Cancelar</button>
+          <button class="btn ghost small" type="button" data-del-id="${esc(it.id)}">Cancelar</button>
         </div>
       `).join("");
 
       scheduledList.querySelectorAll("[data-del-id]").forEach(btn => {
         btn.addEventListener("click", async () => {
           const id = btn.dataset.delId;
-          const secret = secretEl.value.trim();
-          const res = await fetch("/api/send-push", {
+          const delRes = await fetch("/api/send-push", {
             method: "DELETE",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}` },
+            headers: { "Content-Type": "application/json", ...authHeaders() },
             body: JSON.stringify({ id })
           });
-          if (res.ok) {
-            showResult("Aviso programado cancelado.");
-            loadSubscribersAndQueue();
+          if (delRes.ok) {
+            showBoxMsg(pushResult, "Aviso programado cancelado.", "ok");
+            loadPushQueue();
           }
         });
       });
     }
 
-    async function loadSubscribersAndQueue() {
-      const secret = secretEl.value.trim();
-      if (!secret) {
-        showResult("Escribe primero tu contraseña ADMIN_SECRET.");
+    async function loadActivityAndPresence() {
+      const res = await fetch("/api/activity?scope=admin", { headers: authHeaders(), cache: "no-store" });
+      if (res.status === 401) { lockPanel(); return; }
+      if (!res.ok) return;
+      const ad = await res.json();
+
+      if (!ad.redisConfigured) {
+        onlineList.innerHTML = `<div class="empty-msg">Conecta Upstash Redis para ver presencia en vivo.</div>`;
+        activityList.innerHTML = `<div class="empty-msg">Conecta Upstash Redis para ver actividad.</div>`;
         return;
       }
-      checkBtn.disabled = true;
-      try {
-        const res = await fetch("/api/send-push", {
-          headers: { Authorization: `Bearer ${secret}` }
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          showResult(`Error (${res.status}): ${data.error || "no autorizado"}`);
-        } else {
-          statSubs.textContent = String(data.totalSubscribers);
-          showResult(`Dispositivos suscritos actualmente: ${data.totalSubscribers} · Programados: ${(data.scheduled || []).length}`);
-          renderScheduled(data.scheduled || [], data.redisConfigured);
-        }
-      } catch (_) {
-        showResult("No se pudo consultar el servidor.");
-      } finally {
-        checkBtn.disabled = false;
-      }
-    }
 
-    async function loadActivity() {
-      const secret = secretEl.value.trim();
-      if (!secret) {
-        activityList.innerHTML = `<div class="empty-msg">Escribe tu contraseña ADMIN_SECRET arriba primero.</div>`;
-        return;
-      }
-      refreshActivityBtn.disabled = true;
-      try {
-        const [subRes, actRes] = await Promise.all([
-          fetch("/api/send-push", { headers: { Authorization: `Bearer ${secret}` } }),
-          fetch("/api/activity?scope=admin", { headers: { Authorization: `Bearer ${secret}` } })
-        ]);
-        if (subRes.ok) {
-          const sd = await subRes.json();
-          statSubs.textContent = String(sd.totalSubscribers);
-        }
-        const ad = await actRes.json();
-        if (!actRes.ok) {
-          activityList.innerHTML = `<div class="empty-msg">Error (${actRes.status}): ${esc(ad.error)}</div>`;
-          return;
-        }
-        if (!ad.redisConfigured) {
-          statWishes.textContent = "—";
-          statReacts.textContent = "—";
-          wishesList.innerHTML = `<div class="empty-msg">Conecta Upstash Redis en Vercel para empezar a guardar deseos, reacciones y confirmaciones de lectura.</div>`;
-          activityList.innerHTML = `<div class="empty-msg">Pendiente de conectar Upstash Redis.</div>`;
-          return;
-        }
-        statWishes.textContent = String(ad.wishesCount || 0);
-        const totalReacts = Object.values(ad.reactions || {}).reduce((acc, v) => acc + Number(v || 0), 0);
-        statReacts.textContent = String(totalReacts);
+      const online = ad.onlineUsers || [];
+      onlineBadge.textContent = `${online.length} en vivo`;
+      statOnline.textContent = String(online.length);
+      onlineList.innerHTML = online.length
+        ? online.map(u => {
+            const who = u.name ? `${esc(u.name)}` : "Visitante";
+            const emailLine = u.email ? ` · ${esc(u.email)}` : " (sin iniciar sesión)";
+            return `
+              <div class="item">
+                <div>
+                  <span class="live-dot" style="margin-right:6px;"></span>
+                  <strong>${who}</strong><span style="color:var(--muted);font-size:0.9rem;">${emailLine}</span>
+                  <small>${esc(u.label || u.page)} · ${esc(u.device || "Dispositivo")} · ${esc(fmtAgo(u.lastSeenAt))}</small>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="empty-msg">Nadie tiene la página abierta en este momento.</div>`;
 
-        wishesList.innerHTML = ad.wishes && ad.wishes.length
-          ? ad.wishes.map(w => `<div class="item"><div>"${esc(w.text)}"<small>${esc(fmtDate(w.at))}</small></div></div>`).join("")
-          : `<div class="empty-msg">Aún no hay deseos escritos.</div>`;
+      statWishes.textContent = String(ad.wishesCount || 0);
+      const totalReacts = Object.values(ad.reactions || {}).reduce((acc, v) => acc + Number(v || 0), 0);
+      statReacts.textContent = String(totalReacts);
 
-        activityList.innerHTML = ad.recentActivity && ad.recentActivity.length
-          ? ad.recentActivity.map(ev => {
-              const icon = ev.type === "wish" ? "🏮" : ev.type === "reaction" ? "❤️" : "👁️";
-              return `<div class="item"><div>${icon} ${esc(ev.label)}<small>${esc(fmtDate(ev.at))} · ${esc(ev.page)}</small></div></div>`;
-            }).join("")
-          : `<div class="empty-msg">Aún no hay actividad registrada.</div>`;
-      } catch (_) {
-        activityList.innerHTML = `<div class="empty-msg">Error al cargar actividad.</div>`;
-      } finally {
-        refreshActivityBtn.disabled = false;
-      }
-    }
+      wishesList.innerHTML = ad.wishes && ad.wishes.length
+        ? ad.wishes.map(w => `<div class="item"><div>"${esc(w.text)}"<small>${esc(fmtDate(w.at))}</small></div></div>`).join("")
+        : `<div class="empty-msg">Aún no hay deseos escritos.</div>`;
 
-    const toggleGateBtn = document.getElementById("toggle-gate-btn");
-    const gateStateText = document.getElementById("gate-state-text");
-    const refreshUsersBtn = document.getElementById("refresh-users-btn");
-    const usersResult = document.getElementById("users-result");
-    const usersList = document.getElementById("users-list");
-    let currentGate = false;
-
-    function updateGateUI(enabled) {
-      currentGate = Boolean(enabled);
-      gateStateText.textContent = currentGate
-        ? "ACTIVO (pide nombre, correo y código al entrar)"
-        : "Opcional (desactivado — no bloquea la página)";
-      toggleGateBtn.textContent = currentGate ? "Desactivar" : "Activar";
+      activityList.innerHTML = ad.recentActivity && ad.recentActivity.length
+        ? ad.recentActivity.map(ev => {
+            const icon = ev.type === "wish" ? "🏮" : ev.type === "reaction" ? "❤️" : ev.type === "login" ? "👤" : "👁️";
+            return `<div class="item"><div>${icon} ${esc(ev.label)}<small>${esc(fmtDate(ev.at))} · ${esc(ev.page)}</small></div></div>`;
+          }).join("")
+        : `<div class="empty-msg">Aún no hay actividad registrada.</div>`;
     }
 
     async function loadUsers() {
-      const secret = secretEl.value.trim();
-      if (!secret) {
-        usersResult.textContent = "Escribe tu contraseña ADMIN_SECRET arriba primero.";
-        usersResult.classList.add("show");
-        return;
-      }
-      refreshUsersBtn.disabled = true;
-      try {
-        const res = await fetch("/api/auth?scope=admin", {
-          headers: { Authorization: `Bearer ${secret}` }
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          usersResult.textContent = `Error (${res.status}): ${data.error || "no autorizado"}`;
-          usersResult.classList.add("show");
-          return;
-        }
-        updateGateUI(data.gateEnabled);
-        usersResult.textContent = data.gmailConfigured
-          ? `Gmail SMTP listo · Usuarios verificados: ${(data.users || []).length}`
-          : `Falta configurar GMAIL_USER y GMAIL_APP_PASSWORD en Vercel · Usuarios verificados: ${(data.users || []).length}`;
-        usersResult.classList.add("show");
-        usersList.innerHTML = data.users && data.users.length
-          ? data.users.map(u => `
-            <div class="item">
-              <div>
-                <strong>${esc(u.name)}</strong> — ${esc(u.email)}
-                <small>Último acceso: ${esc(fmtDate(u.lastLoginAt))} · Ingresos: ${esc(u.loginCount)}</small>
-              </div>
+      const res = await fetch("/api/auth?scope=admin", { headers: authHeaders(), cache: "no-store" });
+      if (res.status === 401) { lockPanel(); return; }
+      if (!res.ok) return;
+      const data = await res.json();
+      updateGateUI(data.gateEnabled);
+      const users = data.users || [];
+      usersBadge.textContent = `${users.length} registrado${users.length === 1 ? "" : "s"}`;
+      usersList.innerHTML = users.length
+        ? users.map(u => `
+          <div class="item">
+            <div>
+              <strong>${esc(u.name)}</strong> — ${esc(u.email)}
+              <small>Último acceso: ${esc(fmtDate(u.lastLoginAt))} · Ingresos: ${esc(u.loginCount)}</small>
             </div>
-          `).join("")
-          : `<div class="empty-msg">Todavía nadie ha verificado su correo.</div>`;
-      } catch (_) {
-        usersResult.textContent = "Error al consultar usuarios.";
-        usersResult.classList.add("show");
+          </div>
+        `).join("")
+        : `<div class="empty-msg">Todavía nadie ha verificado su correo.</div>`;
+    }
+
+    async function refreshAll() {
+      refreshAllBtn.disabled = true;
+      try {
+        await Promise.all([loadConfig(), loadPushQueue(), loadActivityAndPresence(), loadUsers()]);
+        lastSyncEl.textContent = `Actualizado: ${new Date().toLocaleTimeString("es-CO", { timeZone: "America/Bogota" })}`;
       } finally {
-        refreshUsersBtn.disabled = false;
+        refreshAllBtn.disabled = false;
       }
     }
 
-    toggleGateBtn.addEventListener("click", async () => {
-      const secret = secretEl.value.trim();
-      if (!secret) {
-        usersResult.textContent = "Escribe tu contraseña ADMIN_SECRET arriba primero.";
-        usersResult.classList.add("show");
-        return;
-      }
-      toggleGateBtn.disabled = true;
-      try {
-        const res = await fetch("/api/auth", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${secret}`
-          },
-          body: JSON.stringify({ action: "toggle-gate", enabled: !currentGate })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          usersResult.textContent = `No se pudo cambiar (${res.status}): ${data.error}`;
-          usersResult.classList.add("show");
-          return;
+    function startAutoRefresh() {
+      stopAutoRefresh();
+      if (!autoRefreshCheck.checked || !adminSecret) return;
+      refreshTimer = setInterval(() => {
+        if (document.visibilityState === "visible" && adminSecret) {
+          loadActivityAndPresence();
+          lastSyncEl.textContent = `Actualizado: ${new Date().toLocaleTimeString("es-CO", { timeZone: "America/Bogota" })}`;
         }
-        updateGateUI(data.gateEnabled);
-        usersResult.textContent = data.gateEnabled
-          ? "Inicio de sesión ACTIVADO en rincondeshalo.vercel.app."
-          : "Inicio de sesión desactivado (la página vuelve a estar abierta).";
-        usersResult.classList.add("show");
-        loadConfig();
-      } catch (_) {
-        usersResult.textContent = "Error de conexión.";
-        usersResult.classList.add("show");
+      }, 20000);
+    }
+
+    function stopAutoRefresh() {
+      if (refreshTimer) {
+        clearInterval(refreshTimer);
+        refreshTimer = null;
+      }
+    }
+
+    unlockForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const s = unlockSecretInput.value.trim();
+      if (!s) return;
+      unlockBtn.disabled = true;
+      unlockError.hidden = true;
+      try {
+        await validateAndUnlock(s);
+      } catch (err) {
+        showBoxMsg(unlockError, err.message || "No se pudo entrar.", "err");
       } finally {
-        toggleGateBtn.disabled = false;
+        unlockBtn.disabled = false;
       }
     });
 
-    refreshUsersBtn.addEventListener("click", loadUsers);
-    checkBtn.addEventListener("click", loadSubscribersAndQueue);
-    refreshActivityBtn.addEventListener("click", loadActivity);
+    enableSchedule.addEventListener("change", () => {
+      const on = enableSchedule.checked;
+      scheduleBox.hidden = !on;
+      sendBtn.textContent = on ? "Programar en la nube" : "Enviar aviso ahora";
+    });
 
-    form.addEventListener("submit", async (e) => {
+    pushForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const secret = secretEl.value.trim();
       const title = document.getElementById("title").value.trim();
       const body = document.getElementById("body").value.trim();
       const url = document.getElementById("url").value;
@@ -691,10 +952,9 @@
       let scheduledAt = null;
       if (enableSchedule.checked) {
         if (!scheduleAt.value) {
-          showResult("Elige una fecha y hora para programar el aviso.");
+          showBoxMsg(pushResult, "Elige una fecha y hora para programar el aviso.", "err");
           return;
         }
-        // Interpreta el input como hora Colombia (GMT-5)
         scheduledAt = `${scheduleAt.value}:00-05:00`;
       }
 
@@ -702,29 +962,73 @@
       try {
         const res = await fetch("/api/send-push", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${secret}`
-          },
+          headers: { "Content-Type": "application/json", ...authHeaders() },
           body: JSON.stringify({ title, body, url, saveToFeed, scheduledAt })
         });
         const data = await res.json();
         if (!res.ok) {
-          showResult(`No se pudo completar (${res.status}): ${data.error || "revisa tu clave y variables de entorno"}`);
-        } else if (data.scheduled) {
-          showResult(`¡Programado en la nube para ${fmtDate(data.job.scheduledAt)}! ✨`);
-          loadSubscribersAndQueue();
-        } else {
-          showResult(`¡Listo! Enviadas: ${data.sent} · Total suscritos: ${data.totalSubscribers} · Eliminados inactivos: ${data.removed}`);
+          showBoxMsg(pushResult, `No se pudo completar (${res.status}): ${data.error || "revisa la configuración"}`, "err");
+          return;
         }
+        if (data.scheduled) {
+          showBoxMsg(pushResult, `¡Programado en la nube para ${fmtDate(data.job.scheduledAt)}! ✨`, "ok");
+        } else {
+          showBoxMsg(pushResult, `¡Enviado! Entregadas: ${data.sent} de ${data.totalSubscribers} · Eliminados inactivos: ${data.removed}`, "ok");
+        }
+        document.getElementById("title").value = "";
+        document.getElementById("body").value = "";
+        await loadPushQueue();
       } catch (_) {
-        showResult("Error de red al enviar la notificación.");
+        showBoxMsg(pushResult, "Error de conexión al enviar.", "err");
       } finally {
         sendBtn.disabled = false;
       }
     });
 
-    loadConfig();
+    toggleGateBtn.addEventListener("click", async () => {
+      toggleGateBtn.disabled = true;
+      try {
+        const res = await fetch("/api/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeaders() },
+          body: JSON.stringify({ action: "toggle-gate", enabled: !currentGate })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showBoxMsg(usersResult, `No se pudo cambiar (${res.status}): ${data.error}`, "err");
+          return;
+        }
+        updateGateUI(data.gateEnabled);
+        showBoxMsg(
+          usersResult,
+          data.gateEnabled
+            ? "Inicio de sesión ACTIVADO en rincondeshalo.vercel.app."
+            : "Inicio de sesión desactivado (la página está abierta).",
+          "ok"
+        );
+        loadConfig();
+      } catch (_) {
+        showBoxMsg(usersResult, "Error de conexión.", "err");
+      } finally {
+        toggleGateBtn.disabled = false;
+      }
+    });
+
+    refreshAllBtn.addEventListener("click", refreshAll);
+    refreshUsersBtn.addEventListener("click", loadUsers);
+    lockBtn.addEventListener("click", lockPanel);
+    autoRefreshCheck.addEventListener("change", () => {
+      if (autoRefreshCheck.checked) startAutoRefresh();
+      else stopAutoRefresh();
+    });
+
+    // Auto-unlock if already unlocked in this browser tab
+    try {
+      const saved = sessionStorage.getItem(SESSION_STORAGE_KEY);
+      if (saved) {
+        validateAndUnlock(saved).catch(() => lockPanel());
+      }
+    } catch (_) {}
   </script>
 </body>
 </html>
