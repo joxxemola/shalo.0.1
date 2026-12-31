@@ -1,60 +1,50 @@
 import crypto from "node:crypto";
-import webpush from "web-push";
-import { get, list, put, del } from "@vercel/blob";
+import {
+  hasBlobStorage,
+  hasVapidConfig,
+  requireAdmin,
+  listSubscriberCount,
+  sendPushToAll
+} from "./_lib/push.js";
+import { getRedis, hasRedis } from "./_lib/redis.js";
 
-const FEED_PATH = "push/messages.json";
-const SUBS_PREFIX = "push/subs/";
+const SCHEDULED_KEY = "shalo:scheduled";
 
-function hasBlobStorage() {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
-}
-
-function safeEqual(a, b) {
-  const bufA = Buffer.from(String(a || ""));
-  const bufB = Buffer.from(String(b || ""));
-  if (bufA.length !== bufB.length || bufA.length === 0) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
-}
-
-async function readFeed() {
+async function listScheduledItems() {
+  const redis = getRedis();
+  if (!redis) return [];
   try {
-    const result = await get(FEED_PATH, { access: "private" });
-    if (!result || result.statusCode !== 200 || !result.stream) return [];
-    const text = await new Response(result.stream).text();
-    const parsed = JSON.parse(text);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (_) {
+    const rows = await redis.zrange(SCHEDULED_KEY, 0, -1);
+    return rows
+      .map(r => (typeof r === "string" ? JSON.parse(r) : r))
+      .filter(Boolean)
+      .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime());
+  } catch (err) {
+    console.error("listScheduledItems error:", err);
     return [];
   }
 }
 
 export async function GET(request) {
-  const adminSecret = (process.env.ADMIN_SECRET || "").trim();
-  if (!adminSecret || !hasBlobStorage()) {
-    return Response.json(
-      {
-        error: "not_configured",
-        missing: {
-          ADMIN_SECRET: !adminSecret,
-          VAPID_PUBLIC_KEY: !(process.env.VAPID_PUBLIC_KEY || "").trim(),
-          VAPID_PRIVATE_KEY: !(process.env.VAPID_PRIVATE_KEY || "").trim(),
-          VERCEL_BLOB: !hasBlobStorage()
-        }
-      },
-      { status: 503 }
-    );
+  const auth = requireAdmin(request);
+  if (!auth.ok) {
+    return Response.json({ error: auth.error }, { status: auth.status });
   }
 
-  const authHeader = request.headers.get("authorization") || "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
-  if (!safeEqual(token, adminSecret)) {
-    return Response.json({ error: "unauthorized" }, { status: 401 });
+  if (!hasBlobStorage()) {
+    return Response.json({ error: "storage_not_configured" }, { status: 503 });
   }
 
   try {
-    const { blobs } = await list({ prefix: SUBS_PREFIX });
+    const totalSubscribers = await listSubscriberCount();
+    const scheduled = await listScheduledItems();
     return Response.json(
-      { ok: true, totalSubscribers: blobs.length },
+      {
+        ok: true,
+        totalSubscribers,
+        scheduled,
+        redisConfigured: hasRedis()
+      },
       { headers: { "Cache-Control": "no-store" } }
     );
   } catch (err) {
@@ -64,30 +54,23 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const adminSecret = (process.env.ADMIN_SECRET || "").trim();
-  const publicKey = (process.env.VAPID_PUBLIC_KEY || "").trim();
-  const privateKey = (process.env.VAPID_PRIVATE_KEY || "").trim();
-  const subject = (process.env.VAPID_SUBJECT || "mailto:shalo@rincondeshalo.vercel.app").trim();
+  const auth = requireAdmin(request);
+  if (!auth.ok) {
+    return Response.json({ error: auth.error }, { status: auth.status });
+  }
 
-  if (!adminSecret || !publicKey || !privateKey || !hasBlobStorage()) {
+  if (!hasVapidConfig() || !hasBlobStorage()) {
     return Response.json(
       {
         error: "not_configured",
         missing: {
-          ADMIN_SECRET: !adminSecret,
-          VAPID_PUBLIC_KEY: !publicKey,
-          VAPID_PRIVATE_KEY: !privateKey,
+          VAPID_PUBLIC_KEY: !(process.env.VAPID_PUBLIC_KEY || "").trim(),
+          VAPID_PRIVATE_KEY: !(process.env.VAPID_PRIVATE_KEY || "").trim(),
           VERCEL_BLOB: !hasBlobStorage()
         }
       },
       { status: 503 }
     );
-  }
-
-  const authHeader = request.headers.get("authorization") || "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
-  if (!safeEqual(token, adminSecret)) {
-    return Response.json({ error: "unauthorized" }, { status: 401 });
   }
 
   try {
@@ -96,86 +79,75 @@ export async function POST(request) {
     const body = String(data.body || "").trim().slice(0, 240);
     const rawUrl = String(data.url || "/").trim();
     const url = rawUrl.startsWith("/") ? rawUrl : "/";
-    const tag = String(data.tag || `shalo-${Date.now()}`).slice(0, 48);
+    const tag = String(data.tag || "").trim().slice(0, 48) || undefined;
     const saveToFeed = data.saveToFeed !== false;
+    const scheduledAtRaw = data.scheduledAt ? String(data.scheduledAt).trim() : "";
 
     if (!title || !body) {
       return Response.json({ error: "title_and_body_required" }, { status: 400 });
     }
 
-    webpush.setVapidDetails(subject, publicKey, privateKey);
+    // Si trae fecha futura, la guardamos en la cola Redis para Vercel Schedules
+    if (scheduledAtRaw) {
+      const redis = getRedis();
+      if (!redis) {
+        return Response.json({ error: "redis_not_configured" }, { status: 503 });
+      }
+      const whenMs = new Date(scheduledAtRaw).getTime();
+      if (Number.isNaN(whenMs) || whenMs < Date.now() + 60000) {
+        return Response.json({ error: "invalid_future_date" }, { status: 400 });
+      }
 
-    let savedToFeed = false;
-    const messageId = `msg-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
-    if (saveToFeed) {
-      const feed = await readFeed();
-      feed.unshift({
-        id: messageId,
+      const id = `sched-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
+      const job = {
+        id,
         title,
         body,
         url,
-        icon: "💌",
-        cta: url === "/" ? "Abrir inicio →" : "Ver sorpresa →",
+        saveToFeed,
+        scheduledAt: new Date(whenMs).toISOString(),
         createdAt: new Date().toISOString()
-      });
-      await put(FEED_PATH, JSON.stringify(feed.slice(0, 40)), {
-        access: "private",
-        contentType: "application/json",
-        allowOverwrite: true,
-        addRandomSuffix: false
-      });
-      savedToFeed = true;
+      };
+      await redis.zadd(SCHEDULED_KEY, { score: whenMs, member: JSON.stringify(job) });
+      return Response.json({ ok: true, scheduled: true, job });
     }
 
-    const { blobs } = await list({ prefix: SUBS_PREFIX });
-    const payload = JSON.stringify({
-      title,
-      body,
-      url,
-      tag,
-      icon: "/assets/icon-192.png",
-      badge: "/assets/icon-192.png"
-    });
+    const result = await sendPushToAll({ title, body, url, tag, saveToFeed });
+    return Response.json(result);
+  } catch (err) {
+    console.error("send-push POST error:", err);
+    return Response.json({ error: "send_failed" }, { status: 500 });
+  }
+}
 
-    let sent = 0;
+export async function DELETE(request) {
+  const auth = requireAdmin(request);
+  if (!auth.ok) {
+    return Response.json({ error: auth.error }, { status: auth.status });
+  }
+  const redis = getRedis();
+  if (!redis) {
+    return Response.json({ error: "redis_not_configured" }, { status: 503 });
+  }
+
+  try {
+    const data = await request.json();
+    const id = String(data.id || "").trim();
+    if (!id) return Response.json({ error: "missing_id" }, { status: 400 });
+
+    const rows = await redis.zrange(SCHEDULED_KEY, 0, -1);
     let removed = 0;
-    let failed = 0;
-
-    for (const blobItem of blobs) {
-      try {
-        const res = await get(blobItem.pathname, { access: "private" });
-        if (!res || res.statusCode !== 200 || !res.stream) continue;
-        const subText = await new Response(res.stream).text();
-        const subscription = JSON.parse(subText);
-        await webpush.sendNotification(subscription, payload);
-        sent++;
-      } catch (pushErr) {
-        const code = pushErr && pushErr.statusCode;
-        if (code === 404 || code === 410) {
-          try {
-            await del(blobItem.pathname);
-            removed++;
-          } catch (delErr) {
-            console.error("Failed removing dead subscription:", delErr);
-          }
-        } else {
-          failed++;
-          console.error("Push send error:", code, pushErr && pushErr.message);
-        }
+    for (const r of rows) {
+      const str = typeof r === "string" ? r : JSON.stringify(r);
+      const parsed = typeof r === "string" ? JSON.parse(r) : r;
+      if (parsed && parsed.id === id) {
+        await redis.zrem(SCHEDULED_KEY, str);
+        removed++;
       }
     }
-
-    return Response.json({
-      ok: true,
-      totalSubscribers: blobs.length,
-      sent,
-      removed,
-      failed,
-      savedToFeed,
-      id: messageId
-    });
+    return Response.json({ ok: true, removed });
   } catch (err) {
-    console.error("send-push error:", err);
-    return Response.json({ error: "send_failed" }, { status: 500 });
+    console.error("send-push DELETE error:", err);
+    return Response.json({ error: "delete_failed" }, { status: 500 });
   }
 }

@@ -15,15 +15,15 @@
   <meta property="og:locale" content="es_CO" />
   <meta property="og:title" content="Noche de Linternas 3D · Para Salo" />
   <meta property="og:description" content="Escena 3D hecha completamente con la palabra 'salo'. ✨🏮" />
-  <meta property="og:url" content="https://shalo01.vercel.app/proyectos-3d/linternas-salo/" />
-  <meta property="og:image" content="https://shalo01.vercel.app/assets/preview-linternas-3d.jpg" />
+  <meta property="og:url" content="https://rincondeshalo.vercel.app/proyectos-3d/linternas-salo/" />
+  <meta property="og:image" content="https://rincondeshalo.vercel.app/assets/preview-linternas-3d.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="675" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Noche de Linternas 3D · Para Salo" />
   <meta name="twitter:description" content="Escena 3D hecha completamente con la palabra 'salo'. ✨🏮" />
-  <meta name="twitter:image" content="https://shalo01.vercel.app/assets/preview-linternas-3d.jpg" />
+  <meta name="twitter:image" content="https://rincondeshalo.vercel.app/assets/preview-linternas-3d.jpg" />
 
   <style>
     :root {
@@ -277,8 +277,13 @@
       .dedication { top: calc(max(14px, env(safe-area-inset-top)) + 42px); }
     }
   </style>
+  <!-- Vercel Web Analytics & Speed Insights -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script>window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };</script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
-<body>
+<body data-shalo-page="/proyectos-3d/linternas-salo/index.html" data-shalo-label="Noche de Linternas 3D" data-shalo-reaction="true">
   <canvas id="gl-canvas"></canvas>
 
   <div class="hud-top">
@@ -1229,6 +1234,7 @@
           document.getElementById("btn-macro").classList.remove("active");
           btnWish.textContent = "↺ Reiniciar deseo";
           showToast("✨ Dos linternas suben hacia el cielo con un mensaje para ti, Salo");
+          if (window.ShaloLive) window.ShaloLive.onWishLaunched();
         } else {
           launchStartMs = -1;
           wishFollowActive = false;
@@ -1399,5 +1405,6 @@
       requestAnimationFrame(frame);
     })();
   </script>
+  <script src="/assets/shalo-live.js" defer></script>
 </body>
 </html>

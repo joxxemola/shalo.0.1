@@ -19,15 +19,15 @@
   <meta property="og:locale" content="es_CO" />
   <meta property="og:title" content="Calendario de Adviento · Para Salo" />
   <meta property="og:description" content="31 pequeños detalles, recuerdos, fotos y promesas que se abren día a día. 🎄✨" />
-  <meta property="og:url" content="https://shalo01.vercel.app/calendario-adviento/" />
-  <meta property="og:image" content="https://shalo01.vercel.app/assets/preview-navidad-3d.jpg" />
+  <meta property="og:url" content="https://rincondeshalo.vercel.app/calendario-adviento/" />
+  <meta property="og:image" content="https://rincondeshalo.vercel.app/assets/preview-navidad-3d.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="675" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Calendario de Adviento · Para Salo" />
   <meta name="twitter:description" content="31 pequeños detalles, recuerdos, fotos y promesas que se abren día a día. 🎄✨" />
-  <meta name="twitter:image" content="https://shalo01.vercel.app/assets/preview-navidad-3d.jpg" />
+  <meta name="twitter:image" content="https://rincondeshalo.vercel.app/assets/preview-navidad-3d.jpg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1023,8 +1023,13 @@
       }
     }
   </style>
+  <!-- Vercel Web Analytics & Speed Insights -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script>window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };</script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
-<body class="is-loading">
+<body class="is-loading" data-shalo-page="/calendario-adviento/index.html" data-shalo-label="Calendario de Adviento">
   <canvas id="flower-canvas" aria-hidden="true"></canvas>
   <div class="vignette" aria-hidden="true"></div>
 
@@ -1759,6 +1764,9 @@
       function openModal(idx) {
         currentIndex = idx;
         const item = DIAS[idx];
+        if (item.dia === 31 && window.ShaloLive) {
+          window.ShaloLive.logOpen("/calendario-adviento/dia-31", "Día 31 del Calendario de Adviento");
+        }
         modalBadge.textContent = `Día ${item.dia} · ${item.tipo}`;
         modalTitle.textContent = `${item.icono} ${item.titulo}`;
         modalMessage.textContent = item.mensaje;
@@ -2143,5 +2151,6 @@
     })();
   </script>
   <script src="/assets/notificaciones.js" defer></script>
+  <script src="/assets/shalo-live.js" defer></script>
 </body>
 </html>

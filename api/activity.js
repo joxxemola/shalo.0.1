@@ -1,0 +1,176 @@
+import { getRedis, hasRedis } from "./_lib/redis.js";
+import { requireAdmin } from "./_lib/push.js";
+import { sendMilestoneEmail } from "./_lib/email.js";
+
+const ACTIVITY_KEY = "shalo:activity";
+const REACTIONS_KEY = "shalo:reactions";
+const WISHES_COUNT_KEY = "shalo:wishes:count";
+const WISHES_LIST_KEY = "shalo:wishes:list";
+const NOTIFIED_PREFIX = "shalo:emailed:";
+
+const MILESTONE_PAGES = {
+  "/cartas/Feliz_Ano_2027.html": "Carta Feliz Año Nuevo 2027",
+  "/proyectos-3d/linternas-salo/index.html": "Noche de Linternas 3D",
+  "/calendario-adviento/dia-31": "Día 31 del Calendario de Adviento"
+};
+
+function sanitizePage(raw) {
+  const s = String(raw || "/").trim().slice(0, 120);
+  if (!/^\/[a-zA-Z0-9/_.-]*$/.test(s)) return "/";
+  return s;
+}
+
+export async function GET(request) {
+  const url = new URL(request.url);
+  const scope = url.searchParams.get("scope") || "public";
+  const page = sanitizePage(url.searchParams.get("page") || "/");
+  const redis = getRedis();
+
+  if (scope === "admin") {
+    const auth = requireAdmin(request);
+    if (!auth.ok) {
+      return Response.json({ error: auth.error }, { status: auth.status });
+    }
+    if (!redis) {
+      return Response.json(
+        { ok: true, redisConfigured: false, wishesCount: 0, wishes: [], reactions: {}, recentActivity: [] },
+        { headers: { "Cache-Control": "no-store" } }
+      );
+    }
+
+    try {
+      const [wishesCount, rawWishes, reactions, rawActivity] = await Promise.all([
+        redis.get(WISHES_COUNT_KEY),
+        redis.lrange(WISHES_LIST_KEY, 0, 39),
+        redis.hgetall(REACTIONS_KEY),
+        redis.lrange(ACTIVITY_KEY, 0, 49)
+      ]);
+      const parseItem = (x) => (typeof x === "string" ? JSON.parse(x) : x);
+      return Response.json(
+        {
+          ok: true,
+          redisConfigured: true,
+          wishesCount: Number(wishesCount || 0),
+          wishes: (rawWishes || []).map(parseItem).filter(Boolean),
+          reactions: reactions || {},
+          recentActivity: (rawActivity || []).map(parseItem).filter(Boolean)
+        },
+        { headers: { "Cache-Control": "no-store" } }
+      );
+    } catch (err) {
+      console.error("activity admin GET error:", err);
+      return Response.json({ error: "read_failed" }, { status: 500 });
+    }
+  }
+
+  // Vista pública (solo contadores anónimos)
+  if (!redis) {
+    return Response.json(
+      { redisConfigured: false, wishesCount: 0, reactionCount: 0 },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  try {
+    const [wishesCount, reactionCount] = await Promise.all([
+      redis.get(WISHES_COUNT_KEY),
+      redis.hget(REACTIONS_KEY, page)
+    ]);
+    return Response.json(
+      {
+        redisConfigured: true,
+        wishesCount: Number(wishesCount || 0),
+        reactionCount: Number(reactionCount || 0)
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (err) {
+    console.error("activity public GET error:", err);
+    return Response.json({ redisConfigured: true, wishesCount: 0, reactionCount: 0 });
+  }
+}
+
+export async function POST(request) {
+  const redis = getRedis();
+  if (!redis) {
+    return Response.json({ ok: false, redisConfigured: false }, { status: 200 });
+  }
+
+  try {
+    const data = await request.json();
+    const type = String(data.type || "").trim();
+    const page = sanitizePage(data.page || "/");
+    const label = String(data.label || page).trim().slice(0, 80);
+    const text = String(data.text || "").trim().slice(0, 220);
+    const nowIso = new Date().toISOString();
+
+    if (type === "open") {
+      const event = { type: "open", page, label, at: nowIso };
+      await redis.lpush(ACTIVITY_KEY, JSON.stringify(event));
+      await redis.ltrim(ACTIVITY_KEY, 0, 99);
+
+      // Si es una sorpresa clave y nunca se ha avisado por correo, manda 1 correo a Jose
+      if (MILESTONE_PAGES[page]) {
+        const flagKey = `${NOTIFIED_PREFIX}${page}`;
+        const firstTime = await redis.set(flagKey, nowIso, { nx: true });
+        if (firstTime === "OK") {
+          await sendMilestoneEmail({
+            subject: `✨ Salo acaba de abrir: ${MILESTONE_PAGES[page]}`,
+            heading: `¡Abrió ${MILESTONE_PAGES[page]}!`,
+            body: `Tu rincón registró la primera visita de Salo a "${MILESTONE_PAGES[page]}".`,
+            ctaUrl: page === "/calendario-adviento/dia-31" ? "/calendario-adviento/index.html" : page,
+            ctaLabel: "Abrir esa sorpresa"
+          });
+        }
+      }
+      return Response.json({ ok: true, redisConfigured: true });
+    }
+
+    if (type === "reaction") {
+      const delta = data.active === false ? -1 : 1;
+      const nextRaw = await redis.hincrby(REACTIONS_KEY, page, delta);
+      const count = Math.max(0, Number(nextRaw || 0));
+      if (nextRaw < 0) await redis.hset(REACTIONS_KEY, { [page]: 0 });
+
+      if (delta > 0) {
+        const event = { type: "reaction", page, label, at: nowIso };
+        await redis.lpush(ACTIVITY_KEY, JSON.stringify(event));
+        await redis.ltrim(ACTIVITY_KEY, 0, 99);
+      }
+      return Response.json({ ok: true, redisConfigured: true, reactionCount: count });
+    }
+
+    if (type === "wish") {
+      const wishesCount = Number(await redis.incr(WISHES_COUNT_KEY));
+      if (text) {
+        const wishObj = { text, at: nowIso };
+        await redis.lpush(WISHES_LIST_KEY, JSON.stringify(wishObj));
+        await redis.ltrim(WISHES_LIST_KEY, 0, 99);
+      }
+      const event = {
+        type: "wish",
+        page: "/proyectos-3d/linternas-salo/index.html",
+        label: text ? `Deseo: "${text.slice(0, 60)}"` : "Lanzó un deseo en Noche de Linternas 3D",
+        at: nowIso
+      };
+      await redis.lpush(ACTIVITY_KEY, JSON.stringify(event));
+      await redis.ltrim(ACTIVITY_KEY, 0, 99);
+
+      if (text) {
+        await sendMilestoneEmail({
+          subject: "🏮 Nuevo deseo en Noche de Linternas 3D",
+          heading: "Salo escribió un deseo ✨",
+          body: `"${text}" (Deseo #${wishesCount} lanzado en Noche de Linternas 3D).`,
+          ctaUrl: "/enviar.html",
+          ctaLabel: "Ver todos los deseos"
+        });
+      }
+      return Response.json({ ok: true, redisConfigured: true, wishesCount });
+    }
+
+    return Response.json({ error: "invalid_type" }, { status: 400 });
+  } catch (err) {
+    console.error("activity POST error:", err);
+    return Response.json({ error: "activity_failed" }, { status: 500 });
+  }
+}
