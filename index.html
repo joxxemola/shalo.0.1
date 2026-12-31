@@ -686,142 +686,33 @@
       filter: drop-shadow(0 6px 18px rgba(232, 201, 142, 0.36));
     }
 
-    /* Featured 3D Coverflow / stacked carousel */
-    .carousel-3d {
-      position: relative;
-      width: 100%;
-      padding: 12px 0 6px;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: pan-y;
-    }
-
+    /* Desktop: classic 3D cards grid (Coverflow carousel activates on mobile <= 600px) */
+    .carousel-3d,
     .carousel-stage {
       position: relative;
       width: 100%;
-      overflow: hidden;
-      padding: 16px 0 22px;
-      cursor: grab;
-    }
-
-    .carousel-stage.is-dragging {
-      cursor: grabbing;
     }
 
     .carousel-track {
-      position: relative;
-      width: 100%;
-      min-height: 430px;
-      transition: height 0.35s var(--spring);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
     }
 
     .carousel-card {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: min(410px, 64vw);
-      margin: 0;
       display: flex;
       flex-direction: column;
       border-radius: var(--radius);
-      transform-origin: center center;
-      will-change: transform, opacity;
-      transition:
-        transform 0.56s var(--spring),
-        opacity 0.42s ease,
-        filter 0.42s ease,
-        border-color 0.32s ease,
-        box-shadow 0.42s ease;
     }
 
-    .carousel-card.pos-0 {
-      transform: translate(-50%, -50%) translateX(0) scale(1);
-      opacity: 1;
-      z-index: 3;
-      background: linear-gradient(180deg, rgba(35, 13, 22, 0.97), rgba(24, 9, 16, 0.98));
-      border-color: rgba(232, 201, 142, 0.44);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.22),
-        0 30px 64px -20px rgba(0, 0, 0, 0.9),
-        0 0 32px rgba(232, 201, 142, 0.14);
-    }
-
-    .carousel-card.pos-0:hover {
-      background: linear-gradient(180deg, rgba(42, 16, 27, 0.98), rgba(28, 10, 18, 0.99));
-    }
-
-    .carousel-card.pos-left .featured-body,
-    .carousel-card.pos-right .featured-body {
-      opacity: 0.2;
-      transition: opacity 0.35s ease;
-    }
-
-    .carousel-card.pos-0.time-locked {
-      opacity: 0.96;
-      border-color: rgba(232, 201, 142, 0.34) !important;
-    }
-
-    .carousel-card.pos-left {
-      transform: translate(-50%, -50%) translateX(-56%) scale(0.84) perspective(1100px) rotateY(8deg);
-      opacity: 0.72;
-      filter: brightness(0.82);
-      z-index: 2;
-      cursor: pointer;
-    }
-
-    .carousel-card.pos-right {
-      transform: translate(-50%, -50%) translateX(56%) scale(0.84) perspective(1100px) rotateY(-8deg);
-      opacity: 0.72;
-      filter: brightness(0.82);
-      z-index: 2;
-      cursor: pointer;
-    }
-
-    .carousel-card.pos-left:hover,
-    .carousel-card.pos-right:hover {
-      opacity: 0.86;
-      filter: brightness(0.92);
-    }
-
-    .carousel-card.pos-hidden {
-      transform: translate(-50%, -50%) scale(0.72);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .carousel-card.pos-left .featured-actions,
-    .carousel-card.pos-right .featured-actions {
-      pointer-events: none;
-    }
-
-    .carousel-card.pos-0:hover {
-      transform: translate(-50%, -50%) translateX(0) scale(1.015);
-    }
-
-    .carousel-card.pos-0 .featured-media img {
-      transition: transform 0.7s var(--spring);
-    }
-
-    .carousel-card.pos-0:hover .featured-media img {
-      transform: scale(1.05);
-    }
-
-    .carousel-nav {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      margin-top: 2px;
-    }
-
-    .carousel-nav[hidden] {
+    .carousel-nav,
+    .carousel-hint {
       display: none;
     }
 
     .carousel-arrow {
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       border: 1px solid rgba(255, 240, 232, 0.2);
       background: rgba(34, 12, 21, 0.66);
@@ -835,12 +726,6 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.16),
         0 10px 24px -10px rgba(0, 0, 0, 0.75);
       transition: transform 0.22s var(--spring), background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .carousel-arrow:hover {
-      background: rgba(54, 20, 34, 0.84);
-      border-color: var(--line-strong);
-      transform: scale(1.06);
     }
 
     .carousel-arrow:active {
@@ -872,20 +757,6 @@
       width: 22px;
       background: linear-gradient(90deg, var(--gold-bright), var(--rose));
       box-shadow: 0 0 10px rgba(232, 201, 142, 0.45);
-    }
-
-    .carousel-hint {
-      text-align: center;
-      margin-top: 8px;
-      font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.54rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: rgba(248, 238, 230, 0.46);
-    }
-
-    .carousel-hint[hidden] {
-      display: none;
     }
 
     .featured-grid {
@@ -1535,31 +1406,104 @@
       .highlight-icon { font-size: 1.8rem; }
       .highlight-meta { width: 100%; justify-content: space-between; }
 
-      /* Mobile Coverflow 3D carousel */
+      /* Mobile-only Coverflow 3D carousel */
       .carousel-3d {
         margin: 0 -14px;
         padding: 4px 0 6px;
         width: calc(100% + 28px);
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: pan-y;
       }
-      .carousel-stage { padding: 10px 0 16px; }
-      .carousel-track { min-height: 318px; }
-      .carousel-card { width: min(268px, 72vw); border-radius: 22px; }
+      .carousel-stage {
+        overflow: hidden;
+        padding: 10px 0 16px;
+      }
+      .carousel-track {
+        display: block;
+        position: relative;
+        width: 100%;
+        min-height: 318px;
+        transition: height 0.35s var(--spring);
+      }
+      .carousel-card {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: min(268px, 72vw);
+        margin: 0;
+        border-radius: 22px;
+        transform-origin: center center;
+        will-change: transform, opacity;
+        transition:
+          transform 0.56s var(--spring),
+          opacity 0.42s ease,
+          filter 0.42s ease,
+          border-color 0.32s ease,
+          box-shadow 0.42s ease;
+      }
+      .carousel-card.pos-0 {
+        transform: translate(-50%, -50%) translateX(0) scale(1);
+        opacity: 1;
+        z-index: 3;
+        background: linear-gradient(180deg, rgba(35, 13, 22, 0.97), rgba(24, 9, 16, 0.98));
+        border-color: rgba(232, 201, 142, 0.44);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.22),
+          0 30px 64px -20px rgba(0, 0, 0, 0.9),
+          0 0 32px rgba(232, 201, 142, 0.14);
+      }
+      .carousel-card.pos-0.time-locked {
+        opacity: 0.96;
+        border-color: rgba(232, 201, 142, 0.34) !important;
+      }
       .carousel-card.pos-left {
         transform: translate(-50%, -50%) translateX(-34%) scale(0.84) perspective(900px) rotateY(6deg);
         opacity: 0.58;
         filter: brightness(0.76);
+        z-index: 2;
       }
       .carousel-card.pos-right {
         transform: translate(-50%, -50%) translateX(34%) scale(0.84) perspective(900px) rotateY(-6deg);
         opacity: 0.58;
         filter: brightness(0.76);
+        z-index: 2;
       }
-      .carousel-card.pos-0:hover {
-        transform: translate(-50%, -50%) translateX(0) scale(1);
+      .carousel-card.pos-left .featured-body,
+      .carousel-card.pos-right .featured-body {
+        opacity: 0.2;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
       }
-      .carousel-arrow { width: 34px; height: 34px; }
-      .carousel-nav { gap: 12px; }
-      .carousel-hint { font-size: 0.48rem; letter-spacing: 0.16em; margin-top: 7px; }
+      .carousel-card.pos-left .featured-actions,
+      .carousel-card.pos-right .featured-actions {
+        pointer-events: none;
+      }
+      .carousel-card.pos-hidden {
+        transform: translate(-50%, -50%) scale(0.72);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 1;
+      }
+      .carousel-nav {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 2px;
+      }
+      .carousel-nav[hidden] { display: none; }
+      .carousel-hint {
+        display: block;
+        text-align: center;
+        font-family: 'Tenor Sans', sans-serif;
+        font-size: 0.48rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(248, 238, 230, 0.46);
+        margin-top: 7px;
+      }
+      .carousel-hint[hidden] { display: none; }
       .featured-grid { grid-template-columns: 1fr; gap: 12px; }
       .featured-card { border-radius: 20px; }
       .featured-badge { top: 10px; left: 10px; padding: 4px 10px; font-size: 0.52rem; }
@@ -2447,7 +2391,7 @@
           const y = e.clientY - r.top;
           el.style.setProperty("--mx", `${x}px`);
           el.style.setProperty("--my", `${y}px`);
-          if (!inCarousel && !isTouch && e.pointerType === "mouse") {
+          if (!(inCarousel && mobileMQ.matches) && !isTouch && e.pointerType === "mouse") {
             const rx = ((y / r.height) - 0.5) * -4.2;
             const ry = ((x / r.width) - 0.5) * 4.2;
             el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
@@ -2455,7 +2399,7 @@
         });
 
         el.addEventListener("pointerleave", () => {
-          if (!inCarousel) el.style.transform = "";
+          if (!(inCarousel && mobileMQ.matches)) el.style.transform = "";
         });
       });
 
@@ -2482,6 +2426,10 @@
         }
 
         function syncTrackHeight(visible) {
+          if (!mobileMQ.matches) {
+            track.style.height = "";
+            return;
+          }
           let maxH = 0;
           visible.forEach(i => {
             const h = cards[i].offsetHeight;
@@ -2493,6 +2441,15 @@
         }
 
         function updateCarousel() {
+          if (!mobileMQ.matches) {
+            track.style.height = "";
+            cards.forEach(c => {
+              c.classList.remove("pos-0", "pos-left", "pos-right", "pos-hidden");
+            });
+            if (nav) nav.hidden = true;
+            if (hint) hint.hidden = true;
+            return;
+          }
           const visible = getVisibleIndices();
           if (!visible.length) return;
 
@@ -2558,10 +2515,11 @@
           });
         });
 
-        // Capture clicks on side cards so they glide to center instead of opening links / lock toasts
+        // Capture clicks on side cards (mobile carousel only)
         let didSwipe = false;
         cards.forEach((card, idx) => {
           card.addEventListener("click", (e) => {
+            if (!mobileMQ.matches) return;
             if (didSwipe) {
               e.preventDefault();
               e.stopPropagation();
@@ -2576,12 +2534,13 @@
           }, true);
         });
 
-        // Touch / mouse drag swipe
+        // Touch / mouse drag swipe (mobile carousel only)
         let dragging = false;
         let startX = 0;
         let deltaX = 0;
 
         stage.addEventListener("pointerdown", (e) => {
+          if (!mobileMQ.matches) return;
           if (e.button !== 0 && e.pointerType === "mouse") return;
           dragging = true;
           didSwipe = false;
@@ -2609,8 +2568,9 @@
         window.addEventListener("pointerup", finishSwipe);
         window.addEventListener("pointercancel", finishSwipe);
 
-        // Keyboard left/right support when carousel section is visible
+        // Keyboard left/right support (mobile narrow viewport only)
         document.addEventListener("keydown", (e) => {
+          if (!mobileMQ.matches) return;
           if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
           const sec = stage.closest(".section");
           if (!sec || sec.classList.contains("hidden") || (mobileMQ.matches && !sec.classList.contains("is-open"))) return;
@@ -2622,6 +2582,12 @@
 
         // Sync height on resize, image load, accordion open, and skeleton reveal
         window.addEventListener("resize", () => syncTrackHeight(getVisibleIndices()));
+        if (mobileMQ.addEventListener) {
+          mobileMQ.addEventListener("change", () => {
+            cards.forEach(c => { c.style.transform = ""; });
+            updateCarousel();
+          });
+        }
         cards.forEach(c => {
           const img = c.querySelector("img");
           if (img && !img.complete) img.addEventListener("load", () => syncTrackHeight(getVisibleIndices()));
