@@ -236,6 +236,122 @@
       font-size: 1.16rem;
     }
     .signature { margin-top: 24px; text-align: right; font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.32rem; color: var(--gold-bright); }
+    /* Raspa y Gana dorado */
+    .scratch-section {
+      margin: 26px 0 8px;
+      text-align: center;
+    }
+    .scratch-label {
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.56rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin-bottom: 10px;
+    }
+    .scratch-card {
+      position: relative;
+      width: 100%;
+      min-height: 158px;
+      border-radius: 22px;
+      border: 1px solid rgba(232, 201, 142, 0.55);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(232, 201, 142, 0.2), transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(255, 130, 168, 0.18), transparent 55%),
+        linear-gradient(145deg, #2d0d1b, #1b0711);
+      box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 240, 224, 0.18);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 18px;
+    }
+    .scratch-prize {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .scratch-prize .prize-tag {
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.5rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+    .scratch-prize .prize-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.38rem, 4.4vw, 1.72rem);
+      font-weight: 600;
+      color: #fff3d6;
+      line-height: 1.15;
+    }
+    .scratch-prize .prize-detail {
+      font-size: 0.98rem;
+      color: rgba(248, 238, 230, 0.84);
+      max-width: 340px;
+      line-height: 1.38;
+      margin: 0;
+    }
+    .scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      touch-action: none;
+      cursor: crosshair;
+      transition: opacity 0.5s ease;
+    }
+    .scratch-canvas.done {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .scratch-actions {
+      margin-top: 12px;
+      min-height: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .claim-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(255, 232, 184, 0.82);
+      background: linear-gradient(135deg, #f3d28c, #e599b2);
+      color: #260a14;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 11px 22px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px -10px rgba(232, 201, 142, 0.65);
+      transition: transform 0.2s var(--spring), opacity 0.2s ease;
+    }
+    .claim-btn:active { transform: scale(0.96); }
+    .claim-btn[hidden] { display: none; }
+    .claim-status {
+      font-size: 0.96rem;
+      font-style: italic;
+      color: var(--rose);
+    }
+    .confetti-dot {
+      position: fixed;
+      z-index: 120;
+      pointer-events: none;
+      font-size: 1.05rem;
+      animation: confettiFly 1.25s ease-out forwards;
+    }
+    @keyframes confettiFly {
+      0% { transform: translate(0, 0) scale(0.6) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(var(--rot)); opacity: 0; }
+    }
     .actions {
       margin-top: 26px;
       display: flex;
@@ -299,6 +415,23 @@
       <div class="quote">“Si pudiera regalarte algo hoy, mi pinshesa, sería un espejo donde pudieras verte por un segundo tal y como te veo yo: infinitamente valiosa, hermosa y amada.”</div>
       <p>Ojalá este 2027 nos siga regalando planes bonitos, metas cumplidas y muchísimos recuerdos que podamos guardar aquí juntos.</p>
       <p>Feliz día del amor, mi corazón. Te amo muchísimo.</p>
+
+      <section class="scratch-section" aria-label="Raspa y gana sorpresa">
+        <div class="scratch-label">✦ Tu Raspa y Gana de San Valentín ✦</div>
+        <div class="scratch-card" id="scratch-card">
+          <div class="scratch-prize">
+            <span class="prize-tag">Vale Dorado</span>
+            <div class="prize-title" id="prize-title">¡Tienes un regalo esperando!</div>
+            <p class="prize-detail" id="prize-detail">Toca el botón para reclamarlo y te lo paso directo a tu cuenta por Nequi o Bre-B 💕</p>
+          </div>
+          <canvas class="scratch-canvas" id="scratch-canvas" aria-label="Raspa aquí para descubrir tu sorpresa"></canvas>
+        </div>
+        <div class="scratch-actions">
+          <button class="claim-btn" id="claim-btn" type="button" hidden>🎁 Reclamar mi regalo</button>
+          <span class="claim-status" id="claim-status">Desliza el dedo sobre la lámina dorada para descubrir tu sorpresa ✨</span>
+        </div>
+      </section>
+
       <div class="signature">Con todo mi amor,<br />Tu Spider-Man ❤️</div>
       <div class="actions">
         <a class="btn-primary" id="heart-link" href="../proyectos-3d/corazon-2027/index.html">💓 Ver Corazón de Rosas 3D →</a>
@@ -318,11 +451,186 @@
         document.querySelector(".wrap").style.display = "none";
       }
 
+      // Jose: cambia aquí el premio o monto exacto cuando quieras (ej: "$100.000 COP")
+      const GIFT_PRIZE_TITLE = "¡Tienes un regalo esperando!";
+      const GIFT_PRIZE_DETAIL = "Toca el botón para reclamarlo y te lo paso directo a tu cuenta por Nequi o Bre-B 💕";
+      const CLAIMED_KEY = "shalo_valentin_gift_claimed_2027";
+
+      document.getElementById("prize-title").textContent = GIFT_PRIZE_TITLE;
+      document.getElementById("prize-detail").textContent = GIFT_PRIZE_DETAIL;
+
+      const scratchCard = document.getElementById("scratch-card");
+      const scratchCanvas = document.getElementById("scratch-canvas");
+      const claimBtn = document.getElementById("claim-btn");
+      const claimStatus = document.getElementById("claim-status");
+      let scratchReady = false;
+      let foilCleared = false;
+
+      function isClaimed() {
+        if (preview) return false;
+        try { return localStorage.getItem(CLAIMED_KEY) === "1"; } catch (_) { return false; }
+      }
+
+      function fireConfetti(originEl) {
+        const r = originEl.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const glyphs = ["✨", "💛", "💖", "🌹", "✦"];
+        for (let i = 0; i < 20; i++) {
+          const s = document.createElement("span");
+          s.className = "confetti-dot";
+          s.textContent = glyphs[i % glyphs.length];
+          const ang = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.35;
+          const dist = 70 + Math.random() * 115;
+          s.style.left = `${cx}px`;
+          s.style.top = `${cy}px`;
+          s.style.setProperty("--dx", `${Math.cos(ang) * dist}px`);
+          s.style.setProperty("--dy", `${Math.sin(ang) * dist - 40}px`);
+          s.style.setProperty("--rot", `${(Math.random() - 0.5) * 180}deg`);
+          document.body.appendChild(s);
+          setTimeout(() => s.remove(), 1300);
+        }
+      }
+
+      function revealPrize(withBurst = true) {
+        if (foilCleared) return;
+        foilCleared = true;
+        scratchCanvas.classList.add("done");
+        if (withBurst) fireConfetti(scratchCard);
+        if (isClaimed()) {
+          claimBtn.hidden = true;
+          claimStatus.textContent = "✨ ¡Regalo reclamado! Tu Spider-Man ya recibió el aviso 💕";
+        } else {
+          claimBtn.hidden = false;
+          claimStatus.textContent = "¡Descubierto! Toca el botón para avisarle a Tu Spider-Man 💌";
+        }
+      }
+
+      function initScratchFoil() {
+        if (scratchReady) return;
+        scratchReady = true;
+        if (isClaimed()) {
+          revealPrize(false);
+          return;
+        }
+        const rect = scratchCard.getBoundingClientRect();
+        const w = Math.max(260, Math.round(rect.width));
+        const h = Math.max(158, Math.round(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        scratchCanvas.width = w * dpr;
+        scratchCanvas.height = h * dpr;
+        const ctx = scratchCanvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, "#d8b46d");
+        grad.addColorStop(0.28, "#f6e0a8");
+        grad.addColorStop(0.55, "#c5984e");
+        grad.addColorStop(0.8, "#f1d494");
+        grad.addColorStop(1, "#b4833e");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Micro diagonal metallic sheen
+        ctx.strokeStyle = "rgba(255, 250, 232, 0.25)";
+        ctx.lineWidth = 2;
+        for (let x = -h; x < w + h; x += 22) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x + h * 0.65, h);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "rgba(44, 16, 22, 0.78)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = '600 15px "Playfair Display", Georgia, serif';
+        ctx.fillText("✦ Raspa aquí con tu dedo ✦", w / 2, h / 2 - 10);
+        ctx.font = '500 11px "Tenor Sans", system-ui, sans-serif';
+        ctx.fillStyle = "rgba(44, 16, 22, 0.62)";
+        ctx.fillText("SORPRESA DE SAN VALENTÍN", w / 2, h / 2 + 14);
+
+        let scratching = false;
+        let lastPt = null;
+        let lastCheck = 0;
+
+        function getPos(e) {
+          const r = scratchCanvas.getBoundingClientRect();
+          return { x: e.clientX - r.left, y: e.clientY - r.top };
+        }
+
+        function scratchAt(pt) {
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.lineWidth = 42;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          if (lastPt) ctx.moveTo(lastPt.x, lastPt.y);
+          else ctx.moveTo(pt.x - 0.5, pt.y);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+          lastPt = pt;
+
+          const now = Date.now();
+          if (now - lastCheck > 180) {
+            lastCheck = now;
+            const img = ctx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height).data;
+            let cleared = 0, total = 0;
+            const stride = 4 * 12;
+            for (let i = 3; i < img.length; i += stride) {
+              total++;
+              if (img[i] < 120) cleared++;
+            }
+            if (total > 0 && cleared / total >= 0.42) revealPrize(true);
+          }
+        }
+
+        scratchCanvas.addEventListener("pointerdown", (e) => {
+          if (foilCleared) return;
+          scratching = true;
+          lastPt = null;
+          try { scratchCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+          scratchAt(getPos(e));
+        });
+        scratchCanvas.addEventListener("pointermove", (e) => {
+          if (!scratching || foilCleared) return;
+          scratchAt(getPos(e));
+        });
+        const stopScratch = () => { scratching = false; lastPt = null; };
+        scratchCanvas.addEventListener("pointerup", stopScratch);
+        scratchCanvas.addEventListener("pointercancel", stopScratch);
+      }
+
+      claimBtn.addEventListener("click", async () => {
+        claimBtn.disabled = true;
+        claimBtn.textContent = "Enviando aviso…";
+        if (!preview) {
+          try {
+            await fetch("/api/activity", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                type: "gift_claim",
+                page: "/cartas/San_Valentin_2027.html",
+                label: "Raspa y Gana San Valentín 2027",
+                text: GIFT_PRIZE_TITLE
+              })
+            });
+            localStorage.setItem(CLAIMED_KEY, "1");
+          } catch (_) {}
+        }
+        fireConfetti(claimBtn);
+        claimBtn.hidden = true;
+        claimStatus.textContent = preview
+          ? "✨ Vista previa: aquí le llega el aviso real por correo a Tu Spider-Man (sin enviar en preview)."
+          : "✨ ¡Regalo reclamado! Tu Spider-Man ya recibió el aviso 💕";
+      });
+
       const stage = document.getElementById("envelope-stage");
       const letter = document.getElementById("letter");
       function openLetter() {
         stage.hidden = true;
         letter.hidden = false;
+        requestAnimationFrame(initScratchFoil);
       }
       document.getElementById("open-envelope").addEventListener("click", openLetter);
       document.getElementById("open-btn").addEventListener("click", openLetter);

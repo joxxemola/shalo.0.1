@@ -25,7 +25,10 @@ function detectDeviceLabel(uaRaw) {
 const MILESTONE_PAGES = {
   "/cartas/Feliz_Ano_2027.html": "Carta Feliz Año Nuevo 2027",
   "/proyectos-3d/linternas-salo/index.html": "Noche de Linternas 3D",
-  "/calendario-adviento/dia-31": "Día 31 del Calendario de Adviento"
+  "/calendario-adviento/dia-31": "Día 31 del Calendario de Adviento",
+  "/proyectos-3d/corazon-2027/index.html": "Corazón de Rosas 3D",
+  "/cartas/San_Valentin_2027.html": "Carta San Valentín 2027",
+  "/flores/Dia_de_la_Mujer_2027.html": "Jardín Día de la Mujer 2027"
 };
 
 function sanitizePage(raw) {
@@ -223,6 +226,31 @@ export async function POST(request) {
         });
       }
       return Response.json({ ok: true, redisConfigured: true, wishesCount });
+    }
+
+    if (type === "gift_claim") {
+      const user = getSessionUser(request);
+      const who = user && user.name ? user.name : "Salo";
+      const giftMsg = text || "Raspa y Gana · Regalo de San Valentín 2027";
+      const event = {
+        type: "gift_claim",
+        page,
+        label: `🎁 ${who} reclamó: ${giftMsg.slice(0, 60)}`,
+        at: nowIso
+      };
+      await redis.lpush(ACTIVITY_KEY, JSON.stringify(event));
+      await redis.ltrim(ACTIVITY_KEY, 0, 99);
+      await redis.lpush(WISHES_LIST_KEY, JSON.stringify({ text: `🎁 [${label}] ${giftMsg}`, at: nowIso }));
+      await redis.ltrim(WISHES_LIST_KEY, 0, 99);
+
+      await sendMilestoneEmail({
+        subject: `🎁 ${who} reclamó su Raspa y Gana`,
+        heading: `¡${who} raspó y reclamó su regalo!`,
+        body: `Reclamó "${giftMsg}" en "${label}". Ya puedes enviarle el detalle directo a su cuenta 💕`,
+        ctaUrl: "/enviar.html",
+        ctaLabel: "Abrir panel de control"
+      });
+      return Response.json({ ok: true, redisConfigured: true });
     }
 
     return Response.json({ error: "invalid_type" }, { status: 400 });

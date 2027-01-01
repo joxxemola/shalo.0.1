@@ -877,7 +877,7 @@
 
       activityList.innerHTML = ad.recentActivity && ad.recentActivity.length
         ? ad.recentActivity.map(ev => {
-            const icon = ev.type === "wish" ? "🏮" : ev.type === "reaction" ? "❤️" : ev.type === "login" ? "👤" : "👁️";
+            const icon = ev.type === "gift_claim" ? "🎁" : ev.type === "wish" ? "🏮" : ev.type === "reaction" ? "❤️" : ev.type === "login" ? "👤" : "👁️";
             return `<div class="item"><div>${icon} ${esc(ev.label)}<small>${esc(fmtDate(ev.at))} · ${esc(ev.page)}</small></div></div>`;
           }).join("")
         : `<div class="empty-msg">Aún no hay actividad registrada.</div>`;
