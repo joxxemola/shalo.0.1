@@ -21,14 +21,14 @@
       cta: "Explorar inicio →"
     },
     {
-      id: "nota-dia-31-especial",
+      id: "nota-feliz-2027",
       group: "mensajes",
-      icon: "📸",
-      time: "Especial del 31",
-      title: "Una sorpresa muy bonita te espera",
-      body: "El 31 de diciembre a las 10:00 PM se abre el Día 31 del calendario con una foto muy especial, tu carta y Noche de Linternas 3D.",
-      url: null,
-      cta: null
+      icon: "🎆",
+      time: "Año Nuevo 2027",
+      title: "¡Feliz 2027, mi Shalo!",
+      body: "Que este año nos traiga salud, calma, risas y muchísimos sueños cumplidos juntos. Siempre a tu lado, Tu Spider-Man.",
+      url: "/cartas/Feliz_Ano_2027.html",
+      cta: "Volver a leer carta →"
     }
   ];
 

@@ -477,6 +477,10 @@
       display: none !important;
     }
 
+    .future-hidden {
+      display: none !important;
+    }
+
     .filter-btn {
       position: relative;
       z-index: 1;
@@ -1608,10 +1612,10 @@
         <nav class="filters" id="filters" aria-label="Filtrar colecciones">
           <span class="filter-thumb" id="filter-thumb" aria-hidden="true"></span>
           <button class="filter-btn active" data-filter="all" type="button">Todo</button>
-          <button class="filter-btn" data-filter="adviento" type="button">Adviento</button>
           <button class="filter-btn" data-filter="3d" type="button"><span class="label-full">Proyectos 3D</span><span class="label-short">3D</span></button>
           <button class="filter-btn" data-filter="cartas" type="button">Cartas</button>
           <button class="filter-btn" data-filter="flores" type="button">Flores</button>
+          <button class="filter-btn" data-filter="adviento" type="button"><span class="label-full">Recuerdos 2026</span><span class="label-short">2026</span></button>
         </nav>
       </div>
 
@@ -1657,40 +1661,6 @@
 
     <div class="content-view" id="content-view">
       <div id="content-start" aria-hidden="true"></div>
-    <!-- Calendario de Adviento destacado -->
-    <section class="section" data-section="adviento">
-      <h2 class="section-heading">
-        <button class="section-header" type="button" aria-expanded="true" aria-controls="panel-adviento">
-          <span class="section-header-left">
-            <span class="section-title">Especial de Diciembre</span>
-            <span class="section-count">31 días · día a día</span>
-          </span>
-          <span class="section-header-right">
-            <span class="section-mobile-count">31 días</span>
-            <svg class="section-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </span>
-        </button>
-      </h2>
-
-      <div class="section-body" id="panel-adviento">
-        <div class="section-inner">
-          <article class="highlight-banner glass-surface">
-            <div class="highlight-content">
-              <span class="highlight-tag">1 al 31 de diciembre · Nuevo</span>
-              <h3>Calendario de Adviento</h3>
-              <p>31 casillas que se desbloquean día a día con frases, recuerdos, fotos especiales, vales y sorpresas guardadas automáticamente.</p>
-            </div>
-            <div class="highlight-meta">
-              <span class="highlight-icon" aria-hidden="true">🎄</span>
-              <a class="btn-primary" href="calendario-adviento/index.html">Abrir calendario →</a>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
     <!-- Proyectos 3D -->
     <section class="section" data-section="3d">
       <h2 class="section-heading">
@@ -1998,6 +1968,40 @@
       </div>
     </section>
 
+    <!-- Recuerdos 2026 (archivo del Calendario de Adviento 2026) -->
+    <section class="section" data-section="adviento">
+      <h2 class="section-heading">
+        <button class="section-header" type="button" aria-expanded="true" aria-controls="panel-adviento">
+          <span class="section-header-left">
+            <span class="section-title">Recuerdos 2026</span>
+            <span class="section-count">Archivo · 31 días</span>
+          </span>
+          <span class="section-header-right">
+            <span class="section-mobile-count">31 días</span>
+            <svg class="section-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </span>
+        </button>
+      </h2>
+
+      <div class="section-body" id="panel-adviento">
+        <div class="section-inner">
+          <article class="highlight-banner glass-surface">
+            <div class="highlight-content">
+              <span class="highlight-tag">Archivo 2026 · 1 al 31 de diciembre</span>
+              <h3>Calendario de Adviento 2026</h3>
+              <p>Las 31 casillas con frases, recuerdos, fotos especiales, vales y la sorpresa de fin de año listas para revivir cuando quieras.</p>
+            </div>
+            <div class="highlight-meta">
+              <span class="highlight-icon" aria-hidden="true">🎄</span>
+              <a class="btn-primary" href="calendario-adviento/index.html">Revivir calendario →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     </div>
 
     <footer>
@@ -2185,7 +2189,17 @@
         thumb.style.transform = `translateX(${left}px)`;
       }
 
+      function applyRevealGates() {
+        const now = Date.now();
+        document.querySelectorAll("[data-reveal-at]").forEach(el => {
+          const ms = new Date(el.dataset.revealAt).getTime();
+          const released = !Number.isNaN(ms) && now >= ms;
+          el.classList.toggle("future-hidden", !released);
+        });
+      }
+
       function applyFilters() {
+        applyRevealGates();
         const q = queryText.trim().toLowerCase();
         const isSearching = q.length > 0;
         let totalVisible = 0;
@@ -2196,6 +2210,10 @@
           let sectionVisible = 0;
 
           items.forEach(item => {
+            if (item.classList.contains("future-hidden")) {
+              item.classList.add("search-hidden");
+              return;
+            }
             const haystack = item.textContent.toLowerCase();
             const matchesSearch = !q || haystack.includes(q);
             const showItem = matchesTab && matchesSearch;
@@ -2211,6 +2229,9 @@
         if (window.updateCarousel3D) window.updateCarousel3D();
         emptyState.classList.toggle("show", totalVisible === 0);
       }
+
+      applyRevealGates();
+      setInterval(applyFilters, 60000);
 
       function scrollToTargetSection(filterKey) {
         if (!mobileMQ.matches) return;
