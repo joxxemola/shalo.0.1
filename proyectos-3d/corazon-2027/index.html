@@ -345,8 +345,8 @@
           float col = mod(aCharIdx, 16.0);
           float row = floor(aCharIdx / 16.0);
           vUv = vec2((col + aQuadPos.x + 0.5) / 16.0, (row + (0.5 - aQuadPos.y)) / 6.0);
-          vColor = aColor * shimmer * (uGlow > 0.5 ? 0.36 : 0.94);
-          vAlpha = reveal * (uGlow > 0.5 ? 0.16 : 0.94);
+          vColor = aColor * shimmer * (uGlow > 0.5 ? 0.28 : 0.82);
+          vAlpha = reveal * (uGlow > 0.5 ? 0.12 : 0.86);
         }`;
 
       const fs = `#version 300 es
