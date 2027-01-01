@@ -309,30 +309,37 @@
       position: relative;
       z-index: 3;
       width: 100%;
-      height: clamp(310px, 47vh, 410px);
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-evenly;
-      padding: 0 6px 12px;
+      height: clamp(300px, 46vh, 390px);
+      display: block;
       transition: transform 0.9s var(--spring);
     }
 
     .stem-slot {
-      position: relative;
+      position: absolute;
+      bottom: 0;
+      left: var(--gx, 50%);
+      transform: translateX(-50%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
+      width: 68px;
       height: 100%;
-      flex: 1 1 0;
-      max-width: 112px;
+      padding-bottom: 12px;
       background: none;
       border: none;
       cursor: pointer;
       color: inherit;
-      transform-origin: bottom center;
-      transition: transform 0.95s var(--spring), filter 0.4s ease;
+      transform-origin: 50% calc(100% - 106px);
+      transition: left 0.9s var(--spring), transform 0.95s var(--spring), filter 0.4s ease;
     }
+    .stem-slot[data-i="0"] { --gx: 10%; --ba: -31deg; z-index: 2; }
+    .stem-slot[data-i="1"] { --gx: 23.3%; --ba: -21deg; z-index: 3; }
+    .stem-slot[data-i="2"] { --gx: 36.6%; --ba: -10.5deg; z-index: 4; }
+    .stem-slot[data-i="3"] { --gx: 50%; --ba: 0deg; z-index: 5; }
+    .stem-slot[data-i="4"] { --gx: 63.3%; --ba: 10.5deg; z-index: 4; }
+    .stem-slot[data-i="5"] { --gx: 76.6%; --ba: 21deg; z-index: 3; }
+    .stem-slot[data-i="6"] { --gx: 90%; --ba: 31deg; z-index: 2; }
 
     .stem-sway {
       display: flex;
@@ -429,10 +436,10 @@
     /* Gold Ribbon Bow when gathered into Bouquet Finale */
     .bouquet-ribbon {
       position: absolute;
-      bottom: 66px;
+      bottom: 62px;
       left: 50%;
       transform: translateX(-50%) scale(0.4);
-      z-index: 6;
+      z-index: 7;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.75s ease 0.25s, transform 0.85s var(--spring) 0.25s;
@@ -444,14 +451,16 @@
     }
     .conservatory-stage.is-bouquet .stem-tag {
       opacity: 0;
+      pointer-events: none;
     }
-    .conservatory-stage.is-bouquet .stem-slot[data-i="0"] { transform: translateX(62%) rotate(-24deg); }
-    .conservatory-stage.is-bouquet .stem-slot[data-i="1"] { transform: translateX(42%) rotate(-16deg); }
-    .conservatory-stage.is-bouquet .stem-slot[data-i="2"] { transform: translateX(22%) rotate(-8deg); }
-    .conservatory-stage.is-bouquet .stem-slot[data-i="3"] { transform: translateX(0%) rotate(0deg) translateY(-10px); }
-    .conservatory-stage.is-bouquet .stem-slot[data-i="4"] { transform: translateX(-22%) rotate(8deg); }
-    .conservatory-stage.is-bouquet .stem-slot[data-i="5"] { transform: translateX(-42%) rotate(16deg); }
-    .conservatory-stage.is-bouquet .stem-slot[data-i="6"] { transform: translateX(-62%) rotate(24deg); }
+    .conservatory-stage.is-bouquet .stem-slot {
+      left: 50%;
+      transform: translateX(-50%) rotate(var(--ba, 0deg));
+    }
+    .conservatory-stage.is-bouquet .stem-sway {
+      animation: none;
+      transform: rotate(0deg);
+    }
 
     /* Final dedication + optional reply note */
     .finale {
@@ -591,19 +600,26 @@
 
     @media (max-width: 600px) {
       .conservatory-stage {
-        min-height: 360px;
+        min-height: 342px;
         border-radius: 28px 28px 22px 22px;
         padding: 16px 2px 0;
       }
       .garden-row {
-        height: 335px;
-        padding: 0 2px 12px;
+        height: 315px;
+      }
+      .flower-head {
+        width: calc(var(--head-size, 58px) * 0.78);
+        height: calc(var(--head-size, 58px) * 0.78);
+      }
+      /* Shorten stems slightly on mobile so "Corazón" crowns cleanly inside frame */
+      .stem-slot .stem-svg {
+        height: calc(var(--stem-h, 150px) * 0.86);
       }
       .stem-tag {
-        font-size: 0.4rem;
-        padding: 2px 5px;
+        font-size: 0.42rem;
+        padding: 2px 6px;
         letter-spacing: 0.04em;
-        bottom: 6px;
+        bottom: 4px;
       }
       /* Staggered compact labels so 7 names never collide on 390px */
       .stem-slot[data-i="1"] .stem-tag,
@@ -611,13 +627,13 @@
       .stem-slot[data-i="5"] .stem-tag {
         bottom: 24px;
       }
-      .conservatory-stage.is-bouquet .stem-slot[data-i="0"] { transform: translateX(85%) rotate(-24deg); }
-      .conservatory-stage.is-bouquet .stem-slot[data-i="1"] { transform: translateX(58%) rotate(-16deg); }
-      .conservatory-stage.is-bouquet .stem-slot[data-i="2"] { transform: translateX(30%) rotate(-8deg); }
-      .conservatory-stage.is-bouquet .stem-slot[data-i="3"] { transform: translateX(0%) rotate(0deg) translateY(-10px); }
-      .conservatory-stage.is-bouquet .stem-slot[data-i="4"] { transform: translateX(-30%) rotate(8deg); }
-      .conservatory-stage.is-bouquet .stem-slot[data-i="5"] { transform: translateX(-58%) rotate(16deg); }
-      .conservatory-stage.is-bouquet .stem-slot[data-i="6"] { transform: translateX(-85%) rotate(24deg); }
+      .stem-slot[data-i="0"] { --gx: 10%; --ba: -29deg; }
+      .stem-slot[data-i="1"] { --gx: 23.3%; --ba: -19deg; }
+      .stem-slot[data-i="2"] { --gx: 36.6%; --ba: -9.5deg; }
+      .stem-slot[data-i="3"] { --gx: 50%; --ba: 0deg; }
+      .stem-slot[data-i="4"] { --gx: 63.3%; --ba: 9.5deg; }
+      .stem-slot[data-i="5"] { --gx: 76.6%; --ba: 19deg; }
+      .stem-slot[data-i="6"] { --gx: 90%; --ba: 29deg; }
     }
   </style>
   <!-- Vercel Web Analytics & Speed Insights -->
