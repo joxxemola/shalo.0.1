@@ -7,6 +7,7 @@
   const page = document.body.dataset.shaloPage || window.location.pathname || "/";
   const label = document.body.dataset.shaloLabel || document.title || page;
   const wantReaction = document.body.dataset.shaloReaction === "true";
+  const isPreview = new URLSearchParams(window.location.search).get("preview") === "1";
 
   function loadReacted() {
     try {
@@ -24,6 +25,7 @@
   }
 
   async function postActivity(payload) {
+    if (isPreview) return null;
     try {
       const res = await fetch("/api/activity", {
         method: "POST",
@@ -326,11 +328,13 @@
     });
   }
 
-  logOpen(page, label);
-  sendHeartbeat();
-  setInterval(sendHeartbeat, 45000);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") sendHeartbeat();
-  });
+  if (!isPreview) {
+    logOpen(page, label);
+    sendHeartbeat();
+    setInterval(sendHeartbeat, 45000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") sendHeartbeat();
+    });
+  }
   mountReactionPill();
 })();

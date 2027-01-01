@@ -238,6 +238,47 @@
       }
     }
 
+    // Sorpresas 2027 (solo se muestran cuando llega la fecha exacta, sin spoilers)
+    const valentinMs = new Date("2027-02-14T08:00:00-05:00").getTime();
+    if (nowMs >= valentinMs) {
+      list.unshift(
+        {
+          id: "unlock-san-valentin-carta-2027",
+          group: "desbloqueos",
+          icon: "💘",
+          time: "San Valentín 2027",
+          title: "Carta Feliz San Valentín",
+          body: "Tienes un sobre lacrado esperando ser abierto, mi Shalo.",
+          url: "/cartas/San_Valentin_2027.html",
+          cta: "Abrir sobre →"
+        },
+        {
+          id: "unlock-corazon-3d-2027",
+          group: "desbloqueos",
+          icon: "💓",
+          time: "San Valentín 2027",
+          title: "Corazón de Rosas 3D",
+          body: "Un corazón latiendo hecho con «salo» y «love» ya está abierto para ti.",
+          url: "/proyectos-3d/corazon-2027/index.html",
+          cta: "Abrir experiencia →"
+        }
+      );
+    }
+
+    const mujerMs = new Date("2027-03-08T08:00:00-05:00").getTime();
+    if (nowMs >= mujerMs) {
+      list.unshift({
+        id: "unlock-mujer-2027",
+        group: "desbloqueos",
+        icon: "🌸",
+        time: "8 de marzo · 2027",
+        title: "Jardín del Día de la Mujer",
+        body: "7 flores lilas y rosas con razones por las que te admiro ya florecieron.",
+        url: "/flores/Dia_de_la_Mujer_2027.html",
+        cta: "Abrir jardín →"
+      });
+    }
+
     return list;
   }
 

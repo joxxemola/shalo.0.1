@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14060d" />
+  <title>Feliz San Valentín 2027 · Para Salo</title>
+  <meta name="description" content="Una carta especial de San Valentín hecha con amor para mi Shalo. ❤️" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Shalo" />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:title" content="Feliz San Valentín 2027 · Para Salo" />
+  <meta property="og:description" content="Una carta especial de San Valentín hecha con amor para mi Shalo. ❤️" />
+  <meta property="og:url" content="https://rincondeshalo.vercel.app/cartas/San_Valentin_2027.html" />
+  <meta property="og:image" content="https://rincondeshalo.vercel.app/assets/preview-corazon-3d.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://rincondeshalo.vercel.app/assets/preview-corazon-3d.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Tenor+Sans&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --wine-deep: #11050b;
+      --rose: #e3a6b4;
+      --rose-bright: #ff9cb6;
+      --gold: #cda45e;
+      --gold-bright: #e8c98e;
+      --cream: #f8eee6;
+      --muted: rgba(248, 238, 230, 0.72);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100dvh;
+      background:
+        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(168, 38, 76, 0.56), transparent 64%),
+        radial-gradient(ellipse 65% 45% at 85% 80%, rgba(205, 164, 94, 0.12), transparent 60%),
+        linear-gradient(180deg, var(--wine-deep) 0%, #1d0712 48%, #0f0309 100%);
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      overflow-x: hidden;
+      line-height: 1.62;
+    }
+    .ambient { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .petal {
+      position: absolute;
+      top: -28px;
+      color: rgba(243, 182, 200, 0.5);
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.75; }
+      88% { opacity: 0.55; }
+      100% { transform: translateY(110vh) translateX(28px) rotate(220deg); opacity: 0; }
+    }
+    .shalo-back-btn {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: max(14px, env(safe-area-inset-left));
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--cream);
+      background: rgba(24, 10, 18, 0.58);
+      border: 1px solid rgba(255, 240, 232, 0.22);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+    }
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at center, #220a16 0%, #0d0308 100%);
+      text-align: center;
+    }
+    .lock-screen[hidden] { display: none; }
+    .lock-card {
+      max-width: 390px;
+      border-radius: 26px;
+      border: 1px solid rgba(232, 201, 142, 0.34);
+      background: rgba(34, 12, 21, 0.78);
+      padding: 32px 24px;
+      backdrop-filter: blur(22px);
+    }
+    .lock-card h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin: 10px 0 8px; }
+    .lock-card p { color: var(--muted); font-size: 1.06rem; font-style: italic; }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: min(680px, 100%);
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 84px 18px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Envelope */
+    .envelope-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      text-align: center;
+      animation: fadeUp 0.8s var(--spring) both;
+    }
+    .envelope-stage[hidden] { display: none; }
+    .envelope {
+      position: relative;
+      width: min(330px, 84vw);
+      height: 220px;
+      border-radius: 18px;
+      background: linear-gradient(155deg, #4b152a, #2c0b18);
+      border: 1px solid rgba(232, 201, 142, 0.42);
+      box-shadow: 0 28px 64px -18px rgba(0, 0, 0, 0.88), 0 0 40px rgba(227, 118, 148, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.35s var(--spring);
+    }
+    .envelope:hover { transform: translateY(-4px) scale(1.015); }
+    .envelope::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      clip-path: polygon(0 0, 50% 56%, 100% 0);
+      background: linear-gradient(180deg, rgba(255, 224, 210, 0.16), rgba(255, 224, 210, 0.03));
+      border-bottom: 1px solid rgba(232, 201, 142, 0.25);
+    }
+    .wax-seal {
+      position: relative;
+      z-index: 2;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ff82a1, #9e1f42 65%, #5c0d25 100%);
+      border: 2px solid rgba(232, 201, 142, 0.65);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), inset 0 2px 6px rgba(255, 220, 230, 0.4);
+      display: grid;
+      place-items: center;
+      font-size: 1.65rem;
+      animation: beat 2.2s ease-in-out infinite;
+    }
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.09); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.06); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .env-eyebrow {
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+    .env-title { font-family: 'Playfair Display', serif; font-size: clamp(1.7rem, 5vw, 2.3rem); font-weight: 500; }
+    .env-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(232, 201, 142, 0.65);
+      background: linear-gradient(135deg, rgba(232, 201, 142, 0.36), rgba(227, 166, 180, 0.26));
+      color: var(--cream);
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 12px 22px;
+      cursor: pointer;
+    }
+    /* Letter Card */
+    .letter {
+      width: 100%;
+      border-radius: 28px;
+      border: 1px solid rgba(232, 201, 142, 0.34);
+      background:
+        radial-gradient(ellipse 90% 40% at 50% 0%, rgba(160, 42, 78, 0.4), transparent 65%),
+        rgba(30, 10, 19, 0.84);
+      backdrop-filter: blur(26px) saturate(175%);
+      -webkit-backdrop-filter: blur(26px) saturate(175%);
+      box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      padding: 36px 28px 30px;
+      animation: fadeUp 0.7s var(--spring) both;
+    }
+    .letter[hidden] { display: none; }
+    .letter-date {
+      text-align: center;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin-bottom: 10px;
+    }
+    .letter h1 {
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.85rem, 5vw, 2.55rem);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .divider {
+      width: 96px;
+      height: 1px;
+      margin: 16px auto 24px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .greeting { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.32rem; color: var(--rose); margin-bottom: 16px; }
+    .letter p { font-size: 1.18rem; color: rgba(248, 238, 230, 0.92); margin-bottom: 16px; }
+    .quote {
+      margin: 20px 0;
+      padding: 16px 18px;
+      border-left: 2px solid var(--gold);
+      border-radius: 0 16px 16px 0;
+      background: rgba(232, 201, 142, 0.08);
+      font-style: italic;
+      color: #ffe8c2;
+      font-size: 1.16rem;
+    }
+    .signature { margin-top: 24px; text-align: right; font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.32rem; color: var(--gold-bright); }
+    .actions {
+      margin-top: 26px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-primary {
+      text-decoration: none;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 201, 142, 0.62);
+      background: linear-gradient(135deg, rgba(232, 201, 142, 0.36), rgba(227, 166, 180, 0.26));
+      color: var(--cream);
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 11px 20px;
+    }
+    @media (max-width: 520px) {
+      .letter { padding: 28px 20px 24px; }
+      .letter p { font-size: 1.1rem; }
+    }
+  </style>
+  <!-- Vercel Web Analytics & Speed Insights -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script>window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };</script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</head>
+<body data-shalo-page="/cartas/San_Valentin_2027.html" data-shalo-label="Carta San Valentín 2027" data-shalo-reaction="true">
+  <div class="ambient" id="ambient" aria-hidden="true"></div>
+  <a class="shalo-back-btn" href="../index.html" aria-label="Volver a Shalo">← Shalo</a>
+
+  <div class="lock-screen" id="lock-screen" hidden>
+    <div class="lock-card">
+      <div style="font-size:2.4rem;">🔒</div>
+      <h2>Aún no es momento</h2>
+      <p>Esta sorpresa de San Valentín se abrirá el 14 de febrero de 2027 a las 8:00 AM ✨</p>
+      <a class="btn-primary" href="../index.html" style="display:inline-flex;margin-top:18px;">← Volver a Shalo</a>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section class="envelope-stage" id="envelope-stage">
+      <span class="env-eyebrow">✦ 14 de febrero · San Valentín</span>
+      <h1 class="env-title">Para ti, mi pinshesa</h1>
+      <button class="envelope" id="open-envelope" type="button" aria-label="Abrir sobre de San Valentín">
+        <span class="wax-seal" aria-hidden="true">❤️</span>
+      </button>
+      <button class="env-btn" id="open-btn" type="button">Abrir sobre 💌</button>
+    </section>
+
+    <article class="letter" id="letter" hidden>
+      <div class="letter-date">14 de febrero de 2027 · San Valentín</div>
+      <h1>Feliz San Valentín</h1>
+      <div class="divider"></div>
+      <div class="greeting">Mi Shalo,</div>
+      <p>Hay mil razones para celebrar hoy, pero la mía siempre tiene el mismo nombre: tú. Gracias por hacer que los días sencillos se sientan especiales y por llenar cada momento de risa y calma.</p>
+      <p>No importa cuánto pase el tiempo, mi cachetona: me sigue encantando verte sonreír, abrazarte fuerte cuando más nos hace falta y elegirte de nuevo en cada día que compartimos.</p>
+      <div class="quote">“Si pudiera regalarte algo hoy, mi pinshesa, sería un espejo donde pudieras verte por un segundo tal y como te veo yo: infinitamente valiosa, hermosa y amada.”</div>
+      <p>Ojalá este 2027 nos siga regalando planes bonitos, metas cumplidas y muchísimos recuerdos que podamos guardar aquí juntos.</p>
+      <p>Feliz día del amor, mi corazón. Te amo muchísimo.</p>
+      <div class="signature">Con todo mi amor,<br />Tu Spider-Man ❤️</div>
+      <div class="actions">
+        <a class="btn-primary" id="heart-link" href="../proyectos-3d/corazon-2027/index.html">💓 Ver Corazón de Rosas 3D →</a>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      const UNLOCK_AT = new Date("2027-02-14T08:00:00-05:00").getTime();
+      const preview = new URLSearchParams(window.location.search).get("preview") === "1";
+      if (preview) {
+        document.getElementById("heart-link").href = "../proyectos-3d/corazon-2027/index.html?preview=1";
+      }
+      if (!preview && Date.now() < UNLOCK_AT) {
+        document.getElementById("lock-screen").hidden = false;
+        document.querySelector(".wrap").style.display = "none";
+      }
+
+      const stage = document.getElementById("envelope-stage");
+      const letter = document.getElementById("letter");
+      function openLetter() {
+        stage.hidden = true;
+        letter.hidden = false;
+      }
+      document.getElementById("open-envelope").addEventListener("click", openLetter);
+      document.getElementById("open-btn").addEventListener("click", openLetter);
+
+      const amb = document.getElementById("ambient");
+      const glyphs = ["✿", "❤", "✦", "❀"];
+      for (let i = 0; i < 20; i++) {
+        const p = document.createElement("span");
+        p.className = "petal";
+        p.textContent = glyphs[i % glyphs.length];
+        p.style.left = `${Math.random() * 100}%`;
+        p.style.fontSize = `${0.75 + Math.random() * 0.7}rem`;
+        p.style.animationDuration = `${11 + Math.random() * 12}s`;
+        p.style.animationDelay = `${-Math.random() * 18}s`;
+        amb.appendChild(p);
+      }
+    })();
+  </script>
+  <script src="/assets/shalo-live.js" defer></script>
+</body>
+</html>
