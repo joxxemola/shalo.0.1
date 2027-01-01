@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14060d" />
+  <title>Trivia: ¿Cuánto sabes de nosotros? · 2027</title>
+  <meta name="description" content="10 preguntas dulces hechas para ti en el Día de la Novia 2027. 💌" />
+  <meta property="og:title" content="Trivia: ¿Cuánto sabes de nosotros? · Shalo" />
+  <meta property="og:image" content="https://rincondeshalo.vercel.app/assets/banner-shalo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Tenor+Sans&display=swap" rel="stylesheet" />
+  <style>
+    :root { --gold: #e8c98e; --rose: #f3b8cb; --cream: #fff5ee; --muted: rgba(255, 245, 238, 0.72); --spring: cubic-bezier(0.22, 1, 0.36, 1); }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100dvh;
+      background:
+        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(168, 48, 86, 0.48), transparent 64%),
+        radial-gradient(ellipse 65% 45% at 85% 90%, rgba(232, 201, 142, 0.14), transparent 60%),
+        linear-gradient(180deg, #11050b 0%, #1d0813 55%, #0e0409 100%);
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      display: flex; align-items: center; justify-content: center; padding: 78px 16px 48px;
+    }
+    .shalo-back-btn {
+      position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left));
+      z-index: 50; display: inline-flex; padding: 8px 14px; border-radius: 999px;
+      text-decoration: none; font-family: -apple-system, system-ui, sans-serif; font-size: 12px; color: var(--cream);
+      background: rgba(24, 10, 18, 0.62); border: 1px solid rgba(255, 240, 232, 0.22); backdrop-filter: blur(18px);
+    }
+    .lock-screen { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(circle, #250b18, #0c0308); text-align: center; }
+    .lock-screen[hidden] { display: none; }
+    .lock-card { max-width: 390px; border-radius: 26px; border: 1px solid rgba(232, 201, 142, 0.36); background: rgba(34, 12, 21, 0.84); padding: 32px 24px; }
+    .lock-card h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin: 10px 0 8px; }
+    .lock-card p { color: var(--muted); font-style: italic; font-size: 1.06rem; }
+    .panel {
+      width: min(560px, 100%); border-radius: 28px; border: 1px solid rgba(232, 201, 142, 0.36);
+      background: rgba(30, 11, 20, 0.84); backdrop-filter: blur(24px); padding: 28px 22px 24px;
+      box-shadow: 0 28px 68px -20px rgba(0, 0, 0, 0.88); text-align: center;
+    }
+    .eyebrow { display: inline-block; font-family: 'Tenor Sans', sans-serif; font-size: 0.54rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+    h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.65rem, 4.8vw, 2.15rem); color: #fff0d8; margin-bottom: 10px; }
+    .bar { width: 100%; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; margin: 10px 0 18px; }
+    .bar-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--rose), var(--gold)); transition: width 0.45s var(--spring); }
+    .q-meta { font-family: 'Tenor Sans', sans-serif; font-size: 0.54rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rose); margin-bottom: 8px; }
+    .q-text { font-family: 'Playfair Display', serif; font-size: 1.32rem; line-height: 1.35; margin-bottom: 18px; color: var(--cream); }
+    .opts { display: flex; flex-direction: column; gap: 10px; }
+    .opt {
+      width: 100%; border-radius: 16px; border: 1px solid rgba(255, 240, 232, 0.18);
+      background: rgba(16, 6, 12, 0.6); color: var(--cream); font-family: inherit;
+      font-size: 1.12rem; padding: 12px 14px; cursor: pointer; text-align: left;
+      transition: transform 0.2s var(--spring), border-color 0.2s ease, background 0.2s ease;
+    }
+    .opt:hover:not(:disabled) { border-color: rgba(232, 201, 142, 0.58); background: rgba(44, 16, 28, 0.72); }
+    .opt.ok { border-color: rgba(134, 214, 158, 0.85); background: rgba(34, 88, 54, 0.55); color: #e2fbe9; }
+    .opt.bad { border-color: rgba(255, 134, 162, 0.75); background: rgba(98, 22, 42, 0.55); color: #ffd4de; }
+    .feedback { min-height: 28px; margin-top: 14px; font-style: italic; font-size: 1.06rem; color: var(--gold); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+      margin-top: 12px; border-radius: 999px; border: 1px solid rgba(232, 201, 142, 0.62);
+      background: linear-gradient(135deg, rgba(232, 201, 142, 0.36), rgba(227, 166, 180, 0.26));
+      color: var(--cream); font-family: 'Tenor Sans', sans-serif; font-size: 0.58rem;
+      letter-spacing: 0.16em; text-transform: uppercase; padding: 11px 20px; cursor: pointer;
+    }
+    .btn[hidden] { display: none; }
+    .score-big { font-family: 'Playfair Display', serif; font-size: 3.1rem; color: #ffe8b8; line-height: 1.05; margin: 8px 0; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+  </style>
+  <!-- Vercel Web Analytics & Speed Insights -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script>window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };</script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</head>
+<body data-shalo-page="/juegos/Trivia_Shalo_2027.html" data-shalo-label="Trivia Shalo 2027" data-shalo-reaction="true">
+  <a class="shalo-back-btn" href="../index.html">← Shalo</a>
+
+  <div class="lock-screen" id="lock-screen" hidden>
+    <div class="lock-card">
+      <div style="font-size:2.4rem;">💌</div>
+      <h2>Aún no es momento</h2>
+      <p>Esta trivia especial se abre el 1 de agosto de 2027 a las 8:00 AM ✨</p>
+      <a class="btn" href="../index.html">← Volver a Shalo</a>
+    </div>
+  </div>
+
+  <main class="panel" id="panel">
+    <span class="eyebrow">✦ Día de la Novia · 1 de agosto 2027</span>
+    <h1>¿Cuánto sabes de nosotros?</h1>
+    <div class="bar"><span class="bar-fill" id="bar-fill"></span></div>
+    <div id="quiz-body">
+      <div class="q-meta" id="q-meta">Pregunta 1 de 10</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="opts" id="opts"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn" id="next-btn" type="button" hidden>Siguiente →</button>
+    </div>
+    <div id="result-body" hidden>
+      <div class="score-big" id="score-big">0/10</div>
+      <p id="result-msg" style="font-size:1.18rem;line-height:1.5;color:var(--cream);margin-bottom:10px;"></p>
+      <p style="font-style:italic;color:var(--gold);font-size:1.14rem;">— Tu Spider-Man ❤️</p>
+      <div class="actions">
+        <button class="btn" id="retry-btn" type="button">↻ Jugar de nuevo</button>
+        <a class="btn" id="letter-link" href="../cartas/Dia_de_la_Novia_2027.html">💌 Leer carta →</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const UNLOCK_AT = new Date("2027-08-01T08:00:00-05:00").getTime();
+      const preview = new URLSearchParams(window.location.search).get("preview") === "1";
+      if (preview) {
+        document.getElementById("letter-link").href = "../cartas/Dia_de_la_Novia_2027.html?preview=1";
+      }
+      if (!preview && Date.now() < UNLOCK_AT) {
+        document.getElementById("lock-screen").hidden = false;
+        document.getElementById("panel").style.display = "none";
+        return;
+      }
+
+      // Jose: edita cualquier pregunta u opción aquí cuando quieras personalizarla aún más
+      const QUESTIONS = [
+        { q: "¿Cómo firmo siempre tus cartas especiales aquí?", a: ["Tu Spider-Man", "Tu Iron Man", "Tu Batman", "El vecino"], ok: 0, note: "¡Siempre Tu Spider-Man! 🕷️❤️" },
+        { q: "¿Cuál es nuestra fecha de aniversario?", a: ["14 de febrero", "3 de mayo", "15 de agosto", "21 de septiembre"], ok: 2, note: "Nuestro 15 de agosto por siempre ✨" },
+        { q: "¿Cuál fue el primer proyecto 3D de letras que hice para ti?", a: ["Un castillo", "Un ramo de flores", "Un corazón", "Un barco"], ok: 1, note: "El Ramo 3D con «salo» y «love» 🌹" },
+        { q: "¿Qué día celebramos tu cumpleaños?", a: ["3 de mayo", "8 de marzo", "15 de agosto", "31 de diciembre"], ok: 0, note: "¡El 3 de mayo! Tu día favorito 🎂" },
+        { q: "¿Qué te apasiona estudiar y cuidar?", a: ["Arquitectura", "Enfermería", "Música", "Gastronomía"], ok: 1, note: "Vas a ser una enfermera increíble 🩺" },
+        { q: "¿Qué sorpresa lanzaste al cielo en Fin de Año 2026?", a: ["Fuegos artificiales", "Dos linternas de deseo", "Un globo rojo", "Una estrella"], ok: 1, note: "Las dos linternas desde el bote 🏮" },
+        { q: "¿Cuál de estos apodos te digo con más cariño?", a: ["Mi cachetona", "Mi vecina", "Mi jefa", "Mi prima"], ok: 0, note: "Esos cacheticos son mi debilidad 🥰" },
+        { q: "¿Qué pasó con cada flor en tu Invernadero de Cristal?", a: ["Se durmieron", "Amaneció el cielo hasta armar tu ramo", "Cayeron todas", "Se volvieron azules"], ok: 1, note: "El cielo amaneció hasta atarse el lazo dorado 🌸" },
+        { q: "¿Qué palabra forma siempre nuestras escenas 3D?", a: ["«salo» y «love»", "«hola» y «adiós»", "«sol» y «luna»", "«día» y «noche»"], ok: 0, note: "¡Tú eres la protagonista en cada letra! ✨" },
+        { q: "¿Cuánto te ama Tu Spider-Man?", a: ["Poquito", "Más o menos", "Muchote", "Infinito y cada día más"], ok: 3, note: "Infinito, mi pinshesa hermosa ❤️" }
+      ];
+
+      const barFill = document.getElementById("bar-fill");
+      const qMeta = document.getElementById("q-meta");
+      const qText = document.getElementById("q-text");
+      const optsEl = document.getElementById("opts");
+      const fb = document.getElementById("feedback");
+      const nextBtn = document.getElementById("next-btn");
+      const quizBody = document.getElementById("quiz-body");
+      const resultBody = document.getElementById("result-body");
+
+      let i = 0, score = 0, locked = false;
+
+      function renderQ() {
+        locked = false;
+        const item = QUESTIONS[i];
+        qMeta.textContent = `Pregunta ${i + 1} de ${QUESTIONS.length}`;
+        qText.textContent = item.q;
+        fb.textContent = "";
+        nextBtn.hidden = true;
+        barFill.style.width = `${Math.round((i / QUESTIONS.length) * 100)}%`;
+        optsEl.innerHTML = "";
+        item.a.forEach((label, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt";
+          b.textContent = label;
+          b.addEventListener("click", () => pick(idx, b));
+          optsEl.appendChild(b);
+        });
+      }
+
+      function pick(idx, btn) {
+        if (locked) return;
+        locked = true;
+        const item = QUESTIONS[i];
+        const all = optsEl.querySelectorAll(".opt");
+        all.forEach((el, k) => {
+          el.disabled = true;
+          if (k === item.ok) el.classList.add("ok");
+        });
+        if (idx === item.ok) {
+          score++;
+          fb.textContent = `¡Correcto! ${item.note}`;
+        } else {
+          btn.classList.add("bad");
+          fb.textContent = `Casi… ${item.note}`;
+        }
+        nextBtn.textContent = i + 1 < QUESTIONS.length ? "Siguiente →" : "Ver mi resultado ✨";
+        nextBtn.hidden = false;
+      }
+
+      async function finish() {
+        barFill.style.width = "100%";
+        quizBody.hidden = true;
+        resultBody.hidden = false;
+        document.getElementById("score-big").textContent = `${score}/${QUESTIONS.length}`;
+        document.getElementById("result-msg").textContent =
+          score >= 9
+            ? "¡Puntaje de reina, mi Shalo! Definitivamente nos sabemos de memoria 👑💕"
+            : score >= 7
+              ? "¡Súper bien, mi cachetona! Cada recuerdo contigo vale oro ✨"
+              : "¡Ganaste igual porque tienes el corazón de Tu Spider-Man! Te amo 🥰";
+        if (!preview) {
+          await fetch("/api/activity", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              type: "wish",
+              page: "/juegos/Trivia_Shalo_2027.html",
+              label: "Puntaje Trivia 2027",
+              text: `🎮 Trivia Día de la Novia: ${score}/${QUESTIONS.length}`
+            })
+          }).catch(() => {});
+        }
+      }
+
+      nextBtn.addEventListener("click", () => {
+        if (i + 1 < QUESTIONS.length) { i++; renderQ(); }
+        else finish();
+      });
+      document.getElementById("retry-btn").addEventListener("click", () => {
+        i = 0; score = 0;
+        quizBody.hidden = false; resultBody.hidden = true;
+        renderQ();
+      });
+
+      renderQ();
+    })();
+  </script>
+  <script src="/assets/shalo-live.js" defer></script>
+</body>
+</html>

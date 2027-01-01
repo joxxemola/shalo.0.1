@@ -272,11 +272,45 @@
         group: "desbloqueos",
         icon: "🌸",
         time: "8 de marzo · 2027",
-        title: "Jardín del Día de la Mujer",
-        body: "7 flores lilas y rosas con razones por las que te admiro ya florecieron.",
+        title: "Invernadero del Día de la Mujer",
+        body: "7 flores que iluminan el cielo hasta armar tu ramo ya florecieron.",
         url: "/flores/Dia_de_la_Mujer_2027.html",
-        cta: "Abrir jardín →"
+        cta: "Abrir invernadero →"
       });
+    }
+
+    const cumple18Ms = new Date("2027-05-03T00:00:00-05:00").getTime();
+    if (nowMs >= cumple18Ms) {
+      list.unshift(
+        { id: "unlock-cumple18-carta", group: "desbloqueos", icon: "🎂", time: "¡Tus 18 años!", title: "¡Felices 18, mi Shalo!", body: "Tu carta especial de mayoría de edad ya está abierta.", url: "/cartas/Cumpleanos_Salo_18.html", cta: "Abrir carta →" },
+        { id: "unlock-cumple18-pastel", group: "desbloqueos", icon: "🕯️", time: "Cumple #18 · 3D", title: "Pastel 3D #18", body: "Apaga tus velas y pide tu deseo de tus 18.", url: "/proyectos-3d/cumple-18-salo/index.html", cta: "Soplar velas →" }
+      );
+    }
+
+    const noviaMs = new Date("2027-08-01T08:00:00-05:00").getTime();
+    if (nowMs >= noviaMs) {
+      list.unshift(
+        { id: "unlock-novia-2027", group: "desbloqueos", icon: "💐", time: "Día de la Novia", title: "Carta Día de la Novia 2027", body: "Un mensaje especial para mi persona favorita.", url: "/cartas/Dia_de_la_Novia_2027.html", cta: "Leer carta →" },
+        { id: "unlock-trivia-2027", group: "desbloqueos", icon: "🎮", time: "Juego nuevo", title: "Trivia: ¿Cuánto sabes de nosotros?", body: "10 preguntas dulces para celebrar hoy.", url: "/juegos/Trivia_Shalo_2027.html", cta: "Jugar ahora →" }
+      );
+    }
+
+    const anivMs = new Date("2027-08-15T08:00:00-05:00").getTime();
+    if (nowMs >= anivMs) {
+      list.unshift(
+        { id: "unlock-aniv-2027", group: "desbloqueos", icon: "🥂", time: "Aniversario 2027", title: "Carta Aniversario 2027", body: "Nuestra línea del tiempo orbitando juntos.", url: "/cartas/Aniversario_2027.html", cta: "Leer carta →" },
+        { id: "unlock-aniv-3d-2027", group: "desbloqueos", icon: "🌌", time: "Aniversario · 3D", title: "Universo de Recuerdos 3D", body: "Una galaxia hecha con «salo» y «love».", url: "/proyectos-3d/aniversario-2027/index.html", cta: "Entrar →" }
+      );
+    }
+
+    const aymMs = new Date("2027-09-18T08:00:00-05:00").getTime();
+    if (nowMs >= aymMs) {
+      list.unshift({ id: "unlock-aym-2027", group: "desbloqueos", icon: "🎟️", time: "Amor y Amistad", title: "Raspa y Gana de Citas", body: "4 vales dorados esperando por ti.", url: "/cartas/Amor_y_Amistad_2027.html", cta: "Raspar vales →" });
+    }
+
+    const amarillasMs = new Date("2027-09-21T08:00:00-05:00").getTime();
+    if (nowMs >= amarillasMs) {
+      list.unshift({ id: "unlock-amarillas-2027", group: "desbloqueos", icon: "🌻", time: "21 de septiembre", title: "Girasoles Dorados 2027", body: "7 girasoles que siguen tu mano hoy.", url: "/flores/Flores_Amarillas_2027.html", cta: "Abrir girasoles →" });
     }
 
     return list;

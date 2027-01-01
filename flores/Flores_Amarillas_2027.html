@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e1206" />
+  <title>Flores Amarillas 2027 · Girasoles para Salo</title>
+  <meta name="description" content="Un ramo de girasoles dorados que siguen tu mano, mi Shalo. 🌻" />
+  <meta property="og:title" content="Flores Amarillas 2027 · Girasoles para Salo" />
+  <meta property="og:image" content="https://rincondeshalo.vercel.app/assets/banner-shalo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Tenor+Sans&display=swap" rel="stylesheet" />
+  <style>
+    :root { --gold: #ffd46a; --cream: #fff9ec; --muted: rgba(255, 248, 232, 0.8); --spring: cubic-bezier(0.22, 1, 0.36, 1); }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100dvh; overflow-x: hidden; color: var(--cream);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      background:
+        radial-gradient(circle at 50% 78%, rgba(255, 192, 66, 0.45), transparent 52%),
+        linear-gradient(180deg, #1b1026 0%, #4b2838 38%, #a6573b 74%, #e2a44c 100%);
+      transition: background 0.8s ease;
+    }
+    body.day {
+      background:
+        radial-gradient(circle at 50% 22%, rgba(255, 242, 178, 0.9), transparent 44%),
+        linear-gradient(180deg, #3f7ab8 0%, #7eb4da 54%, #f4d68c 92%);
+      color: #2c1b0a;
+    }
+    #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .shalo-back-btn { position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); z-index: 50; display: inline-flex; padding: 8px 14px; border-radius: 999px; text-decoration: none; font-family: -apple-system, system-ui, sans-serif; font-size: 12px; color: #fff8eb; background: rgba(28, 16, 10, 0.56); border: 1px solid rgba(255, 240, 200, 0.28); backdrop-filter: blur(18px); }
+    .lock-screen { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(circle, #352008, #140b04); text-align: center; color: #fff8eb; }
+    .lock-screen[hidden] { display: none; }
+    .lock-card { max-width: 390px; border-radius: 26px; border: 1px solid rgba(255, 212, 106, 0.4); background: rgba(34, 20, 10, 0.86); padding: 32px 24px; }
+    .lock-card h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin: 10px 0 8px; }
+    .page { position: relative; z-index: 2; width: min(900px, 100%); min-height: 100dvh; margin: 0 auto; padding: 78px 14px 40px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+    .eyebrow { display: inline-block; font-family: 'Tenor Sans', sans-serif; font-size: 0.56rem; letter-spacing: 0.24em; text-transform: uppercase; color: #ffe599; padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(255, 218, 128, 0.4); background: rgba(28, 16, 10, 0.42); margin-bottom: 10px; }
+    body.day .eyebrow { color: #3a2208; background: rgba(255, 250, 232, 0.55); border-color: rgba(120, 74, 18, 0.3); }
+    h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5.8vw, 3rem); line-height: 1.08; margin-bottom: 8px; }
+    .sub { font-size: 1.14rem; font-style: italic; max-width: 500px; margin: 0 auto 12px; opacity: 0.9; }
+    .pill-btn { border-radius: 999px; border: 1px solid rgba(255, 224, 138, 0.55); background: rgba(28, 16, 10, 0.55); color: #fff8eb; font-family: 'Tenor Sans', sans-serif; font-size: 0.54rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 8px 15px; cursor: pointer; }
+    .field { position: relative; width: 100%; height: clamp(300px, 46vh, 380px); margin-top: 12px; }
+    .sf-slot {
+      position: absolute; bottom: 18px; left: var(--gx, 50%); transform: translateX(-50%);
+      width: 72px; height: 100%; background: none; border: none; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    }
+    .sf-head { width: var(--sz, 68px); height: var(--sz, 68px); margin-bottom: -10px; z-index: 2; transition: transform 0.25s ease-out; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.28)); }
+    .sf-stem { width: 8px; height: var(--h, 150px); background: linear-gradient(90deg, #2d5a2e, #528c45, #2f5b30); border-radius: 999px; }
+    .meadow { position: fixed; left: 0; right: 0; bottom: 0; height: 52px; background: linear-gradient(180deg, rgba(42, 74, 34, 0.85), rgba(20, 38, 16, 0.98)); z-index: 1; pointer-events: none; }
+    .note-box {
+      max-width: 560px; width: 100%; border-radius: 22px; padding: 18px 20px;
+      background: rgba(24, 14, 8, 0.62); border: 1px solid rgba(255, 224, 142, 0.36); backdrop-filter: blur(18px);
+      color: #fff8eb; margin-bottom: 16px;
+    }
+    .note-box strong { display: block; font-family: 'Playfair Display', serif; font-size: 1.24rem; color: #ffe49c; margin-bottom: 4px; }
+    .note-box p { font-size: 1.06rem; font-style: italic; }
+    @media (max-width: 600px) {
+      .sf-head { width: calc(var(--sz, 68px) * 0.78); height: calc(var(--sz, 68px) * 0.78); }
+      .sf-stem { height: calc(var(--h, 150px) * 0.84); }
+    }
+  </style>
+  <!-- Vercel Web Analytics & Speed Insights -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script>window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };</script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</head>
+<body data-shalo-page="/flores/Flores_Amarillas_2027.html" data-shalo-label="Flores Amarillas 2027" data-shalo-reaction="true">
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="meadow" aria-hidden="true"></div>
+  <a class="shalo-back-btn" href="../index.html">← Shalo</a>
+
+  <div class="lock-screen" id="lock-screen" hidden>
+    <div class="lock-card">
+      <div style="font-size:2.4rem;">🌻</div>
+      <h2>Aún no es momento</h2>
+      <p>Tus girasoles amarillos florecen el 21 de septiembre de 2027 a las 8:00 AM ✨</p>
+      <a class="pill-btn" href="../index.html" style="display:inline-flex;margin-top:18px;text-decoration:none;">← Volver a Shalo</a>
+    </div>
+  </div>
+
+  <main class="page">
+    <div>
+      <span class="eyebrow">✦ 21 de septiembre 2027 · Flores Amarillas</span>
+      <h1>Girasoles que te buscan a ti</h1>
+      <p class="sub">Mueve tu dedo o el mouse: todos giran hacia ti como girasoles buscando su sol, mi Shalo. Toca cualquiera para leer un mensaje.</p>
+      <button class="pill-btn" id="sky-btn" type="button">☀️ Cambiar a día</button>
+    </div>
+
+    <div class="field" id="field"></div>
+
+    <div class="note-box">
+      <strong id="msg-title">Para ti, mi pinshesa 🌻</strong>
+      <p id="msg-text">“Como un girasol buscando la luz, yo siempre te buscaría a ti.” — Tu Spider-Man ❤️</p>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const UNLOCK_AT = new Date("2027-09-21T08:00:00-05:00").getTime();
+      const preview = new URLSearchParams(window.location.search).get("preview") === "1";
+      if (!preview && Date.now() < UNLOCK_AT) {
+        document.getElementById("lock-screen").hidden = false;
+        document.querySelector(".page").style.display = "none";
+        return;
+      }
+
+      const SUNFLOWERS = [
+        { gx: "10%", h: 140, sz: 58, t: "Tu sonrisa", m: "Ilumina cualquier día nublado más que mil soles." },
+        { gx: "23.3%", h: 176, sz: 62, t: "Tus cachetes", m: "La ternura favorita de Tu Spider-Man, mi cachetona." },
+        { gx: "36.6%", h: 205, sz: 66, t: "Tus ojos", m: "Donde siempre quiero perderme un ratico más." },
+        { gx: "50%", h: 235, sz: 74, t: "Mi sol favorito", m: "Feliz 21 de septiembre, mi Shalo hermosa. Te amo muchísimo." },
+        { gx: "63.3%", h: 202, sz: 66, t: "Tus abrazos", m: "Mi lugar seguro y tranquilo en todo el mundo." },
+        { gx: "76.6%", h: 172, sz: 62, t: "Tus besos", m: "El mejor regalo de cada día contigo." },
+        { gx: "90%", h: 142, sz: 58, t: "Tu corazón", m: "Tan bonito, noble y lleno de luz como un campo de girasoles." }
+      ];
+
+      function sunflowerSvg() {
+        const outer = Array.from({ length: 14 }, (_, i) => `<ellipse cx="0" cy="-30" rx="8" ry="18" fill="#ffc938" transform="rotate(${i * (360 / 14)})"/>`).join("");
+        const inner = Array.from({ length: 14 }, (_, i) => `<ellipse cx="0" cy="-24" rx="6" ry="13" fill="#ff9f1a" transform="rotate(${i * (360 / 14) + 12.8})"/>`).join("");
+        return `<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><g transform="translate(50,50)">${outer}${inner}<circle cx="0" cy="0" r="18" fill="#4b2a10"/><circle cx="0" cy="0" r="13" fill="#321908"/></g></svg>`;
+      }
+
+      const field = document.getElementById("field");
+      const heads = [];
+      SUNFLOWERS.forEach((s) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sf-slot";
+        btn.style.setProperty("--gx", s.gx);
+        btn.style.setProperty("--h", `${s.h}px`);
+        btn.style.setProperty("--sz", `${s.sz}px`);
+        btn.innerHTML = `<span class="sf-head">${sunflowerSvg()}</span><span class="sf-stem"></span>`;
+        btn.addEventListener("click", () => {
+          document.getElementById("msg-title").textContent = `${s.t} 🌻`;
+          document.getElementById("msg-text").textContent = s.m;
+          if (navigator.vibrate) try { navigator.vibrate(14); } catch (_) {}
+        });
+        field.appendChild(btn);
+        heads.push(btn.querySelector(".sf-head"));
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        heads.forEach(h => {
+          const r = h.getBoundingClientRect();
+          const ang = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
+          const deg = Math.max(-24, Math.min(24, (ang + Math.PI / 2) * (180 / Math.PI) * 0.25));
+          h.style.transform = `rotate(${deg.toFixed(1)}deg) scale(1.04)`;
+        });
+      }, { passive: true });
+
+      const skyBtn = document.getElementById("sky-btn");
+      skyBtn.addEventListener("click", () => {
+        const day = document.body.classList.toggle("day");
+        skyBtn.textContent = day ? "🌇 Cambiar a atardecer" : "☀️ Cambiar a día";
+      });
+
+      // Soft golden falling petals
+      const cv = document.getElementById("fx"), ctx = cv.getContext("2d");
+      let W = 0, H = 0;
+      const petals = Array.from({ length: 28 }, () => ({ x: Math.random() * 1200, y: Math.random() * 900, vy: 0.4 + Math.random() * 0.7, vx: (Math.random() - 0.5) * 0.5, sz: 4 + Math.random() * 4, r: Math.random() * 6.28 }));
+      function resize() { W = window.innerWidth; H = window.innerHeight; cv.width = W; cv.height = H; }
+      resize(); window.addEventListener("resize", resize);
+      function tick() {
+        ctx.clearRect(0, 0, W, H);
+        petals.forEach(p => {
+          p.x += p.vx + Math.sin(p.y * 0.015) * 0.35; p.y += p.vy; p.r += 0.015;
+          if (p.y > H + 12) { p.y = -12; p.x = Math.random() * W; }
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = "rgba(255, 212, 74, 0.72)";
+          ctx.beginPath(); ctx.ellipse(0, 0, p.sz, p.sz * 0.52, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        });
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+  </script>
+  <script src="/assets/shalo-live.js" defer></script>
+</body>
+</html>

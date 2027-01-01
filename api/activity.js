@@ -28,7 +28,15 @@ const MILESTONE_PAGES = {
   "/calendario-adviento/dia-31": "Día 31 del Calendario de Adviento",
   "/proyectos-3d/corazon-2027/index.html": "Corazón de Rosas 3D",
   "/cartas/San_Valentin_2027.html": "Carta San Valentín 2027",
-  "/flores/Dia_de_la_Mujer_2027.html": "Jardín Día de la Mujer 2027"
+  "/flores/Dia_de_la_Mujer_2027.html": "Invernadero Día de la Mujer 2027",
+  "/proyectos-3d/cumple-18-salo/index.html": "Pastel 3D #18",
+  "/cartas/Cumpleanos_Salo_18.html": "Carta Cumpleaños #18",
+  "/juegos/Trivia_Shalo_2027.html": "Trivia Día de la Novia 2027",
+  "/cartas/Dia_de_la_Novia_2027.html": "Carta Día de la Novia 2027",
+  "/proyectos-3d/aniversario-2027/index.html": "Universo de Recuerdos 3D",
+  "/cartas/Aniversario_2027.html": "Carta Aniversario 2027",
+  "/cartas/Amor_y_Amistad_2027.html": "Raspa y Gana Amor y Amistad 2027",
+  "/flores/Flores_Amarillas_2027.html": "Girasoles Dorados 2027"
 };
 
 function sanitizePage(raw) {
