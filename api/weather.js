@@ -2,10 +2,23 @@ import { getRedis } from "./_lib/redis.js";
 import { requireAdmin } from "./_lib/push.js";
 
 const WEATHER_MODE_KEY = "shalo:settings:weather_mode";
+const DAY_PERIOD_KEY = "shalo:settings:day_period";
 const WEATHER_CACHE_KEY = "shalo:cache:weather";
 const CACHE_TTL_SEC = 900; // 15 minutes
 
 const VALID_MODES = new Set(["auto", "flores", "sol", "nubes", "lluvia", "tormenta"]);
+const VALID_PERIODS = new Set(["auto", "dia", "noche"]);
+
+function getCaliHourPeriod() {
+  try {
+    const h = Number(
+      new Intl.DateTimeFormat("en-US", { timeZone: "America/Bogota", hour: "numeric", hour12: false }).format(new Date())
+    );
+    return h >= 6 && h < 18 ? "dia" : "noche";
+  } catch (_) {
+    return "noche";
+  }
+}
 
 function getLocation() {
   const lat = Number(process.env.WEATHER_LAT || 3.4516);
@@ -103,16 +116,22 @@ export async function GET(request) {
   const loc = getLocation();
 
   let overrideMode = "auto";
+  let overridePeriod = "auto";
   if (redis) {
     try {
-      const saved = await redis.get(WEATHER_MODE_KEY);
-      const norm = String(saved || "auto").trim().toLowerCase();
-      if (VALID_MODES.has(norm)) overrideMode = norm;
+      const [savedMode, savedPeriod] = await Promise.all([
+        redis.get(WEATHER_MODE_KEY),
+        redis.get(DAY_PERIOD_KEY)
+      ]);
+      const normMode = String(savedMode || "auto").trim().toLowerCase();
+      const normPeriod = String(savedPeriod || "auto").trim().toLowerCase();
+      if (VALID_MODES.has(normMode)) overrideMode = normMode;
+      if (VALID_PERIODS.has(normPeriod)) overridePeriod = normPeriod;
     } catch (_) {}
   }
 
   let weather = null;
-  if (overrideMode === "auto" || isAdminScope) {
+  if (overrideMode === "auto" || overridePeriod === "auto" || isAdminScope) {
     try {
       weather = await fetchLiveWeather(redis, loc);
     } catch (err) {
@@ -131,13 +150,26 @@ export async function GET(request) {
     source = "live";
   }
 
+  let activePeriod = getCaliHourPeriod();
+  let periodSource = "clock";
+  if (overridePeriod !== "auto") {
+    activePeriod = overridePeriod;
+    periodSource = "manual";
+  } else if (weather && (weather.isDay === 0 || weather.isDay === 1)) {
+    activePeriod = weather.isDay === 1 ? "dia" : "noche";
+    periodSource = "live";
+  }
+
   return Response.json(
     {
       ok: true,
       city: loc.city,
       overrideMode,
+      overridePeriod,
       activeTheme,
+      activePeriod,
       source,
+      periodSource,
       weather
     },
     { headers: { "Cache-Control": "no-store" } }
@@ -153,12 +185,24 @@ export async function POST(request) {
 
   try {
     const data = await request.json();
-    const mode = String(data.mode || "auto").trim().toLowerCase();
-    if (!VALID_MODES.has(mode)) {
-      return Response.json({ error: "invalid_mode" }, { status: 400 });
+    const out = { ok: true };
+    if (data.mode !== undefined) {
+      const mode = String(data.mode || "auto").trim().toLowerCase();
+      if (!VALID_MODES.has(mode)) {
+        return Response.json({ error: "invalid_mode" }, { status: 400 });
+      }
+      await redis.set(WEATHER_MODE_KEY, mode);
+      out.mode = mode;
     }
-    await redis.set(WEATHER_MODE_KEY, mode);
-    return Response.json({ ok: true, mode }, { headers: { "Cache-Control": "no-store" } });
+    if (data.period !== undefined) {
+      const period = String(data.period || "auto").trim().toLowerCase();
+      if (!VALID_PERIODS.has(period)) {
+        return Response.json({ error: "invalid_period" }, { status: 400 });
+      }
+      await redis.set(DAY_PERIOD_KEY, period);
+      out.period = period;
+    }
+    return Response.json(out, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     console.error("weather POST error:", err);
     return Response.json({ error: "weather_save_failed" }, { status: 500 });

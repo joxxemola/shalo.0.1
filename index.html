@@ -81,15 +81,45 @@
       transition: background 0.9s ease;
     }
 
-    body[data-weather="sol"] {
+    /* Daytime vs Nighttime weather palettes (cream text stays razor-sharp in both!) */
+    body[data-period="dia"] {
       background:
-        radial-gradient(ellipse 85% 60% at 88% 8%, rgba(255, 206, 128, 0.34), transparent 58%),
-        radial-gradient(ellipse 90% 55% at 45% -12%, rgba(168, 76, 62, 0.48), transparent 64%),
-        radial-gradient(ellipse 75% 55% at 15% 78%, rgba(232, 186, 118, 0.14), transparent 62%),
-        linear-gradient(180deg, #2b1218 0%, #220d12 52%, #13070b 100%);
+        radial-gradient(ellipse 88% 62% at 86% 6%, rgba(255, 214, 158, 0.34), transparent 58%),
+        radial-gradient(ellipse 95% 60% at 32% -10%, rgba(196, 108, 134, 0.48), transparent 64%),
+        radial-gradient(ellipse 75% 55% at 14% 78%, rgba(242, 198, 168, 0.2), transparent 62%),
+        linear-gradient(180deg, #572d3e 0%, #442333 52%, #2c1622 100%);
     }
 
-    body[data-weather="nubes"] {
+    body[data-period="dia"] .vignette {
+      background: radial-gradient(ellipse 84% 74% at 50% 48%, transparent 52%, rgba(24, 10, 18, 0.22) 100%);
+    }
+
+    body[data-weather="sol"],
+    body[data-weather="sol"][data-period="dia"] {
+      background:
+        radial-gradient(ellipse 86% 60% at 86% 8%, rgba(255, 224, 148, 0.42), transparent 56%),
+        radial-gradient(ellipse 92% 58% at 30% -8%, rgba(114, 152, 196, 0.42), transparent 62%),
+        radial-gradient(ellipse 78% 58% at 16% 80%, rgba(232, 178, 118, 0.24), transparent 64%),
+        linear-gradient(180deg, #4b546c 0%, #5e4234 54%, #311d1a 100%);
+    }
+
+    body[data-weather="sol"][data-period="noche"] {
+      background:
+        radial-gradient(ellipse 78% 52% at 84% 12%, rgba(238, 212, 158, 0.18), transparent 58%),
+        radial-gradient(ellipse 90% 56% at 45% -12%, rgba(102, 56, 98, 0.44), transparent 64%),
+        linear-gradient(180deg, #1b1128 0%, #160e20 52%, #0c0813 100%);
+    }
+
+    body[data-weather="nubes"][data-period="dia"] {
+      background:
+        radial-gradient(ellipse 95% 60% at 50% -10%, rgba(164, 178, 212, 0.44), transparent 64%),
+        radial-gradient(ellipse 76% 54% at 14% 46%, rgba(212, 196, 220, 0.22), transparent 62%),
+        radial-gradient(ellipse 78% 56% at 86% 74%, rgba(196, 172, 196, 0.18), transparent 62%),
+        linear-gradient(180deg, #485472 0%, #4d4764 52%, #2f2d42 100%);
+    }
+
+    body[data-weather="nubes"],
+    body[data-weather="nubes"][data-period="noche"] {
       background:
         radial-gradient(ellipse 95% 60% at 50% -10%, rgba(118, 108, 146, 0.42), transparent 66%),
         radial-gradient(ellipse 72% 52% at 14% 44%, rgba(168, 152, 186, 0.14), transparent 62%),
@@ -97,7 +127,15 @@
         linear-gradient(180deg, #1b1322 0%, #150e1b 50%, #0e0913 100%);
     }
 
-    body[data-weather="lluvia"] {
+    body[data-weather="lluvia"][data-period="dia"] {
+      background:
+        radial-gradient(ellipse 95% 58% at 50% -10%, rgba(126, 156, 196, 0.44), transparent 64%),
+        radial-gradient(ellipse 72% 54% at 18% 52%, rgba(154, 178, 212, 0.18), transparent 62%),
+        linear-gradient(180deg, #324861 0%, #313d56 54%, #1f273a 100%);
+    }
+
+    body[data-weather="lluvia"],
+    body[data-weather="lluvia"][data-period="noche"] {
       background:
         radial-gradient(ellipse 95% 58% at 50% -10%, rgba(72, 92, 138, 0.44), transparent 66%),
         radial-gradient(ellipse 70% 52% at 16% 52%, rgba(116, 138, 184, 0.14), transparent 62%),
@@ -105,7 +143,15 @@
         linear-gradient(180deg, #101321 0%, #0f0d1b 52%, #090811 100%);
     }
 
-    body[data-weather="tormenta"] {
+    body[data-weather="tormenta"][data-period="dia"] {
+      background:
+        radial-gradient(ellipse 95% 58% at 50% -10%, rgba(92, 114, 148, 0.46), transparent 64%),
+        radial-gradient(ellipse 72% 52% at 82% 28%, rgba(132, 118, 156, 0.18), transparent 60%),
+        linear-gradient(180deg, #273446 0%, #26293d 54%, #171828 100%);
+    }
+
+    body[data-weather="tormenta"],
+    body[data-weather="tormenta"][data-period="noche"] {
       background:
         radial-gradient(ellipse 95% 58% at 50% -10%, rgba(56, 62, 108, 0.5), transparent 65%),
         radial-gradient(ellipse 70% 52% at 82% 28%, rgba(116, 98, 146, 0.18), transparent 60%),
@@ -2864,6 +2910,14 @@
       const sunMotes = [];
       const sparkles = [];
       let weatherTheme = "flores";
+      let dayPeriod = (() => {
+        try {
+          const h = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Bogota", hour: "numeric", hour12: false }).format(new Date()));
+          return h >= 6 && h < 18 ? "dia" : "noche";
+        } catch (_) {
+          return "noche";
+        }
+      })();
       let weatherCity = "Cali";
       let lightningAlpha = 0;
       let nextLightningFrame = 280;
@@ -2957,15 +3011,20 @@
         }
       }
 
-      function setWeatherTheme(nextTheme, cityLabel) {
+      function setWeatherTheme(nextTheme, cityLabel, nextPeriod) {
         const valid = ["flores", "sol", "nubes", "lluvia", "tormenta"];
         const chosen = valid.includes(nextTheme) ? nextTheme : "flores";
+        if (nextPeriod === "dia" || nextPeriod === "noche") dayPeriod = nextPeriod;
         if (cityLabel) weatherCity = cityLabel.split(",")[0].trim() || "Cali";
         weatherTheme = chosen;
         document.body.dataset.weather = chosen;
+        document.body.dataset.period = dayPeriod;
         if (playHintText) {
           const base = HINT_BY_THEME[chosen] || HINT_BY_THEME.flores;
-          playHintText.textContent = chosen === "flores" ? base : base.replace("Cali", weatherCity);
+          const periodLabel = dayPeriod === "dia" ? "día" : "noche";
+          playHintText.textContent = chosen === "flores"
+            ? `${base} · ${periodLabel}`
+            : base.replace("Cali", weatherCity).replace("Soleado", dayPeriod === "dia" ? "Soleado" : "Noche despejada");
         }
         ripples.length = 0;
         sparkles.length = 0;
@@ -2977,6 +3036,44 @@
           initRain(true);
           nextLightningFrame = frame + 220 + Math.floor(Math.random() * 260);
         } else if (chosen === "sol") initSun();
+      }
+
+      function drawCrescentMoon(scale = 1, alpha = 0.85) {
+        const mx = W * (isCompact ? 0.82 : 0.8);
+        const my = H * (isCompact ? 0.14 : 0.16);
+        const r = (isCompact ? 20 : 28) * scale;
+        const halo = ctx.createRadialGradient(mx, my, r * 0.25, mx, my, r * 4.2);
+        halo.addColorStop(0, `rgba(255, 240, 204, ${(0.26 * alpha).toFixed(3)})`);
+        halo.addColorStop(0.42, `rgba(226, 206, 238, ${(0.1 * alpha).toFixed(3)})`);
+        halo.addColorStop(1, "rgba(226, 206, 238, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(mx, my, r * 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pure geometric crescent moon (transparent cutout, zero dark overlay disc)
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(-0.42);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "#fff1d0";
+        ctx.beginPath();
+        ctx.arc(0, 0, r, -Math.PI * 0.5, Math.PI * 0.5, false);
+        ctx.quadraticCurveTo(r * 0.85, 0, 0, -r);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawStarsLayer(dimFactor = 1) {
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const alpha = dimFactor * (0.2 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase + frame * s.speed)));
+          ctx.fillStyle = `rgba(232, 201, 142, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       function resetBins() {
@@ -3186,12 +3283,22 @@
             const pr = pf.r * c.w * 0.58;
             const g = ctx.createRadialGradient(px, py, pr * 0.08, px, py, pr);
             if (isDark) {
-              g.addColorStop(0, `rgba(112, 124, 158, ${c.alpha.toFixed(3)})`);
-              g.addColorStop(0.55, `rgba(74, 82, 118, ${(c.alpha * 0.52).toFixed(3)})`);
+              if (dayPeriod === "dia") {
+                g.addColorStop(0, `rgba(182, 196, 222, ${(c.alpha * 1.15).toFixed(3)})`);
+                g.addColorStop(0.55, `rgba(128, 144, 178, ${(c.alpha * 0.58).toFixed(3)})`);
+              } else {
+                g.addColorStop(0, `rgba(112, 124, 158, ${c.alpha.toFixed(3)})`);
+                g.addColorStop(0.55, `rgba(74, 82, 118, ${(c.alpha * 0.52).toFixed(3)})`);
+              }
               g.addColorStop(1, "rgba(40, 44, 72, 0)");
             } else {
-              g.addColorStop(0, `rgba(222, 206, 224, ${c.alpha.toFixed(3)})`);
-              g.addColorStop(0.55, `rgba(176, 158, 192, ${(c.alpha * 0.48).toFixed(3)})`);
+              if (dayPeriod === "dia") {
+                g.addColorStop(0, `rgba(255, 246, 242, ${(c.alpha * 1.65).toFixed(3)})`);
+                g.addColorStop(0.55, `rgba(228, 212, 232, ${(c.alpha * 0.72).toFixed(3)})`);
+              } else {
+                g.addColorStop(0, `rgba(222, 206, 224, ${c.alpha.toFixed(3)})`);
+                g.addColorStop(0.55, `rgba(176, 158, 192, ${(c.alpha * 0.48).toFixed(3)})`);
+              }
               g.addColorStop(1, "rgba(120, 104, 148, 0)");
             }
             ctx.fillStyle = g;
@@ -3203,40 +3310,51 @@
       }
 
       function drawSunScene(breezeActive) {
-        const sx = W * (isCompact ? 0.84 : 0.82);
-        const sy = H * 0.14;
-        const maxR = Math.max(W, H) * 0.62;
-        const halo = ctx.createRadialGradient(sx, sy, 8, sx, sy, maxR);
-        halo.addColorStop(0, "rgba(255, 228, 168, 0.32)");
-        halo.addColorStop(0.22, "rgba(246, 196, 126, 0.14)");
-        halo.addColorStop(0.58, "rgba(232, 162, 120, 0.04)");
-        halo.addColorStop(1, "rgba(232, 162, 120, 0)");
-        ctx.fillStyle = halo;
-        ctx.fillRect(0, 0, W, H);
+        if (dayPeriod === "noche") {
+          drawStarsLayer(0.95);
+          drawCrescentMoon(1.08, 0.92);
+        } else {
+          const sx = W * (isCompact ? 0.84 : 0.82);
+          const sy = H * 0.14;
+          const maxR = Math.max(W, H) * 0.65;
+          const halo = ctx.createRadialGradient(sx, sy, 8, sx, sy, maxR);
+          halo.addColorStop(0, "rgba(255, 238, 186, 0.48)");
+          halo.addColorStop(0.2, "rgba(250, 206, 134, 0.2)");
+          halo.addColorStop(0.58, "rgba(236, 174, 124, 0.05)");
+          halo.addColorStop(1, "rgba(232, 162, 120, 0)");
+          ctx.fillStyle = halo;
+          ctx.fillRect(0, 0, W, H);
 
-        // Soft rotating golden sunbeams
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(frame * 0.0007);
-        const rays = 8;
-        for (let i = 0; i < rays; i++) {
-          ctx.save();
-          ctx.rotate((Math.PI * 2 * i) / rays);
-          const rg = ctx.createLinearGradient(0, 0, 0, maxR * 0.9);
-          rg.addColorStop(0, "rgba(255, 228, 174, 0.11)");
-          rg.addColorStop(0.6, "rgba(242, 198, 134, 0.03)");
-          rg.addColorStop(1, "rgba(242, 198, 134, 0)");
-          ctx.fillStyle = rg;
+          // Luminous sun disc
+          ctx.fillStyle = "rgba(255, 244, 212, 0.42)";
           ctx.beginPath();
-          ctx.moveTo(-18, 0);
-          ctx.lineTo(18, 0);
-          ctx.lineTo(86, maxR * 0.9);
-          ctx.lineTo(-86, maxR * 0.9);
-          ctx.closePath();
+          ctx.arc(sx, sy, isCompact ? 26 : 36, 0, Math.PI * 2);
           ctx.fill();
+
+          // Soft rotating golden sunbeams
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(frame * 0.0007);
+          const rays = 8;
+          for (let i = 0; i < rays; i++) {
+            ctx.save();
+            ctx.rotate((Math.PI * 2 * i) / rays);
+            const rg = ctx.createLinearGradient(0, 0, 0, maxR * 0.9);
+            rg.addColorStop(0, "rgba(255, 236, 184, 0.15)");
+            rg.addColorStop(0.6, "rgba(244, 206, 144, 0.04)");
+            rg.addColorStop(1, "rgba(242, 198, 134, 0)");
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.moveTo(-18, 0);
+            ctx.lineTo(18, 0);
+            ctx.lineTo(88, maxR * 0.9);
+            ctx.lineTo(-88, maxR * 0.9);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
           ctx.restore();
         }
-        ctx.restore();
 
         // Warm golden bokeh motes
         for (let i = 0; i < sunMotes.length; i++) {
@@ -3385,6 +3503,10 @@
         }
 
         if (weatherTheme === "nubes") {
+          if (dayPeriod === "noche") {
+            drawStarsLayer(0.42);
+            drawCrescentMoon(0.88, 0.42);
+          }
           drawCloudsLayer(false);
           for (let i = ripples.length - 1; i >= 0; i--) {
             const rp = ripples[i];
@@ -3411,14 +3533,18 @@
           return;
         }
 
-        // Default ("flores"): twinkling stars + interactive piling blossoms
-        for (let i = 0; i < stars.length; i++) {
-          const s = stars[i];
-          const alpha = 0.2 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase + frame * s.speed));
-          ctx.fillStyle = `rgba(232, 201, 142, ${alpha.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fill();
+        // Default ("flores"): sunlit halo during day, twinkling stars & crescent moon at night
+        if (dayPeriod === "dia") {
+          const sx = W * 0.84, sy = H * 0.12;
+          const sg = ctx.createRadialGradient(sx, sy, 10, sx, sy, Math.max(W, H) * 0.56);
+          sg.addColorStop(0, "rgba(255, 226, 178, 0.3)");
+          sg.addColorStop(0.5, "rgba(244, 186, 152, 0.09)");
+          sg.addColorStop(1, "rgba(244, 186, 152, 0)");
+          ctx.fillStyle = sg;
+          ctx.fillRect(0, 0, W, H);
+        } else {
+          drawStarsLayer(1);
+          drawCrescentMoon(0.95, 0.68);
         }
 
         // Slowly spawn fresh petals so it keeps feeling alive and dreamy
@@ -3490,21 +3616,28 @@
         requestAnimationFrame(tick);
       }
 
+      // Apply initial period before async fetch to prevent night-to-day flash
+      const params = new URLSearchParams(window.location.search);
+      const urlClima = (params.get("clima") || "").trim().toLowerCase();
+      const urlHora = (params.get("hora") || "").trim().toLowerCase();
+      if (urlHora === "dia" || urlHora === "noche") dayPeriod = urlHora;
+      document.body.dataset.period = dayPeriod;
+
       tick();
 
-      // Sync ambient weather theme from /api/weather (Cali live or manual override in /enviar.html)
-      const urlClima = (new URLSearchParams(window.location.search).get("clima") || "").trim().toLowerCase();
+      // Sync ambient weather + day/night from /api/weather (Cali live or manual override in /enviar.html)
       if (["flores", "sol", "nubes", "lluvia", "tormenta"].includes(urlClima)) {
-        setWeatherTheme(urlClima, "Cali");
+        setWeatherTheme(urlClima, "Cali", urlHora === "dia" || urlHora === "noche" ? urlHora : dayPeriod);
       } else {
         async function syncWeather() {
           try {
             const res = await fetch("/api/weather", { cache: "no-store" });
             if (!res.ok) return;
             const d = await res.json();
-            if (d && d.activeTheme) setWeatherTheme(d.activeTheme, d.city || "Cali");
+            const period = urlHora === "dia" || urlHora === "noche" ? urlHora : d.activePeriod;
+            if (d && d.activeTheme) setWeatherTheme(d.activeTheme, d.city || "Cali", period);
           } catch (_) {
-            setWeatherTheme("flores", "Cali");
+            setWeatherTheme("flores", "Cali", dayPeriod);
           }
         }
         syncWeather();

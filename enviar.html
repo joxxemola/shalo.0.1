@@ -725,9 +725,15 @@
           <button class="btn ghost small" type="button" data-weather-mode="lluvia">🌧️ Lluvia</button>
           <button class="btn ghost small" type="button" data-weather-mode="tormenta">⛈️ Tormenta</button>
         </div>
+        <div class="btn-row" id="weather-period-buttons">
+          <span class="note" style="margin:0;align-self:center;">Hora:</span>
+          <button class="btn small" type="button" data-weather-period="auto">🕐 Auto (Cali)</button>
+          <button class="btn ghost small" type="button" data-weather-period="dia">🌤️ Día</button>
+          <button class="btn ghost small" type="button" data-weather-period="noche">🌙 Noche</button>
+        </div>
         <div class="btn-row">
           <a class="btn ghost small" href="/index.html" target="_blank">Ver inicio →</a>
-          <span class="note" style="margin:0;">También puedes previsualizar con <code>?clima=lluvia</code>, <code>sol</code>, <code>nubes</code> o <code>tormenta</code>.</span>
+          <span class="note" style="margin:0;">Previsualiza con <code>?clima=sol&amp;hora=dia</code>, <code>?clima=lluvia&amp;hora=dia</code> o <code>?hora=noche</code>.</span>
         </div>
       </section>
     </main>
@@ -1172,23 +1178,26 @@
       const badge = document.getElementById("weather-mode-badge");
       const text = document.getElementById("weather-status-text");
       const btns = document.querySelectorAll("[data-weather-mode]");
+      const pbtns = document.querySelectorAll("[data-weather-period]");
       try {
         const res = await fetch("/api/weather?scope=admin", { headers: authHeaders(), cache: "no-store" });
         if (res.status === 401) { lockPanel(); return; }
         if (!res.ok) return;
         const d = await res.json();
         const mode = d.overrideMode || "auto";
+        const periodMode = d.overridePeriod || "auto";
+        const activePeriod = d.activePeriod || "noche";
         const w = d.weather;
-        badge.textContent = mode === "auto"
-          ? `AUTO · ${(d.activeTheme || "flores").toUpperCase()}`
-          : `MANUAL · ${(mode || "flores").toUpperCase()}`;
+        badge.textContent = `${(d.activeTheme || "flores").toUpperCase()} · ${activePeriod === "dia" ? "DÍA" : "NOCHE"}`;
         const livePart = w
           ? `${d.city || "Cali"}: ${w.tempC !== null ? `${w.tempC}°C` : "—"} · ${w.label}`
           : `${d.city || "Cali"}: clima no disponible (fallback Flores)`;
-        text.textContent = `${livePart} · Mostrando en inicio: ${d.activeTheme || "flores"} (${d.source || "fallback"})`;
+        text.textContent = `${livePart} · Inicio: ${d.activeTheme || "flores"} (${d.source || "fallback"}) · ${activePeriod === "dia" ? "Día 🌤️" : "Noche 🌙"} (${d.periodSource || "clock"})`;
         btns.forEach(b => {
-          const active = b.dataset.weatherMode === mode;
-          b.className = active ? "btn small" : "btn ghost small";
+          b.className = b.dataset.weatherMode === mode ? "btn small" : "btn ghost small";
+        });
+        pbtns.forEach(b => {
+          b.className = b.dataset.weatherPeriod === periodMode ? "btn small" : "btn ghost small";
         });
       } catch (_) {}
     }
@@ -1206,6 +1215,28 @@
           });
           if (!res.ok) {
             showBoxMsg(text, "No se pudo guardar el modo de clima.", "err");
+            return;
+          }
+          await loadWeather();
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-weather-period]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const period = btn.dataset.weatherPeriod;
+        const text = document.getElementById("weather-status-text");
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/weather", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...authHeaders() },
+            body: JSON.stringify({ period })
+          });
+          if (!res.ok) {
+            showBoxMsg(text, "No se pudo guardar el modo de día/noche.", "err");
             return;
           }
           await loadWeather();
