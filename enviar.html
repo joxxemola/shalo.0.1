@@ -669,13 +669,43 @@
         <div class="box-head">
           <h2>🎁 Vales y envíos (control seguro)</h2>
           <div class="btn-row">
-            <button class="btn ghost small" id="create-test-gift-btn" type="button">🧪 Crear prueba</button>
+            <button class="btn ghost small" id="open-test-flow-btn" type="button">🧪 Probar flujo real</button>
             <span class="box-badge" id="gift-mode-badge">—</span>
           </div>
         </div>
         <div class="result" id="gift-config-info">Consultando configuración de Vercel…</div>
+        <div id="test-flow-box" hidden style="border:1px solid rgba(232,201,142,0.42);background:rgba(18,7,14,0.74);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-family:'Playfair Display',serif;color:var(--gold);font-size:1.05rem;">Simulador real privado · test100</strong>
+            <button class="btn ghost small" id="close-test-flow-btn" type="button">Cerrar</button>
+          </div>
+          <p class="note" style="margin:0;">Usa tu pregunta secreta real y te envía los 2 correos reales. No toca San Valentín y no envía notificaciones a Salo.</p>
+          <form id="test-step1-form" style="display:flex;flex-direction:column;gap:8px;">
+            <label for="test-answer" id="test-q-label" style="color:#ffe8c2;font-style:italic;font-size:0.98rem;">Paso 1 · Pregunta secreta</label>
+            <input id="test-answer" type="text" placeholder="Escribe la respuesta secreta…" autocomplete="off" />
+            <div class="btn-row">
+              <button class="btn small" id="test-step1-btn" type="submit">1) Verificar respuesta</button>
+            </div>
+          </form>
+          <form id="test-step2-form" hidden style="display:flex;flex-direction:column;gap:8px;">
+            <label for="test-payout-key" style="color:#ffe8c2;font-style:italic;font-size:0.98rem;">Paso 2 · ¿A qué llave Bre-B o Nequi te envío la sorpresa?</label>
+            <div style="display:grid;grid-template-columns:minmax(140px,180px) 1fr;gap:8px;">
+              <select id="test-payout-type" aria-label="Tipo de llave de prueba">
+                <option value="Bre-B">Llave Bre-B</option>
+                <option value="Nequi">Nequi</option>
+                <option value="Daviplata">Daviplata</option>
+                <option value="Cuenta bancaria">Cuenta bancaria</option>
+              </select>
+              <input id="test-payout-key" type="text" maxlength="80" placeholder="Ej. @tu.llave, 3001234567 o correo" autocomplete="off" />
+            </div>
+            <div class="btn-row">
+              <button class="btn small" id="test-step2-btn" type="submit">2) Guardar mi llave</button>
+            </div>
+          </form>
+          <div class="result" id="test-flow-msg" hidden></div>
+        </div>
         <div class="result" id="gift-action-msg" hidden></div>
-        <div class="scroll-list" id="gifts-list" style="max-height:220px;">
+        <div class="scroll-list" id="gifts-list" style="max-height:260px;">
           <div class="empty-msg">Aún no hay vales reclamados.</div>
         </div>
       </section>
@@ -970,6 +1000,9 @@
       if (!res.ok) return;
       const d = await res.json();
       const c = d.config || {};
+      window.__shaloGiftQuestion = c.question || "¿Cómo firmo siempre tus cartas especiales aquí?";
+      const qLabel = document.getElementById("test-q-label");
+      if (qLabel) qLabel.textContent = `Paso 1 · ${window.__shaloGiftQuestion}`;
       badge.textContent = c.provider === "mercadopago" ? `Mercado Pago · $${c.amountCop} COP` : `Manual · $${c.amountCop} COP`;
       info.textContent = `Pregunta secreta: ${c.hasAnswer ? "● Configurada" : "○ Falta GIFT_SECRET_ANSWER en Vercel"} · Tope: $${c.maxAmountCop} COP · MP Token: ${c.mpConfigured ? "● Listo" : "○ Sin configurar"} · Auto-envío: ${c.autoSend ? "ON" : "OFF (aprobación manual)"}`;
       const claims = d.claims || [];
@@ -984,7 +1017,7 @@
             <div>${esc(cl.userName)} (${esc(cl.userEmail)}) · $${esc(cl.amountCop)} COP · Estado: <strong>${esc(cl.status)}</strong>${cl.error ? ` (${esc(cl.error)})` : ""}</div>
             ${cl.payoutKey
               ? `<div style="margin-top:4px;color:var(--gold);">🔑 <strong>${esc(cl.payoutType || "Bre-B")}:</strong> <code style="user-select:all;background:rgba(232,201,142,0.14);padding:2px 7px;border-radius:6px;color:#fff6e6;">${esc(cl.payoutKey)}</code></div>`
-              : (cl.status !== "sent" && cl.giftId !== "test100" ? `<div style="margin-top:4px;opacity:0.75;"><em>Aún no ha escrito su llave Bre-B / Nequi.</em></div>` : "")}
+              : (cl.status !== "sent" ? `<div style="margin-top:4px;opacity:0.75;"><em>Aún no ha escrito su llave Bre-B / Nequi.</em></div>` : "")}
             <small>${esc(fmtDate(cl.createdAt))}${cl.payoutRef ? ` · Ref: ${esc(cl.payoutRef)}` : ""}</small>
           </div>
           <div class="btn-row">
@@ -1037,18 +1070,73 @@
       }));
     }
 
-    document.getElementById("create-test-gift-btn").addEventListener("click", async (e) => {
-      const btn = e.currentTarget;
-      const msg = document.getElementById("gift-action-msg");
+    const testFlowBox = document.getElementById("test-flow-box");
+    const testStep1Form = document.getElementById("test-step1-form");
+    const testStep2Form = document.getElementById("test-step2-form");
+    const testFlowMsg = document.getElementById("test-flow-msg");
+
+    document.getElementById("open-test-flow-btn").addEventListener("click", () => {
+      testFlowBox.hidden = false;
+      testStep1Form.hidden = false;
+      testStep2Form.hidden = true;
+      testFlowMsg.hidden = true;
+      document.getElementById("test-answer").value = "";
+      document.getElementById("test-payout-key").value = "";
+      document.getElementById("test-q-label").textContent = `Paso 1 · ${window.__shaloGiftQuestion || "¿Cómo firmo siempre tus cartas especiales aquí?"}`;
+      document.getElementById("test-answer").focus();
+    });
+
+    document.getElementById("close-test-flow-btn").addEventListener("click", () => {
+      testFlowBox.hidden = true;
+    });
+
+    testStep1Form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("test-step1-btn");
+      const answer = document.getElementById("test-answer").value.trim();
+      if (!answer) { showBoxMsg(testFlowMsg, "Escribe la respuesta secreta primero.", "err"); return; }
       btn.disabled = true;
       try {
         const r = await fetch("/api/gift", {
           method: "POST",
           headers: { "Content-Type": "application/json", ...authHeaders() },
-          body: JSON.stringify({ action: "create-test", giftId: "test100" })
+          body: JSON.stringify({ action: "test-claim", giftId: "test100", answer })
         });
         const rd = await r.json().catch(() => ({}));
-        showBoxMsg(msg, r.ok ? `Vale de prueba creado (${rd.record && rd.record.code}). No envía push a Salo.` : `Error: ${rd.message || rd.error}`, r.ok ? "ok" : "err");
+        if (!r.ok) {
+          showBoxMsg(testFlowMsg, rd.message || rd.error || "Respuesta incorrecta.", "err");
+          return;
+        }
+        testStep1Form.hidden = true;
+        testStep2Form.hidden = false;
+        showBoxMsg(testFlowMsg, `✅ Paso 1 listo (${rd.code}): te llegó correo #1 y el vale ya apareció abajo. Ahora escribe tu llave.`, "ok");
+        await loadGifts();
+        document.getElementById("test-payout-key").focus();
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    testStep2Form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("test-step2-btn");
+      const payoutType = document.getElementById("test-payout-type").value;
+      const payoutKey = document.getElementById("test-payout-key").value.trim();
+      if (payoutKey.length < 4) { showBoxMsg(testFlowMsg, "Escribe una llave o número válido (mínimo 4 caracteres).", "err"); return; }
+      btn.disabled = true;
+      try {
+        const r = await fetch("/api/gift", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeaders() },
+          body: JSON.stringify({ action: "test-set-payout-key", giftId: "test100", payoutType, payoutKey })
+        });
+        const rd = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          showBoxMsg(testFlowMsg, rd.message || rd.error || "No se pudo guardar la llave.", "err");
+          return;
+        }
+        testStep2Form.hidden = true;
+        showBoxMsg(testFlowMsg, `🎉 Paso 2 listo (${rd.code}): te llegó correo #2. Abajo ya puedes probar "📋 Copiar llave", "✅ Marcar enviado" y "Reiniciar".`, "ok");
         await loadGifts();
       } finally {
         btn.disabled = false;
@@ -1071,6 +1159,7 @@
       refreshTimer = setInterval(() => {
         if (document.visibilityState === "visible" && adminSecret) {
           loadActivityAndPresence();
+          loadGifts();
           lastSyncEl.textContent = `Actualizado: ${new Date().toLocaleTimeString("es-CO", { timeZone: "America/Bogota" })}`;
         }
       }, 20000);

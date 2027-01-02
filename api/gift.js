@@ -455,6 +455,75 @@ export async function POST(request) {
       return Response.json({ ok: true, record });
     }
 
+    if (action === "test-claim") {
+      const auth = requireAdmin(request);
+      if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status });
+      if (giftId !== "test100") return Response.json({ error: "invalid_gift" }, { status: 400 });
+      if (!cfg.hasAnswer) {
+        return Response.json({ error: "gift_not_configured", message: "Falta GIFT_SECRET_ANSWER en Vercel." }, { status: 503 });
+      }
+      const providedHash = sha256(normalizeAnswer(data.answer));
+      if (!safeEqual(providedHash, cfg.answerHash)) {
+        return Response.json({ error: "wrong_answer", message: "Respuesta incorrecta (prueba con la misma de GIFT_SECRET_ANSWER)." }, { status: 400 });
+      }
+      const testMeta = GIFT_REGISTRY.test100;
+      const code = `${testMeta.prefix}-${crypto.randomInt(1000, 9999)}`;
+      const record = {
+        giftId: "test100",
+        code,
+        label: testMeta.label,
+        page: testMeta.page,
+        userName: "Prueba Jose",
+        userEmail: "admin-test",
+        amountCop: cfg.amountCop,
+        provider: cfg.provider,
+        status: "pending",
+        createdAt: new Date().toISOString()
+      };
+      await redis.hset(GIFTS_HASH, { test100: JSON.stringify(record) });
+      await sendMilestoneEmail({
+        subject: `🎁 [PRUEBA] Vale verificado (${code})`,
+        heading: `Prueba paso 1 completada (${code})`,
+        body: `Superaste la pregunta secreta en modo prueba privada. Ahora registra tu llave Bre-B / Nequi en el paso 2. Monto ref.: $${cfg.amountCop} COP (${cfg.provider}). No se envió push a Salo.`,
+        ctaUrl: "/enviar.html",
+        ctaLabel: "Abrir panel de envíos"
+      }).catch(() => {});
+      return Response.json({ ok: true, status: record.status, code, record });
+    }
+
+    if (action === "test-set-payout-key") {
+      const auth = requireAdmin(request);
+      if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status });
+      if (giftId !== "test100") return Response.json({ error: "invalid_gift" }, { status: 400 });
+      const raw = await redis.hget(GIFTS_HASH, "test100");
+      if (!raw) {
+        return Response.json({ error: "not_found", message: "Primero completa el paso 1 (pregunta secreta)." }, { status: 404 });
+      }
+      const record = typeof raw === "string" ? JSON.parse(raw) : raw;
+      const rawType = String(data.payoutType || "Bre-B").trim();
+      const payoutType = PAYOUT_TYPES.has(rawType) ? rawType : "Bre-B";
+      const payoutKey = String(data.payoutKey || "")
+        .replace(/[\u0000-\u001f\u007f<>]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 80);
+      if (payoutKey.length < 4) {
+        return Response.json({ error: "invalid_payout_key", message: "Escribe una llave o número válido (mínimo 4 caracteres)." }, { status: 400 });
+      }
+      record.payoutType = payoutType;
+      record.payoutKey = payoutKey;
+      record.payoutUpdatedAt = new Date().toISOString();
+      await redis.hset(GIFTS_HASH, { test100: JSON.stringify(record) });
+      await sendMilestoneEmail({
+        subject: `🔑 [PRUEBA] Llave ${payoutType} recibida (${record.code})`,
+        heading: `Prueba paso 2 completada (${record.code})`,
+        body: `Llave registrada en modo prueba privada. Medio: ${payoutType}. Llave o número: ${payoutKey}. Monto ref.: $${record.amountCop} COP. No se envió push a Salo.`,
+        ctaUrl: "/enviar.html",
+        ctaLabel: "Copiar y marcar enviado"
+      }).catch(() => {});
+      return Response.json({ ok: true, hasPayoutKey: true, payoutType, code: record.code, record });
+    }
+
     if (action === "reset-test") {
       const auth = requireAdmin(request);
       if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status });
