@@ -432,7 +432,19 @@
             <input id="gift-answer" type="text" placeholder="Escribe tu respuesta secreta…" autocomplete="off" style="border-radius:14px;border:1px solid rgba(232,201,142,0.45);background:rgba(14,5,10,0.72);color:#fff5ee;font-family:inherit;font-size:1.05rem;padding:10px 12px;text-align:center;outline:none;" />
             <button class="claim-btn" id="claim-btn" type="submit">🎁 Verificar y reclamar</button>
           </form>
+          <form id="payout-key-form" hidden style="display:flex;flex-direction:column;gap:8px;width:min(340px,100%);margin-top:6px;">
+            <label for="payout-key" style="font-size:0.98rem;color:#ffe8c2;font-style:italic;">¿A qué llave Bre-B o Nequi te envío tu sorpresa?</label>
+            <select id="payout-type" aria-label="Tipo de llave o cuenta" style="border-radius:14px;border:1px solid rgba(232,201,142,0.45);background:rgba(20,7,14,0.88);color:#fff5ee;font-family:inherit;font-size:1rem;padding:9px 12px;text-align:center;outline:none;">
+              <option value="Bre-B">Llave Bre-B</option>
+              <option value="Nequi">Nequi</option>
+              <option value="Daviplata">Daviplata</option>
+              <option value="Cuenta bancaria">Cuenta bancaria</option>
+            </select>
+            <input id="payout-key" type="text" maxlength="80" placeholder="Ej. @tu.llave, 3001234567 o correo" autocomplete="off" style="border-radius:14px;border:1px solid rgba(232,201,142,0.45);background:rgba(14,5,10,0.72);color:#fff5ee;font-family:inherit;font-size:1.05rem;padding:10px 12px;text-align:center;outline:none;" />
+            <button class="claim-btn" id="payout-save-btn" type="submit">🔑 Guardar mi llave</button>
+          </form>
           <span class="claim-status" id="claim-status">Desliza el dedo sobre la lámina dorada para descubrir tu sorpresa ✨</span>
+          <button type="button" id="payout-edit-btn" hidden style="background:none;border:none;color:var(--gold);font-family:inherit;font-size:0.92rem;text-decoration:underline;cursor:pointer;padding:2px 6px;">Cambiar llave</button>
         </div>
       </section>
 
@@ -466,13 +478,18 @@
       const scratchCard = document.getElementById("scratch-card");
       const scratchCanvas = document.getElementById("scratch-canvas");
       const verifyForm = document.getElementById("verify-gift-form");
+      const payoutForm = document.getElementById("payout-key-form");
+      const payoutTypeEl = document.getElementById("payout-type");
+      const payoutKeyEl = document.getElementById("payout-key");
+      const payoutSaveBtn = document.getElementById("payout-save-btn");
+      const payoutEditBtn = document.getElementById("payout-edit-btn");
       const giftQLabel = document.getElementById("gift-q-label");
       const giftAnswerInput = document.getElementById("gift-answer");
       const claimBtn = document.getElementById("claim-btn");
       const claimStatus = document.getElementById("claim-status");
       let scratchReady = false;
       let foilCleared = false;
-      let giftMeta = { configured: false, question: "¿Cómo firmo siempre tus cartas especiales aquí?", status: "unclaimed", code: null };
+      let giftMeta = { configured: false, question: "¿Cómo firmo siempre tus cartas especiales aquí?", status: "unclaimed", code: null, hasPayoutKey: false, payoutType: null };
 
       async function fetchGiftStatus() {
         try {
@@ -503,17 +520,36 @@
         }
       }
 
+      function syncClaimedUI() {
+        verifyForm.hidden = true;
+        if (giftMeta.status === "sent") {
+          payoutForm.hidden = true;
+          payoutEditBtn.hidden = true;
+          claimStatus.textContent = `💸 ¡Regalo enviado (${giftMeta.code || ""})! Revisa tu cuenta 💕`;
+          return;
+        }
+        if (giftMeta.hasPayoutKey) {
+          payoutForm.hidden = true;
+          payoutEditBtn.hidden = false;
+          claimStatus.textContent = `✨ ¡Vale ${giftMeta.code || ""} listo! Tu ${giftMeta.payoutType || "llave"} quedó guardada de forma privada para tu Spider-Man 💕`;
+        } else {
+          if (giftMeta.payoutType) payoutTypeEl.value = giftMeta.payoutType;
+          payoutForm.hidden = false;
+          payoutEditBtn.hidden = true;
+          claimStatus.textContent = `✨ ¡Vale ${giftMeta.code || ""} verificado! Ahora déjame tu llave Bre-B o Nequi (privada, solo la veo yo) 💕`;
+        }
+      }
+
       function revealPrize(withBurst = true) {
         if (foilCleared) return;
         foilCleared = true;
         scratchCanvas.classList.add("done");
         if (withBurst) fireConfetti(scratchCard);
         if (!preview && (giftMeta.status === "sent" || giftMeta.status === "pending" || giftMeta.status === "error")) {
-          verifyForm.hidden = true;
-          claimStatus.textContent = giftMeta.status === "sent"
-            ? `💸 ¡Regalo enviado (${giftMeta.code || ""})! Revisa tu cuenta 💕`
-            : `✨ ¡Vale ${giftMeta.code || ""} verificado! Tu Spider-Man ya recibió el aviso para aprobar el envío 💕`;
+          syncClaimedUI();
         } else {
+          payoutForm.hidden = true;
+          payoutEditBtn.hidden = true;
           giftQLabel.textContent = giftMeta.question || "¿Cómo firmo siempre tus cartas especiales aquí?";
           verifyForm.hidden = false;
           claimStatus.textContent = "Verificación de seguridad · Responde para reclamar 💌";
@@ -636,11 +672,9 @@
             }
             giftMeta.status = data.status;
             giftMeta.code = data.code;
+            giftMeta.hasPayoutKey = false;
             fireConfetti(claimBtn);
-            verifyForm.hidden = true;
-            claimStatus.textContent = data.status === "sent"
-              ? `💸 ¡Envío completado (${data.code})! Revisa tu cuenta 💕`
-              : `✨ ¡Vale ${data.code} verificado! Tu Spider-Man ya recibió el aviso para aprobar el envío 💕`;
+            syncClaimedUI();
             return;
           } catch (_) {
             claimBtn.disabled = false;
@@ -651,7 +685,62 @@
         }
         fireConfetti(claimBtn);
         verifyForm.hidden = true;
-        claimStatus.textContent = "✨ Vista previa: aquí se valida tu pregunta secreta y se crea el vale único (sin enviar en preview).";
+        payoutForm.hidden = false;
+        payoutEditBtn.hidden = true;
+        claimStatus.textContent = "✨ Vista previa: tras responder bien, aparece este campo para guardar tu llave de forma privada.";
+      });
+
+      payoutEditBtn.addEventListener("click", () => {
+        if (giftMeta.payoutType) payoutTypeEl.value = giftMeta.payoutType;
+        payoutKeyEl.value = "";
+        payoutForm.hidden = false;
+        payoutEditBtn.hidden = true;
+        payoutKeyEl.focus();
+      });
+
+      payoutForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const payoutKey = payoutKeyEl.value.trim();
+        const payoutType = payoutTypeEl.value;
+        if (payoutKey.length < 4) {
+          claimStatus.textContent = "Escribe una llave o número válido (mínimo 4 caracteres) ✨";
+          return;
+        }
+        payoutSaveBtn.disabled = true;
+        payoutSaveBtn.textContent = "Guardando…";
+        if (!preview) {
+          try {
+            const res = await fetch("/api/gift", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "set-payout-key", giftId: GIFT_ID, payoutType, payoutKey })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              payoutSaveBtn.disabled = false;
+              payoutSaveBtn.textContent = "🔑 Guardar mi llave";
+              claimStatus.textContent = data.message || "No se pudo guardar tu llave.";
+              return;
+            }
+            giftMeta.hasPayoutKey = true;
+            giftMeta.payoutType = data.payoutType || payoutType;
+            payoutSaveBtn.disabled = false;
+            payoutSaveBtn.textContent = "🔑 Guardar mi llave";
+            fireConfetti(payoutSaveBtn);
+            syncClaimedUI();
+            return;
+          } catch (_) {
+            payoutSaveBtn.disabled = false;
+            payoutSaveBtn.textContent = "🔑 Guardar mi llave";
+            claimStatus.textContent = "Error de conexión. Intenta de nuevo.";
+            return;
+          }
+        }
+        payoutSaveBtn.disabled = false;
+        payoutSaveBtn.textContent = "🔑 Guardar mi llave";
+        payoutForm.hidden = true;
+        fireConfetti(payoutSaveBtn);
+        claimStatus.textContent = "✨ Vista previa: aquí se guarda tu llave de forma privada y le llega a tu Spider-Man (sin enviar en preview).";
       });
 
       const stage = document.getElementById("envelope-stage");

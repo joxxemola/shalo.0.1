@@ -8,6 +8,8 @@ const GIFTS_HASH = "shalo:gifts";
 const LOCK_PREFIX = "shalo:gift:lock:";
 const TRIES_PREFIX = "shalo:gift:tries:";
 const MAX_TRIES = 3;
+const MAX_PAYOUT_UPDATES = 3;
+const PAYOUT_TYPES = new Set(["Bre-B", "Nequi", "Daviplata", "Cuenta bancaria"]);
 
 const GIFT_REGISTRY = {
   valentin2027: {
@@ -169,6 +171,8 @@ export async function GET(request) {
 
   let status = "unclaimed";
   let code = null;
+  let hasPayoutKey = false;
+  let payoutType = null;
   if (redis) {
     try {
       const raw = await redis.hget(GIFTS_HASH, giftId);
@@ -176,6 +180,8 @@ export async function GET(request) {
         const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
         status = parsed.status || "pending";
         code = parsed.code || null;
+        hasPayoutKey = Boolean(parsed.payoutKey);
+        payoutType = parsed.payoutType || null;
       }
     } catch (_) {}
   }
@@ -186,7 +192,9 @@ export async function GET(request) {
       configured: cfg.hasAnswer,
       question: cfg.question,
       status,
-      code
+      code,
+      hasPayoutKey,
+      payoutType
     },
     { headers: { "Cache-Control": "no-store" } }
   );
@@ -303,6 +311,74 @@ export async function POST(request) {
       }).catch(() => {});
 
       return Response.json({ ok: true, status: record.status, code });
+    }
+
+    if (action === "set-payout-key") {
+      if (meta.adminOnly) {
+        return Response.json({ error: "invalid_gift" }, { status: 400 });
+      }
+      const user = getSessionUser(request);
+      const allowed = await isInteractiveUser(user);
+      if (!allowed) {
+        return Response.json(
+          { error: "solo_salo", message: "Solo Salo verificada con su correo puede guardar su llave ✨" },
+          { status: 403 }
+        );
+      }
+
+      const raw = await redis.hget(GIFTS_HASH, giftId);
+      if (!raw) {
+        return Response.json(
+          { error: "not_found", message: "Primero debes responder la pregunta secreta." },
+          { status: 404 }
+        );
+      }
+      const record = typeof raw === "string" ? JSON.parse(raw) : raw;
+      if (String(record.userEmail || "").toLowerCase() !== String(user.email || "").toLowerCase()) {
+        return Response.json({ error: "forbidden", message: "Solo quien reclamó este vale puede registrar su llave." }, { status: 403 });
+      }
+      if (record.status === "sent") {
+        return Response.json({ error: "already_sent", message: "Este regalo ya fue marcado como enviado." }, { status: 409 });
+      }
+
+      const updates = Number(record.payoutUpdates || 0);
+      if (updates >= MAX_PAYOUT_UPDATES) {
+        return Response.json(
+          { error: "too_many_updates", message: "Ya actualizaste tu llave 3 veces. Escríbele a tu Spider-Man si necesitas cambiarla." },
+          { status: 429 }
+        );
+      }
+
+      const rawType = String(data.payoutType || "Bre-B").trim();
+      const payoutType = PAYOUT_TYPES.has(rawType) ? rawType : "Bre-B";
+      const payoutKey = String(data.payoutKey || "")
+        .replace(/[\u0000-\u001f\u007f<>]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 80);
+
+      if (payoutKey.length < 4) {
+        return Response.json(
+          { error: "invalid_payout_key", message: "Escribe una llave, correo o número válido (mínimo 4 caracteres)." },
+          { status: 400 }
+        );
+      }
+
+      record.payoutType = payoutType;
+      record.payoutKey = payoutKey;
+      record.payoutUpdatedAt = new Date().toISOString();
+      record.payoutUpdates = updates + 1;
+      await redis.hset(GIFTS_HASH, { [giftId]: JSON.stringify(record) });
+
+      await sendMilestoneEmail({
+        subject: `🔑 ${user.name} dejó su ${payoutType} (${record.code})`,
+        heading: `Llave lista para ${record.code}`,
+        body: `${user.name} registró su dato para "${meta.label}". Medio: ${payoutType}. Llave o número: ${payoutKey}. Monto ref.: $${record.amountCop || cfg.amountCop} COP.`,
+        ctaUrl: "/enviar.html",
+        ctaLabel: "Copiar y marcar enviado"
+      }).catch(() => {});
+
+      return Response.json({ ok: true, hasPayoutKey: true, payoutType, code: record.code });
     }
 
     if (action === "approve-send") {

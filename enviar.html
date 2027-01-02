@@ -982,14 +982,41 @@
           <div>
             <strong>${esc(cl.code)} — ${esc(cl.label)}</strong>
             <div>${esc(cl.userName)} (${esc(cl.userEmail)}) · $${esc(cl.amountCop)} COP · Estado: <strong>${esc(cl.status)}</strong>${cl.error ? ` (${esc(cl.error)})` : ""}</div>
+            ${cl.payoutKey
+              ? `<div style="margin-top:4px;color:var(--gold);">🔑 <strong>${esc(cl.payoutType || "Bre-B")}:</strong> <code style="user-select:all;background:rgba(232,201,142,0.14);padding:2px 7px;border-radius:6px;color:#fff6e6;">${esc(cl.payoutKey)}</code></div>`
+              : (cl.status !== "sent" && cl.giftId !== "test100" ? `<div style="margin-top:4px;opacity:0.75;"><em>Aún no ha escrito su llave Bre-B / Nequi.</em></div>` : "")}
             <small>${esc(fmtDate(cl.createdAt))}${cl.payoutRef ? ` · Ref: ${esc(cl.payoutRef)}` : ""}</small>
           </div>
           <div class="btn-row">
+            ${cl.payoutKey ? `<button class="btn ghost small" type="button" data-copy-key="${esc(cl.payoutKey)}">📋 Copiar llave</button>` : ""}
             ${cl.status !== "sent" ? `<button class="btn small" type="button" data-approve="${esc(cl.giftId)}" data-mode="${esc(c.provider)}">${c.provider === "mercadopago" ? "🚀 Enviar $" + esc(c.amountCop) : "✅ Marcar enviado"}</button>` : ""}
             <button class="btn ghost small" type="button" data-reset="${esc(cl.giftId)}">Reiniciar</button>
           </div>
         </div>
       `).join("");
+      list.querySelectorAll("[data-copy-key]").forEach(btn => btn.addEventListener("click", async () => {
+        const key = btn.dataset.copyKey || "";
+        let copied = false;
+        try {
+          await navigator.clipboard.writeText(key);
+          copied = true;
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = key;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { copied = document.execCommand("copy"); } catch (_) {}
+          ta.remove();
+        }
+        if (copied) {
+          btn.textContent = "✓ Copiada";
+          setTimeout(() => { btn.textContent = "📋 Copiar llave"; }, 1800);
+        } else {
+          showBoxMsg(msg, `Copia manual: ${key}`, "");
+        }
+      }));
       list.querySelectorAll("[data-approve]").forEach(btn => btn.addEventListener("click", async () => {
         btn.disabled = true;
         const r = await fetch("/api/gift", {
