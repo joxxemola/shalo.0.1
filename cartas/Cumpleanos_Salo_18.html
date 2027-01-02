@@ -216,7 +216,7 @@
       const claimBtn = document.getElementById("claim-btn");
       const claimStatus = document.getElementById("claim-status");
       let foilCleared = false;
-      let giftMeta = { configured: false, question: "¿Cómo firmo siempre tus cartas especiales aquí?", status: "unclaimed", code: null, hasPayoutKey: false, payoutType: null };
+      let giftMeta = { configured: false, question: "¿Cómo firmo siempre tus cartas especiales aquí?", status: "unclaimed", code: null, hasPayoutKey: false, payoutType: null, payoutReused: false };
       function syncClaimedUI() {
         verifyForm.hidden = true;
         if (giftMeta.status === "sent") {
@@ -228,7 +228,9 @@
         if (giftMeta.hasPayoutKey) {
           payoutForm.hidden = true;
           payoutEditBtn.hidden = false;
-          claimStatus.textContent = `✨ ¡Vale ${giftMeta.code || ""} listo! Tu ${giftMeta.payoutType || "llave"} quedó guardada de forma privada para tu Spider-Man 💕`;
+          claimStatus.textContent = giftMeta.payoutReused
+            ? `✨ ¡Vale ${giftMeta.code || ""} verificado! Usaremos tu ${giftMeta.payoutType || "llave"} ya guardada de forma privada — tu Spider-Man ya recibió el aviso 💕`
+            : `✨ ¡Vale ${giftMeta.code || ""} listo! Tu ${giftMeta.payoutType || "llave"} quedó guardada para este y tus próximos regalos 💕`;
         } else {
           if (giftMeta.payoutType) payoutTypeEl.value = giftMeta.payoutType;
           payoutForm.hidden = false;
@@ -312,7 +314,10 @@
             claimStatus.textContent = data.message || "Solo Salo verificada con su correo puede reclamar este regalo ✨";
             return;
           }
-          giftMeta.status = data.status; giftMeta.code = data.code; giftMeta.hasPayoutKey = false;
+          giftMeta.status = data.status; giftMeta.code = data.code;
+          giftMeta.hasPayoutKey = Boolean(data.hasPayoutKey);
+          giftMeta.payoutType = data.payoutType || null;
+          giftMeta.payoutReused = Boolean(data.payoutReused);
           claimBtn.disabled = false; claimBtn.textContent = "🎁 Verificar y reclamar";
           burst(claimBtn); syncClaimedUI();
           return;
@@ -353,6 +358,7 @@
           }
           giftMeta.hasPayoutKey = true;
           giftMeta.payoutType = data.payoutType || payoutType;
+          giftMeta.payoutReused = false;
           burst(payoutSaveBtn); syncClaimedUI();
           return;
         }

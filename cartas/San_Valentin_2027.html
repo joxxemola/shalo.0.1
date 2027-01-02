@@ -518,7 +518,7 @@
       const claimStatus = document.getElementById("claim-status");
       let scratchReady = false;
       let foilCleared = false;
-      let giftMeta = { configured: false, question: "¿Cómo firmo siempre tus cartas especiales aquí?", status: "unclaimed", code: null, hasPayoutKey: false, payoutType: null };
+      let giftMeta = { configured: false, question: "¿Cómo firmo siempre tus cartas especiales aquí?", status: "unclaimed", code: null, hasPayoutKey: false, payoutType: null, payoutReused: false };
 
       async function fetchGiftStatus() {
         try {
@@ -560,7 +560,9 @@
         if (giftMeta.hasPayoutKey) {
           payoutForm.hidden = true;
           payoutEditBtn.hidden = false;
-          claimStatus.textContent = `✨ ¡Vale ${giftMeta.code || ""} listo! Tu ${giftMeta.payoutType || "llave"} quedó guardada de forma privada para tu Spider-Man 💕`;
+          claimStatus.textContent = giftMeta.payoutReused
+            ? `✨ ¡Vale ${giftMeta.code || ""} verificado! Usaremos tu ${giftMeta.payoutType || "llave"} ya guardada de forma privada — tu Spider-Man ya recibió el aviso 💕`
+            : `✨ ¡Vale ${giftMeta.code || ""} listo! Tu ${giftMeta.payoutType || "llave"} quedó guardada para este y tus próximos regalos 💕`;
         } else {
           if (giftMeta.payoutType) payoutTypeEl.value = giftMeta.payoutType;
           payoutForm.hidden = false;
@@ -701,7 +703,9 @@
             }
             giftMeta.status = data.status;
             giftMeta.code = data.code;
-            giftMeta.hasPayoutKey = false;
+            giftMeta.hasPayoutKey = Boolean(data.hasPayoutKey);
+            giftMeta.payoutType = data.payoutType || null;
+            giftMeta.payoutReused = Boolean(data.payoutReused);
             claimBtn.disabled = false;
             claimBtn.textContent = "🎁 Verificar y reclamar";
             fireConfetti(claimBtn);
@@ -757,6 +761,7 @@
             }
             giftMeta.hasPayoutKey = true;
             giftMeta.payoutType = data.payoutType || payoutType;
+            giftMeta.payoutReused = false;
             payoutSaveBtn.disabled = false;
             payoutSaveBtn.textContent = "🔑 Guardar mi llave";
             fireConfetti(payoutSaveBtn);

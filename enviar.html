@@ -1004,7 +1004,11 @@
       const qLabel = document.getElementById("test-q-label");
       if (qLabel) qLabel.textContent = `Paso 1 · ${window.__shaloGiftQuestion}`;
       badge.textContent = c.provider === "mercadopago" ? `Mercado Pago · $${c.amountCop} COP` : `Manual · $${c.amountCop} COP`;
-      info.textContent = `Pregunta secreta: ${c.hasAnswer ? "● Configurada" : "○ Falta GIFT_SECRET_ANSWER en Vercel"} · Tope: $${c.maxAmountCop} COP · MP Token: ${c.mpConfigured ? "● Listo" : "○ Sin configurar"} · Auto-envío: ${c.autoSend ? "ON" : "OFF (aprobación manual)"}`;
+      const savedList = d.savedPayouts || [];
+      const savedSummary = savedList.length
+        ? ` · Llave guardada: ● ${savedList.map(s => `${s.payoutType} (${s.email})`).join(", ")}`
+        : " · Llave guardada: ○ Aún no registrada";
+      info.textContent = `Pregunta secreta: ${c.hasAnswer ? "● Configurada" : "○ Falta GIFT_SECRET_ANSWER en Vercel"} · Tope: $${c.maxAmountCop} COP · Auto-envío: ${c.autoSend ? "ON" : "OFF (aprobación manual)"}${savedSummary}`;
       const claims = d.claims || [];
       if (!claims.length) {
         list.innerHTML = `<div class="empty-msg">Aún no hay vales reclamados.</div>`;
@@ -1016,7 +1020,7 @@
             <strong>${esc(cl.code)} — ${esc(cl.label)}</strong>
             <div>${esc(cl.userName)} (${esc(cl.userEmail)}) · $${esc(cl.amountCop)} COP · Estado: <strong>${esc(cl.status)}</strong>${cl.error ? ` (${esc(cl.error)})` : ""}</div>
             ${cl.payoutKey
-              ? `<div style="margin-top:4px;color:var(--gold);">🔑 <strong>${esc(cl.payoutType || "Bre-B")}:</strong> <code style="user-select:all;background:rgba(232,201,142,0.14);padding:2px 7px;border-radius:6px;color:#fff6e6;">${esc(cl.payoutKey)}</code></div>`
+              ? `<div style="margin-top:4px;color:var(--gold);">🔑 <strong>${esc(cl.payoutType || "Bre-B")}:</strong> <code style="user-select:all;background:rgba(232,201,142,0.14);padding:2px 7px;border-radius:6px;color:#fff6e6;">${esc(cl.payoutKey)}</code>${cl.payoutReused ? ` <span style="opacity:0.78;font-size:0.85em;">(reutilizada)</span>` : ""}</div>`
               : (cl.status !== "sent" ? `<div style="margin-top:4px;opacity:0.75;"><em>Aún no ha escrito su llave Bre-B / Nequi.</em></div>` : "")}
             <small>${esc(fmtDate(cl.createdAt))}${cl.payoutRef ? ` · Ref: ${esc(cl.payoutRef)}` : ""}</small>
           </div>

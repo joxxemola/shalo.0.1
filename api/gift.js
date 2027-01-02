@@ -5,6 +5,7 @@ import { sendMilestoneEmail } from "./_lib/email.js";
 import { getSessionUser, isInteractiveUser } from "./_lib/auth.js";
 
 const GIFTS_HASH = "shalo:gifts";
+const SAVED_PAYOUTS_HASH = "shalo:gift:saved-payouts";
 const LOCK_PREFIX = "shalo:gift:lock:";
 const TRIES_PREFIX = "shalo:gift:tries:";
 const MAX_TRIES = 3;
@@ -133,13 +134,23 @@ export async function GET(request) {
     if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status });
 
     let claims = [];
+    let savedPayouts = [];
     if (redis) {
       try {
-        const rawMap = (await redis.hgetall(GIFTS_HASH)) || {};
-        claims = Object.values(rawMap)
+        const [rawMap, rawSaved] = await Promise.all([
+          redis.hgetall(GIFTS_HASH),
+          redis.hgetall(SAVED_PAYOUTS_HASH)
+        ]);
+        claims = Object.values(rawMap || {})
           .map(v => (typeof v === "string" ? JSON.parse(v) : v))
           .filter(Boolean)
           .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+        savedPayouts = Object.entries(rawSaved || {})
+          .map(([email, v]) => {
+            const parsed = typeof v === "string" ? JSON.parse(v) : v;
+            return parsed ? { email, ...parsed } : null;
+          })
+          .filter(Boolean);
       } catch (err) {
         console.error("gift admin read error:", err);
       }
@@ -158,6 +169,7 @@ export async function GET(request) {
           recipientConfigured: cfg.recipientConfigured,
           autoSend: cfg.autoSend
         },
+        savedPayouts,
         claims
       },
       { headers: { "Cache-Control": "no-store" } }
@@ -173,6 +185,7 @@ export async function GET(request) {
   let code = null;
   let hasPayoutKey = false;
   let payoutType = null;
+  let payoutReused = false;
   if (redis) {
     try {
       const raw = await redis.hget(GIFTS_HASH, giftId);
@@ -182,6 +195,7 @@ export async function GET(request) {
         code = parsed.code || null;
         hasPayoutKey = Boolean(parsed.payoutKey);
         payoutType = parsed.payoutType || null;
+        payoutReused = Boolean(parsed.payoutReused);
       }
     } catch (_) {}
   }
@@ -194,7 +208,8 @@ export async function GET(request) {
       status,
       code,
       hasPayoutKey,
-      payoutType
+      payoutType,
+      payoutReused
     },
     { headers: { "Cache-Control": "no-store" } }
   );
@@ -288,6 +303,33 @@ export async function POST(request) {
         createdAt: nowIso
       };
 
+      // Reuse previously saved payout key for this verified email (so Salo only enters it once!)
+      const userEmailKey = String(user.email || "").toLowerCase();
+      let savedPayout = null;
+      try {
+        const rawSaved = await redis.hget(SAVED_PAYOUTS_HASH, userEmailKey);
+        if (rawSaved) {
+          savedPayout = typeof rawSaved === "string" ? JSON.parse(rawSaved) : rawSaved;
+        } else {
+          const allRaw = (await redis.hgetall(GIFTS_HASH)) || {};
+          const prev = Object.values(allRaw)
+            .map(v => (typeof v === "string" ? JSON.parse(v) : v))
+            .filter(r => r && r.giftId !== "test100" && String(r.userEmail || "").toLowerCase() === userEmailKey && r.payoutKey)
+            .sort((a, b) => new Date(b.payoutUpdatedAt || b.createdAt || 0).getTime() - new Date(a.payoutUpdatedAt || a.createdAt || 0).getTime())[0];
+          if (prev) {
+            savedPayout = { payoutType: prev.payoutType || "Bre-B", payoutKey: prev.payoutKey, updatedAt: prev.payoutUpdatedAt || prev.createdAt };
+            await redis.hset(SAVED_PAYOUTS_HASH, { [userEmailKey]: JSON.stringify(savedPayout) });
+          }
+        }
+      } catch (_) {}
+
+      if (savedPayout && savedPayout.payoutKey) {
+        record.payoutType = savedPayout.payoutType || "Bre-B";
+        record.payoutKey = savedPayout.payoutKey;
+        record.payoutUpdatedAt = savedPayout.updatedAt || nowIso;
+        record.payoutReused = true;
+      }
+
       // Optional auto-send (disabled by default until Jose tests $100 COP manually!)
       if (cfg.provider === "mercadopago" && cfg.autoSend && cfg.mpConfigured && cfg.recipientConfigured && cfg.amountAllowed) {
         try {
@@ -302,15 +344,27 @@ export async function POST(request) {
       }
 
       await redis.hset(GIFTS_HASH, { [giftId]: JSON.stringify(record) });
+      const keyLine = record.payoutKey
+        ? ` Llave guardada reutilizada: ${record.payoutType} (${record.payoutKey}).`
+        : " Pendiente de que registre su llave Bre-B / Nequi.";
       await sendMilestoneEmail({
-        subject: `🎁 ${user.name} verificó y reclamó ${code}`,
+        subject: record.payoutKey
+          ? `🎁 ${user.name} reclamó ${code} (llave lista)`
+          : `🎁 ${user.name} verificó y reclamó ${code}`,
         heading: record.status === "sent" ? `¡Envío automático completado (${code})!` : `¡Nuevo vale listo para aprobar (${code})!`,
-        body: `${user.name} superó la pregunta secreta en "${meta.label}". Monto configurado: $${cfg.amountCop} COP (${cfg.provider}). Estado: ${record.status}.`,
+        body: `${user.name} superó la pregunta secreta en "${meta.label}". Monto configurado: $${cfg.amountCop} COP (${cfg.provider}). Estado: ${record.status}.${keyLine}`,
         ctaUrl: "/enviar.html",
-        ctaLabel: "Abrir panel de envíos"
+        ctaLabel: record.payoutKey ? "Copiar y marcar enviado" : "Abrir panel de envíos"
       }).catch(() => {});
 
-      return Response.json({ ok: true, status: record.status, code });
+      return Response.json({
+        ok: true,
+        status: record.status,
+        code,
+        hasPayoutKey: Boolean(record.payoutKey),
+        payoutType: record.payoutType || null,
+        payoutReused: Boolean(record.payoutReused)
+      });
     }
 
     if (action === "set-payout-key") {
@@ -368,7 +422,12 @@ export async function POST(request) {
       record.payoutKey = payoutKey;
       record.payoutUpdatedAt = new Date().toISOString();
       record.payoutUpdates = updates + 1;
-      await redis.hset(GIFTS_HASH, { [giftId]: JSON.stringify(record) });
+      record.payoutReused = false;
+      const savedEntry = { payoutType, payoutKey, updatedAt: record.payoutUpdatedAt };
+      await Promise.all([
+        redis.hset(GIFTS_HASH, { [giftId]: JSON.stringify(record) }),
+        redis.hset(SAVED_PAYOUTS_HASH, { [String(user.email || "").toLowerCase()]: JSON.stringify(savedEntry) })
+      ]);
 
       await sendMilestoneEmail({
         subject: `🔑 ${user.name} dejó su ${payoutType} (${record.code})`,
