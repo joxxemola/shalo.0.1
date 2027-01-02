@@ -668,7 +668,10 @@
       <section class="box" style="grid-column:1 / -1;" aria-label="Vales y envíos de dinero">
         <div class="box-head">
           <h2>🎁 Vales y envíos (control seguro)</h2>
-          <span class="box-badge" id="gift-mode-badge">—</span>
+          <div class="btn-row">
+            <button class="btn ghost small" id="create-test-gift-btn" type="button">🧪 Crear prueba</button>
+            <span class="box-badge" id="gift-mode-badge">—</span>
+          </div>
         </div>
         <div class="result" id="gift-config-info">Consultando configuración de Vercel…</div>
         <div class="result" id="gift-action-msg" hidden></div>
@@ -1006,6 +1009,24 @@
         loadGifts();
       }));
     }
+
+    document.getElementById("create-test-gift-btn").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      const msg = document.getElementById("gift-action-msg");
+      btn.disabled = true;
+      try {
+        const r = await fetch("/api/gift", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeaders() },
+          body: JSON.stringify({ action: "create-test", giftId: "test100" })
+        });
+        const rd = await r.json().catch(() => ({}));
+        showBoxMsg(msg, r.ok ? `Vale de prueba creado (${rd.record && rd.record.code}). No envía push a Salo.` : `Error: ${rd.message || rd.error}`, r.ok ? "ok" : "err");
+        await loadGifts();
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     async function refreshAll() {
       refreshAllBtn.disabled = true;

@@ -19,6 +19,12 @@ const GIFT_REGISTRY = {
     prefix: "HBD",
     label: "Raspa y Gana · Cumpleaños #18",
     page: "/cartas/Cumpleanos_Salo_18.html"
+  },
+  test100: {
+    prefix: "TST",
+    label: "Prueba privada de envío (sin push a Salo)",
+    page: "/enviar.html",
+    adminOnly: true
   }
 };
 
@@ -200,6 +206,9 @@ export async function POST(request) {
     if (!meta) return Response.json({ error: "invalid_gift" }, { status: 400 });
 
     if (action === "claim") {
+      if (meta.adminOnly) {
+        return Response.json({ error: "invalid_gift" }, { status: 400 });
+      }
       // Layer 1: Verified Salo session only
       const user = getSessionUser(request);
       const allowed = await isInteractiveUser(user);
@@ -336,15 +345,38 @@ export async function POST(request) {
       }
 
       await redis.hset(GIFTS_HASH, { [giftId]: JSON.stringify(record) });
-      await sendPushToAll({
-        title: "💸 ¡Tu regalo ya va en camino!",
-        body: `Tu Spider-Man aprobó tu vale ${record.code}. Revisa tu cuenta 💕`,
-        url: meta.page,
-        tag: `gift-${record.code}`,
-        saveToFeed: true
-      }).catch(() => {});
+      if (!meta.adminOnly) {
+        await sendPushToAll({
+          title: "💸 ¡Tu regalo ya va en camino!",
+          body: `Tu Spider-Man aprobó tu vale ${record.code}. Revisa tu cuenta 💕`,
+          url: meta.page,
+          tag: `gift-${record.code}`,
+          saveToFeed: true
+        }).catch(() => {});
+      }
 
       return Response.json({ ok: true, status: "sent", record });
+    }
+
+    if (action === "create-test") {
+      const auth = requireAdmin(request);
+      if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status });
+      const testMeta = GIFT_REGISTRY.test100;
+      const code = `${testMeta.prefix}-${crypto.randomInt(1000, 9999)}`;
+      const record = {
+        giftId: "test100",
+        code,
+        label: testMeta.label,
+        page: testMeta.page,
+        userName: "Prueba Jose",
+        userEmail: "admin-test",
+        amountCop: cfg.amountCop,
+        provider: cfg.provider,
+        status: "pending",
+        createdAt: new Date().toISOString()
+      };
+      await redis.hset(GIFTS_HASH, { test100: JSON.stringify(record) });
+      return Response.json({ ok: true, record });
     }
 
     if (action === "reset-test") {
