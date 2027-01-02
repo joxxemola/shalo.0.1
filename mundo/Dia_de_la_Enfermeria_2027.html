@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1016" />
+  <title>Día de la Enfermería 2027 · Para Salo</title>
+  <meta name="description" content="Un homenaje interactivo al corazón y la vocación de enfermería de Salomé. 🩺💗" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Día de la Enfermería · Para mi futura enfermera" />
+  <meta property="og:image" content="https://rincondeshalo.vercel.app/assets/banner-shalo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Tenor+Sans&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b0e14;
+      --wine-soft: rgba(142, 44, 78, 0.36);
+      --teal-soft: rgba(92, 212, 188, 0.22);
+      --mint: #89e5cf;
+      --rose: #f3b8ca;
+      --gold: #e8c98e;
+      --cream: #f8f2ee;
+      --muted: rgba(248, 242, 238, 0.72);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    body {
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse 88% 55% at 22% -10%, var(--teal-soft), transparent 64%),
+        radial-gradient(ellipse 82% 55% at 88% 12%, var(--wine-soft), transparent 64%),
+        radial-gradient(ellipse 70% 50% at 50% 95%, rgba(232, 201, 142, 0.1), transparent 60%),
+        linear-gradient(180deg, #0b0e15 0%, #140b15 52%, #0a0910 100%);
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      line-height: 1.6;
+    }
+    #fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .shalo-back-btn {
+      position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left));
+      z-index: 50; display: inline-flex; padding: 8px 14px; border-radius: 999px; text-decoration: none;
+      font-family: -apple-system, system-ui, sans-serif; font-size: 12px; color: var(--cream);
+      background: rgba(16, 18, 26, 0.68); border: 1px solid rgba(255, 240, 232, 0.22); backdrop-filter: blur(18px);
+    }
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center;
+      padding: 24px; background: radial-gradient(circle, #171222, #09080f); text-align: center;
+    }
+    .lock-card {
+      max-width: 390px; border-radius: 26px; border: 1px solid rgba(137, 229, 207, 0.34);
+      background: rgba(18, 16, 26, 0.9); padding: 32px 24px;
+    }
+    .lock-card h2 { font-family: 'Playfair Display', serif; font-size: 1.55rem; margin: 10px 0 8px; color: #fff2dc; }
+    .wrap { position: relative; z-index: 1; width: min(720px, 100%); margin: 0 auto; padding: 80px 18px 66px; }
+    .card {
+      border-radius: 28px;
+      border: 1px solid rgba(137, 229, 207, 0.26);
+      background: linear-gradient(180deg, rgba(16, 18, 28, 0.84), rgba(24, 12, 20, 0.86));
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 30px 70px -20px rgba(0, 0, 0, 0.86);
+      padding: 30px 24px 28px;
+    }
+    .eyebrow {
+      text-align: center; font-family: 'Tenor Sans', sans-serif; font-size: 0.54rem;
+      letter-spacing: 0.26em; text-transform: uppercase; color: var(--mint); margin-bottom: 10px;
+    }
+    h1 {
+      text-align: center; font-family: 'Playfair Display', serif;
+      font-size: clamp(1.88rem, 5.2vw, 2.55rem); font-weight: 500; line-height: 1.12; color: #fff4e4;
+    }
+    .subtitle { text-align: center; color: var(--rose); font-style: italic; font-size: 1.08rem; margin-top: 6px; }
+    .divider { width: 92px; height: 1px; margin: 16px auto 22px; background: linear-gradient(90deg, transparent, var(--mint), var(--gold), transparent); }
+
+    /* Interactive ECG Monitor */
+    .monitor {
+      position: relative;
+      border-radius: 22px;
+      border: 1px solid rgba(137, 229, 207, 0.34);
+      background:
+        linear-gradient(rgba(137, 229, 207, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(137, 229, 207, 0.05) 1px, transparent 1px),
+        radial-gradient(ellipse 80% 70% at 50% 50%, rgba(44, 92, 86, 0.22), rgba(9, 13, 20, 0.92));
+      background-size: 24px 24px, 24px 24px, 100% 100%;
+      overflow: hidden;
+      padding: 14px 16px 12px;
+      margin-bottom: 18px;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .monitor-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-family: 'Tenor Sans', sans-serif; font-size: 0.5rem; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--mint); margin-bottom: 6px;
+    }
+    .bpm-wrap { display: inline-flex; align-items: baseline; gap: 5px; }
+    .bpm-num { font-family: 'Playfair Display', serif; font-size: 1.55rem; color: #ffbfd1; line-height: 1; transition: transform 0.18s var(--spring); }
+    .bpm-num.beat { transform: scale(1.2); }
+    #ecg-canvas { display: block; width: 100%; height: 150px; }
+    .monitor-tip {
+      margin-top: 6px; text-align: center; font-size: 0.92rem; font-style: italic;
+      color: rgba(248, 242, 238, 0.74);
+    }
+
+    .controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border-radius: 999px; border: 1px solid rgba(137, 229, 207, 0.55);
+      background: linear-gradient(135deg, rgba(137, 229, 207, 0.24), rgba(243, 184, 202, 0.2));
+      color: var(--cream); font-family: 'Tenor Sans', sans-serif; font-size: 0.56rem;
+      letter-spacing: 0.15em; text-transform: uppercase; padding: 11px 18px;
+      cursor: pointer; text-decoration: none; transition: transform 0.2s var(--spring);
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn.ghost { border-color: rgba(255, 240, 232, 0.22); background: rgba(255, 255, 255, 0.05); color: var(--gold); }
+
+    /* 4 vocation pills */
+    .pillars-title {
+      text-align: center; font-family: 'Tenor Sans', sans-serif; font-size: 0.5rem;
+      letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+    }
+    .pillars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+    .pillar {
+      border-radius: 18px; border: 1px solid rgba(255, 240, 232, 0.14);
+      background: rgba(14, 16, 26, 0.56); padding: 13px 13px 12px;
+      cursor: pointer; text-align: left; color: var(--cream); font-family: inherit;
+      transition: transform 0.2s var(--spring), border-color 0.2s ease, background 0.2s ease;
+    }
+    .pillar:hover, .pillar.active {
+      border-color: rgba(137, 229, 207, 0.56);
+      background: rgba(42, 74, 72, 0.26);
+      transform: translateY(-2px);
+    }
+    .pillar strong { display: block; font-family: 'Playfair Display', serif; font-size: 1.06rem; color: #fff2dc; margin-bottom: 3px; }
+    .pillar span { font-size: 0.94rem; color: var(--muted); line-height: 1.35; display: block; }
+    .pillar-msg {
+      margin: 0 0 22px; padding: 14px 16px; border-radius: 16px;
+      border-left: 2px solid var(--mint); background: rgba(137, 229, 207, 0.08);
+      font-style: italic; font-size: 1.08rem; color: #e2fff7; text-align: center;
+    }
+
+    .letter p { font-size: 1.14rem; color: rgba(248, 242, 238, 0.92); margin-bottom: 14px; }
+    .quote {
+      margin: 18px 0; padding: 14px 18px; border-left: 2px solid var(--gold);
+      border-radius: 0 16px 16px 0; background: rgba(232, 201, 142, 0.08);
+      font-style: italic; color: #ffe8c2; font-size: 1.12rem;
+    }
+    .fact {
+      margin-top: 16px; padding: 12px 14px; border-radius: 14px;
+      border: 1px dashed rgba(137, 229, 207, 0.34); background: rgba(14, 18, 24, 0.52);
+      font-size: 0.96rem; color: var(--muted);
+    }
+    .fact strong { color: var(--mint); }
+    .signature {
+      margin-top: 22px; text-align: right; font-family: 'Playfair Display', serif;
+      font-style: italic; font-size: 1.3rem; color: var(--gold);
+    }
+    @media (max-width: 520px) {
+      .card { padding: 24px 16px 22px; }
+      .pillars { grid-template-columns: 1fr; }
+      #ecg-canvas { height: 132px; }
+      .letter p { font-size: 1.06rem; }
+    }
+  </style>
+  <!-- Vercel Web Analytics & Speed Insights -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script>window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };</script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</head>
+<body data-shalo-page="/mundo/Dia_de_la_Enfermeria_2027.html" data-shalo-label="Día de la Enfermería 2027" data-shalo-reaction="true">
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <a class="shalo-back-btn" href="../index.html" aria-label="Volver a Shalo">← Shalo</a>
+
+  <div class="lock-screen" id="lock-screen" hidden>
+    <div class="lock-card">
+      <div style="font-size:2.4rem;">🩺</div>
+      <h2>Aún no es momento</h2>
+      <p>Este homenaje del Día Internacional de la Enfermería se abre el 12 de mayo de 2027 a las 8:00 AM ✨</p>
+      <a class="btn" href="../index.html" style="display:inline-flex;margin-top:18px;">← Volver a Shalo</a>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <article class="card">
+      <div class="eyebrow">✦ 12 de mayo · Mundo y Vocación</div>
+      <h1>Día Internacional de la Enfermería</h1>
+      <p class="subtitle">Para la futura enfermera con el corazón más bonito del mundo</p>
+      <div class="divider"></div>
+
+      <section class="monitor" id="monitor" aria-label="Monitor de latidos interactivo">
+        <div class="monitor-head">
+          <span>ECG · Canal 01 · Ritmo: “Salo”</span>
+          <span class="bpm-wrap"><span class="bpm-num" id="bpm-num">78</span> BPM ❤️</span>
+        </div>
+        <canvas id="ecg-canvas"></canvas>
+        <div class="monitor-tip" id="monitor-tip">Toca el monitor para sentir mi latido cada vez que te veo ✨</div>
+      </section>
+
+      <div class="controls">
+        <button class="btn" id="pulse-btn" type="button">💗 Escuchar / subir latido</button>
+        <button class="btn ghost" id="sound-btn" type="button">🔇 Sonido: OFF</button>
+      </div>
+
+      <div class="pillars-title">✦ Lo que te hace una enfermera increíble ✦</div>
+      <div class="pillars" id="pillars">
+        <button class="pillar active" type="button" data-msg="“Cada paciente que tenga la suerte de cruzarse contigo va a sentir la misma paz que siento yo cuando me escuchas.”">
+          <strong>🩺 Tu vocación</strong>
+          <span>Estudias para cuidar vidas con alma y propósito.</span>
+        </button>
+        <button class="pillar" type="button" data-msg="“Incluso en las noches largas de parciales y cansancio, nunca pierdes la dulzura ni las ganas de salir adelante.”">
+          <strong>🫶 Tu empatía</strong>
+          <span>Sabes notar cómo se siente alguien sin que diga nada.</span>
+        </button>
+        <button class="pillar" type="button" data-msg="“Me imagino el orgullo gigante que voy a sentir viéndote con tu uniforme cumpliendo todo lo que soñaste.”">
+          <strong>✨ Tu disciplina</strong>
+          <span>Cada esfuerzo de hoy construye tu futuro brillante.</span>
+        </button>
+        <button class="pillar" type="button" data-msg="“Si algún día te toca cuidar el mundo entero, recuerda que aquí siempre tienes quien te cuide a ti, mi pinshesa.”">
+          <strong>💗 Mi orgullo</strong>
+          <span>Soy tu fan número uno en cada etapa, mi Shalo.</span>
+        </button>
+      </div>
+      <div class="pillar-msg" id="pillar-msg">“Cada paciente que tenga la suerte de cruzarse contigo va a sentir la misma paz que siento yo cuando me escuchas.”</div>
+
+      <div class="letter">
+        <p>Hoy el mundo entero celebra una de las profesiones más humanas y valientes que existen, y yo no podía dejar pasar esta fecha sin decirte lo orgulloso que estoy de ti, mi cachetona.</p>
+        <p>Elegir cuidar, acompañar y aliviar a otros no lo hace cualquiera: se necesita una paciencia enorme, una mente fuerte y un corazón gigante. Y tú tienes las tres cosas de sobra.</p>
+        <div class="quote">“La enfermería es cuidar la vida; y tú, sin siquiera graduarte todavía, ya haces que la mía se sienta mucho más bonita y en calma.”</div>
+        <p>Cuando te sientas agotada estudiando o pienses que el camino es largo, vuelve a tocar este monitor y recuerda que no vas sola: siempre voy a estar celebrando cada turno, cada logro y cada sueño cumplido.</p>
+        <div class="fact">
+          <strong>¿Por qué es el 12 de mayo?</strong> El mundo celebra el Día Internacional de la Enfermería en esta fecha en honor al nacimiento de <em>Florence Nightingale</em> (1820), pionera de la enfermería moderna y símbolo del cuidado con ciencia y humanidad.
+        </div>
+      </div>
+
+      <div class="signature">Con todo mi orgullo y amor,<br />Tu Spider-Man ❤️</div>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      const UNLOCK_AT = new Date("2027-05-12T08:00:00-05:00").getTime();
+      const preview = new URLSearchParams(window.location.search).get("preview") === "1";
+      if (!preview && Date.now() < UNLOCK_AT) {
+        document.getElementById("lock-screen").hidden = false;
+        document.querySelector(".wrap").style.display = "none";
+        return;
+      }
+
+      // Soft ambient floating hearts/sparkles background
+      const fx = document.getElementById("fx-canvas"), fctx = fx.getContext("2d");
+      let FW = 0, FH = 0;
+      const floaters = [];
+      function resizeFx() {
+        FW = window.innerWidth; FH = window.innerHeight;
+        fx.width = FW; fx.height = FH;
+      }
+      resizeFx(); window.addEventListener("resize", resizeFx);
+
+      function spawnHearts(x, y, count = 8) {
+        const glyphs = ["💗", "✨", "🩺", "❤", "✦"];
+        for (let i = 0; i < count; i++) {
+          floaters.push({
+            x: x ?? Math.random() * FW,
+            y: y ?? FH * 0.7,
+            vx: (Math.random() - 0.5) * 2.2,
+            vy: -1.4 - Math.random() * 2.2,
+            life: 1,
+            size: 13 + Math.random() * 10,
+            g: glyphs[i % glyphs.length]
+          });
+        }
+      }
+
+      // ECG Monitor interactive Canvas
+      const ecg = document.getElementById("ecg-canvas");
+      const ectx = ecg.getContext("2d");
+      const bpmEl = document.getElementById("bpm-num");
+      const monitorTip = document.getElementById("monitor-tip");
+      let EW = 0, EH = 0, samples = [], phase = 0, bpm = 78, targetBpm = 78, boost = 0;
+      let soundOn = false, audioCtx = null, lastBeatPhase = 0;
+
+      function resizeEcg() {
+        const r = ecg.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        EW = Math.max(240, Math.round(r.width));
+        EH = Math.max(110, Math.round(r.height));
+        ecg.width = EW * dpr;
+        ecg.height = EH * dpr;
+        ectx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        samples = new Float32Array(Math.ceil(EW / 2));
+      }
+      resizeEcg(); window.addEventListener("resize", resizeEcg);
+
+      function playHeartbeat() {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const now = audioCtx.currentTime;
+          [0, 0.16].forEach((offset, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(idx === 0 ? 74 : 58, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(34, now + offset + 0.11);
+            gain.gain.setValueAtTime(0.0001, now + offset);
+            gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.14 : 0.09, now + offset + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.13);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now + offset); osc.stop(now + offset + 0.14);
+          });
+        } catch (_) {}
+      }
+
+      // Authentic P-QRS-T waveform profile
+      function ecgWave(p) {
+        const t = p % 1;
+        if (t > 0.1 && t < 0.19) return -0.14 * Math.sin(((t - 0.1) / 0.09) * Math.PI); // P
+        if (t >= 0.25 && t < 0.28) return 0.18 * ((t - 0.25) / 0.03); // Q
+        if (t >= 0.28 && t < 0.32) return 0.18 - 1.08 * ((t - 0.28) / 0.04); // R spike up
+        if (t >= 0.32 && t < 0.36) return -0.9 + 1.24 * ((t - 0.32) / 0.04); // S drop
+        if (t >= 0.36 && t < 0.4) return 0.34 * (1 - (t - 0.36) / 0.04);
+        if (t > 0.52 && t < 0.68) return -0.26 * Math.sin(((t - 0.52) / 0.16) * Math.PI); // T
+        return 0;
+      }
+
+      function triggerPulse(clientX, clientY) {
+        targetBpm = Math.min(126, targetBpm + 14);
+        boost = 1;
+        spawnHearts(clientX ?? FW / 2, clientY ?? FH * 0.45, 7);
+        monitorTip.textContent = targetBpm >= 110
+          ? "¡Ritmo acelerado! Eso pasa cada vez que te veo sonreír 💗"
+          : "Toca de nuevo para escuchar el latido más fuerte ✨";
+        playHeartbeat();
+      }
+
+      document.getElementById("monitor").addEventListener("click", (e) => triggerPulse(e.clientX, e.clientY));
+      document.getElementById("pulse-btn").addEventListener("click", (e) => triggerPulse(e.clientX, e.clientY));
+
+      const soundBtn = document.getElementById("sound-btn");
+      soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? "🔊 Sonido: ON" : "🔇 Sonido: OFF";
+        if (soundOn) playHeartbeat();
+      });
+
+      const pillarMsg = document.getElementById("pillar-msg");
+      document.querySelectorAll(".pillar").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          document.querySelectorAll(".pillar").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          pillarMsg.textContent = btn.dataset.msg || "";
+          triggerPulse(e.clientX, e.clientY);
+        });
+      });
+
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        bpm += (targetBpm - bpm) * Math.min(1, dt * 3.5);
+        targetBpm += (78 - targetBpm) * dt * 0.28;
+        boost *= 0.94;
+        bpmEl.textContent = String(Math.round(bpm));
+
+        const prev = phase;
+        phase += dt * (bpm / 60);
+        if (Math.floor(phase - 0.29) > Math.floor(prev - 0.29)) {
+          bpmEl.classList.add("beat");
+          setTimeout(() => bpmEl.classList.remove("beat"), 140);
+          if (soundOn && now - lastBeatPhase > 350) {
+            lastBeatPhase = now;
+            playHeartbeat();
+          }
+        }
+
+        // Scroll ECG samples left
+        samples.copyWithin(0, 1);
+        samples[samples.length - 1] = ecgWave(phase);
+
+        ectx.clearRect(0, 0, EW, EH);
+        const midY = EH * 0.56;
+        const amp = EH * (0.34 + boost * 0.08);
+        const grad = ectx.createLinearGradient(0, 0, EW, 0);
+        grad.addColorStop(0, "rgba(137, 229, 207, 0.08)");
+        grad.addColorStop(0.65, "rgba(137, 229, 207, 0.88)");
+        grad.addColorStop(1, "rgba(255, 190, 212, 1)");
+        ectx.strokeStyle = grad;
+        ectx.lineWidth = 2.4;
+        ectx.shadowColor = boost > 0.2 ? "rgba(255, 178, 206, 0.9)" : "rgba(137, 229, 207, 0.72)";
+        ectx.shadowBlur = 10 + boost * 8;
+        ectx.beginPath();
+        for (let i = 0; i < samples.length; i++) {
+          const x = i * 2;
+          const y = midY + samples[i] * amp;
+          if (i === 0) ectx.moveTo(x, y);
+          else ectx.lineTo(x, y);
+        }
+        ectx.stroke();
+
+        // Leading bright pulse dot
+        const lx = (samples.length - 1) * 2;
+        const ly = midY + samples[samples.length - 1] * amp;
+        ectx.fillStyle = "#fff5f8";
+        ectx.beginPath();
+        ectx.arc(lx - 2, ly, 4.2 + boost * 2, 0, Math.PI * 2);
+        ectx.fill();
+        ectx.shadowBlur = 0;
+
+        // Ambient floating hearts
+        fctx.clearRect(0, 0, FW, FH);
+        for (let i = floaters.length - 1; i >= 0; i--) {
+          const fl = floaters[i];
+          fl.x += fl.vx; fl.y += fl.vy; fl.life -= 0.015;
+          if (fl.life <= 0) { floaters.splice(i, 1); continue; }
+          fctx.globalAlpha = Math.max(0, fl.life);
+          fctx.font = `${fl.size}px serif`;
+          fctx.fillText(fl.g, fl.x, fl.y);
+        }
+        fctx.globalAlpha = 1;
+
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+  <script src="/assets/shalo-live.js" defer></script>
+</body>
+</html>
