@@ -87,65 +87,65 @@
       line-height: 1.4;
     }
 
-    /* Main Dashboard Shell */
+    /* Main Dashboard Shell — compact & balanced on desktop and mobile */
     .dash-wrap {
-      width: min(1240px, 100%);
+      width: min(1320px, 100%);
       margin: 0 auto;
-      padding: max(22px, env(safe-area-inset-top)) 18px max(48px, env(safe-area-inset-bottom));
+      padding: max(16px, env(safe-area-inset-top)) 16px max(36px, env(safe-area-inset-bottom));
     }
 
     .dash-header {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 10px 16px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid rgba(232, 201, 142, 0.2);
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(232, 201, 142, 0.18);
     }
 
     .dash-title-block h1 {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: clamp(1.65rem, 3vw, 2.15rem);
+      font-size: clamp(1.38rem, 2.4vw, 1.82rem);
       font-weight: 500;
-      line-height: 1.1;
+      line-height: 1.08;
     }
 
-    .dash-title-block p {
-      color: var(--muted);
-      font-style: italic;
-      font-size: 1.04rem;
-      margin-top: 4px;
-    }
+    .dash-title-block .eyebrow { margin-bottom: 5px; padding: 3px 10px; font-size: 0.48rem; }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .status-strip {
       display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 20px;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+      margin-bottom: 10px;
     }
+    .status-strip::-webkit-scrollbar { display: none; }
 
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
+      gap: 5px;
+      padding: 4px 9px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: rgba(16, 5, 10, 0.55);
       font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.5rem;
-      letter-spacing: 0.13em;
+      font-size: 0.46rem;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--muted);
+      white-space: nowrap;
+      flex: 0 0 auto;
     }
 
     .pill.ok {
@@ -159,55 +159,138 @@
       color: var(--gold);
     }
 
-    /* 4-card Bento Grid — ALL visible & usable simultaneously */
+    /* Quick-jump navigation chips (handy on mobile, subtle on desktop) */
+    .jump-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: 10px;
+      padding-bottom: 2px;
+    }
+    .jump-bar::-webkit-scrollbar { display: none; }
+    .jump-chip {
+      text-decoration: none;
+      flex: 0 0 auto;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 201, 142, 0.24);
+      background: rgba(28, 10, 18, 0.62);
+      color: var(--cream);
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.48rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .jump-chip:hover {
+      background: rgba(232, 201, 142, 0.18);
+      border-color: rgba(232, 201, 142, 0.55);
+    }
+
+    /* Top KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    /* Executive 3-Column Bento Grid -> 2-Col Tablet -> 1-Col Mobile */
     .bento {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
       align-items: start;
     }
 
-    .box {
-      border-radius: 26px;
-      border: 1px solid var(--border);
-      background: var(--glass);
-      backdrop-filter: blur(26px) saturate(175%);
-      -webkit-backdrop-filter: blur(26px) saturate(175%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 22px 50px -20px rgba(0, 0, 0, 0.82);
-      padding: 22px 22px 20px;
+    .col-stack {
       display: flex;
       flex-direction: column;
       gap: 12px;
       min-width: 0;
     }
 
+    .box.span-all { grid-column: 1 / -1; }
+
+    .box {
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(24px) saturate(175%);
+      -webkit-backdrop-filter: blur(24px) saturate(175%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 38px -18px rgba(0, 0, 0, 0.8);
+      padding: 15px 15px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 0;
+      scroll-margin-top: 14px;
+    }
+
+    .box-body {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 0;
+    }
+    .box.collapsed .box-body { display: none; }
+    .box.collapsed .box-head { padding-bottom: 0; border-bottom-color: transparent; }
+
     .box-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(232, 201, 142, 0.18);
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(232, 201, 142, 0.16);
+      flex-wrap: wrap;
+    }
+
+    .box-head-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .box-head h2 {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 1.32rem;
+      font-size: 1.12rem;
       font-weight: 500;
       color: var(--cream);
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      line-height: 1.15;
     }
+
+    .fold-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 240, 232, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--gold);
+      font-size: 0.72rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s var(--spring), background 0.2s ease;
+    }
+    .fold-btn:hover { background: rgba(232, 201, 142, 0.16); }
+    .box.collapsed .fold-btn { transform: rotate(-90deg); }
 
     .box-badge {
       font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.5rem;
-      letter-spacing: 0.14em;
+      font-size: 0.46rem;
+      letter-spacing: 0.13em;
       text-transform: uppercase;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      border: 1px solid rgba(232, 201, 142, 0.34);
+      border: 1px solid rgba(232, 201, 142, 0.32);
       background: rgba(232, 201, 142, 0.09);
       color: var(--gold);
       white-space: nowrap;
@@ -221,11 +304,11 @@
 
     .live-dot {
       display: inline-block;
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: #6ee7a8;
-      box-shadow: 0 0 10px #6ee7a8;
+      box-shadow: 0 0 8px #6ee7a8;
       animation: pulseLive 1.8s ease-in-out infinite;
     }
 
@@ -237,24 +320,24 @@
     label {
       display: block;
       font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.52rem;
-      letter-spacing: 0.18em;
+      font-size: 0.48rem;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       color: rgba(232, 201, 142, 0.85);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
-    .field { margin-top: 4px; }
+    .field { margin-top: 2px; }
 
     input, textarea, select {
       width: 100%;
-      border-radius: 14px;
+      border-radius: 12px;
       border: 1px solid rgba(255, 240, 232, 0.16);
       background: rgba(14, 5, 10, 0.62);
       color: var(--cream);
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 1.06rem;
-      padding: 10px 13px;
+      font-size: 1rem;
+      padding: 8px 11px;
       outline: none;
       transition: border-color 0.2s ease;
     }
@@ -263,54 +346,94 @@
       border-color: rgba(232, 201, 142, 0.65);
     }
 
-    textarea { min-height: 76px; resize: vertical; }
+    textarea { min-height: 58px; resize: vertical; }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+    }
 
     .check {
       display: flex;
       align-items: center;
-      gap: 9px;
-      font-size: 0.96rem;
-      color: rgba(248, 238, 230, 0.82);
+      gap: 7px;
+      font-size: 0.9rem;
+      color: rgba(248, 238, 230, 0.84);
       cursor: pointer;
     }
 
     .check input { width: auto; }
 
     .schedule-box {
-      padding: 11px 12px;
-      border-radius: 14px;
+      padding: 9px 10px;
+      border-radius: 12px;
       border: 1px dashed rgba(232, 201, 142, 0.34);
       background: rgba(14, 5, 10, 0.44);
     }
 
     .note {
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       color: rgba(243, 205, 214, 0.78);
       font-style: italic;
-      margin-top: 5px;
+      margin-top: 2px;
+      line-height: 1.3;
     }
 
     .btn-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       align-items: center;
+    }
+
+    .weather-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .period-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 7px;
+    }
+
+    .preview-grid .btn {
+      justify-content: flex-start;
+      padding: 8px 11px;
+      font-size: 0.48rem;
+      border-radius: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .test-step2-grid {
+      display: grid;
+      grid-template-columns: minmax(140px, 180px) 1fr;
+      gap: 8px;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       border-radius: 999px;
       border: 1px solid rgba(232, 201, 142, 0.62);
       background: linear-gradient(135deg, rgba(232, 201, 142, 0.36), rgba(227, 166, 180, 0.24));
       color: #fffaf6;
       font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.56rem;
-      letter-spacing: 0.15em;
+      font-size: 0.52rem;
+      letter-spacing: 0.13em;
       text-transform: uppercase;
-      padding: 10px 16px;
+      padding: 8px 14px;
       cursor: pointer;
       text-decoration: none;
       white-space: nowrap;
@@ -326,7 +449,7 @@
 
     .btn.ghost {
       background: rgba(255, 255, 255, 0.05);
-      border-color: rgba(255, 240, 232, 0.2);
+      border-color: rgba(255, 240, 232, 0.18);
       color: var(--rose);
     }
 
@@ -336,19 +459,19 @@
     }
 
     .btn.small {
-      padding: 6px 12px;
-      font-size: 0.5rem;
+      padding: 6px 10px;
+      font-size: 0.47rem;
     }
 
     .btn.full { width: 100%; }
 
     .result {
-      padding: 10px 13px;
-      border-radius: 13px;
-      border: 1px solid rgba(232, 201, 142, 0.25);
+      padding: 8px 11px;
+      border-radius: 11px;
+      border: 1px solid rgba(232, 201, 142, 0.24);
       background: rgba(14, 5, 10, 0.58);
-      font-size: 0.96rem;
-      line-height: 1.35;
+      font-size: 0.9rem;
+      line-height: 1.32;
     }
 
     .result.err { border-color: rgba(255, 150, 170, 0.45); color: #ffc1cf; }
@@ -356,40 +479,35 @@
 
     .mini-title {
       font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.52rem;
-      letter-spacing: 0.2em;
+      font-size: 0.47rem;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--gold);
-      margin-top: 4px;
-    }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
+      margin-top: 2px;
     }
 
     .stat {
-      border-radius: 16px;
+      border-radius: 14px;
       border: 1px solid rgba(232, 201, 142, 0.2);
-      background: rgba(14, 5, 10, 0.52);
-      padding: 11px 8px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      padding: 9px 6px;
       text-align: center;
     }
 
     .stat strong {
       display: block;
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 1.4rem;
+      font-size: 1.28rem;
       color: #ffe8b8;
-      line-height: 1.1;
+      line-height: 1.05;
     }
 
     .stat span {
       display: block;
-      margin-top: 3px;
+      margin-top: 2px;
       font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.46rem;
+      font-size: 0.44rem;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--muted);
@@ -398,73 +516,88 @@
     .scroll-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-height: 260px;
+      gap: 6px;
+      max-height: 195px;
       overflow-y: auto;
       padding-right: 2px;
     }
 
     .item {
-      border-radius: 14px;
+      border-radius: 12px;
       border: 1px solid rgba(255, 240, 232, 0.12);
       background: rgba(14, 5, 10, 0.52);
-      padding: 10px 12px;
+      padding: 8px 10px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
-      font-size: 0.96rem;
-      line-height: 1.35;
+      gap: 8px;
+      font-size: 0.92rem;
+      line-height: 1.3;
     }
+
+    .item > div:first-child { min-width: 0; overflow-wrap: anywhere; }
 
     .item small {
       display: block;
       font-family: 'Tenor Sans', sans-serif;
-      font-size: 0.48rem;
-      letter-spacing: 0.12em;
+      font-size: 0.45rem;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: rgba(232, 201, 142, 0.78);
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
     .empty-msg {
-      color: rgba(243, 205, 214, 0.72);
+      color: rgba(243, 205, 214, 0.7);
       font-style: italic;
-      font-size: 0.96rem;
-      padding: 6px 2px;
+      font-size: 0.9rem;
+      padding: 4px 2px;
     }
 
     .toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 16px;
-      border: 1px solid rgba(232, 201, 142, 0.25);
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      border: 1px solid rgba(232, 201, 142, 0.24);
       background: rgba(14, 5, 10, 0.52);
     }
 
     .footer-meta {
-      margin-top: 18px;
+      margin-top: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.84rem;
       font-style: italic;
     }
 
-    @media (max-width: 960px) {
-      .bento { grid-template-columns: 1fr; }
+    @media (max-width: 1120px) {
+      .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .col-stack.col-3 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
-    @media (max-width: 520px) {
-      .dash-wrap { padding: max(16px, env(safe-area-inset-top)) 12px max(36px, env(safe-area-inset-bottom)); }
-      .box { padding: 18px 16px 16px; border-radius: 22px; }
-      .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 740px) {
+      .dash-wrap { padding: max(12px, env(safe-area-inset-top)) 10px max(28px, env(safe-area-inset-bottom)); }
+      .bento { grid-template-columns: 1fr; gap: 10px; }
+      .col-stack, .col-stack.col-3 { grid-column: auto; display: flex; flex-direction: column; gap: 10px; }
+      .box { padding: 13px 12px 12px; border-radius: 18px; gap: 8px; }
+      .box-head h2 { font-size: 1.04rem; }
+      .kpi-strip { gap: 6px; margin-bottom: 10px; }
+      .stat { padding: 7px 4px; border-radius: 12px; }
+      .stat strong { font-size: 1.12rem; }
+      .stat span { font-size: 0.4rem; letter-spacing: 0.08em; }
+      .test-step2-grid { grid-template-columns: 1fr; }
+      .preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .item { flex-direction: column; gap: 7px; }
+      .item .btn-row { width: 100%; }
+      .header-actions { width: 100%; }
+      .header-actions .btn { flex: 1 1 auto; }
     }
   </style>
 </head>
@@ -489,18 +622,17 @@
     </form>
   </section>
 
-  <!-- PANTALLA 2: Dashboard completo — 4 cuadros visibles y activos al tiempo -->
+  <!-- PANTALLA 2: Dashboard compacto y organizado para computador y celular -->
   <div class="dash-wrap" id="dash-wrap" hidden>
     <header class="dash-header">
       <div class="dash-title-block">
         <span class="eyebrow">✦ Centro de control · Shalo</span>
         <h1>Todo en una sola vista</h1>
-        <p>Envía avisos, mira quién está conectado ahora mismo, revisa deseos y controla el acceso.</p>
       </div>
       <div class="header-actions">
-        <button class="btn ghost small" id="refresh-all-btn" type="button">↻ Actualizar todo</button>
-        <a class="btn ghost small" href="/index.html" target="_blank">Abrir página →</a>
-        <button class="btn ghost small" id="lock-btn" type="button">Cerrar sesión</button>
+        <button class="btn ghost small" id="refresh-all-btn" type="button">↻ Actualizar</button>
+        <a class="btn ghost small" href="/index.html" target="_blank">Abrir inicio →</a>
+        <button class="btn ghost small" id="lock-btn" type="button">Salir</button>
       </div>
     </header>
 
@@ -508,232 +640,273 @@
       <span class="pill">Comprobando conexiones…</span>
     </div>
 
+    <nav class="jump-bar" aria-label="Ir rápido a una sección">
+      <a class="jump-chip" href="#sec-avisos">🔔 Avisos</a>
+      <a class="jump-chip" href="#sec-vivo">🟢 En vivo</a>
+      <a class="jump-chip" href="#sec-actividad">✨ Actividad</a>
+      <a class="jump-chip" href="#sec-clima">🌦️ Clima</a>
+      <a class="jump-chip" href="#sec-acceso">🔐 Acceso</a>
+      <a class="jump-chip" href="#sec-vales">🎁 Vales</a>
+      <a class="jump-chip" href="#sec-previews">👀 2027</a>
+    </nav>
+
+    <div class="kpi-strip" aria-label="Resumen rápido">
+      <div class="stat"><strong id="stat-subs">—</strong><span>Suscritos</span></div>
+      <div class="stat"><strong id="stat-online">—</strong><span>En vivo</span></div>
+      <div class="stat"><strong id="stat-wishes">—</strong><span>Deseos 3D</span></div>
+      <div class="stat"><strong id="stat-reacts">—</strong><span>Reacciones</span></div>
+    </div>
+
     <main class="bento">
-      <!-- CUADRO 1: AVISOS Y PROGRAMACIÓN -->
-      <section class="box" aria-label="Avisos y programación">
+      <!-- COLUMNA 1: AVISOS Y PROGRAMACIÓN -->
+      <section class="box" id="sec-avisos" aria-label="Avisos y programación">
         <div class="box-head">
           <h2>🔔 Avisos</h2>
-          <span class="box-badge" id="subs-badge">— suscritos</span>
+          <div class="box-head-right">
+            <span class="box-badge" id="subs-badge">— suscritos</span>
+            <button class="fold-btn" type="button" aria-label="Contraer o expandir" aria-expanded="true">▾</button>
+          </div>
         </div>
 
-        <form id="push-form" style="display:flex;flex-direction:column;gap:10px;">
-          <div class="field">
-            <label for="title">Título del aviso</label>
-            <input id="title" type="text" maxlength="80" placeholder="Ej: ¡Ya se abrió tu sorpresa del 31!" required />
+        <div class="box-body">
+          <form id="push-form" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="field">
+              <label for="title">Título del aviso</label>
+              <input id="title" type="text" maxlength="80" placeholder="Ej: ¡Ya se abrió tu sorpresa!" required />
+            </div>
+
+            <div class="field">
+              <label for="body">Mensaje</label>
+              <textarea id="body" maxlength="240" placeholder="Ej: Entra a tu rincón para verla ✨" required></textarea>
+            </div>
+
+            <div class="field">
+              <label for="url">Destino al tocarlo</label>
+              <select id="url">
+                <option value="/index.html">Inicio (Shalo)</option>
+                <option value="/proyectos-3d/corazon-2027/index.html">Corazón de Rosas 3D (San Valentín 2027)</option>
+                <option value="/cartas/San_Valentin_2027.html">Carta San Valentín 2027</option>
+                <option value="/flores/Dia_de_la_Mujer_2027.html">Día de la Mujer 2027</option>
+                <option value="/proyectos-3d/cumple-18-salo/index.html">Pastel 3D #18 (3 may 2027)</option>
+                <option value="/cartas/Cumpleanos_Salo_18.html">Carta Cumpleaños #18 (3 may 2027)</option>
+                <option value="/juegos/Trivia_Shalo_2027.html">Trivia Día de la Novia (1 ago 2027)</option>
+                <option value="/cartas/Dia_de_la_Novia_2027.html">Carta Día de la Novia (1 ago 2027)</option>
+                <option value="/proyectos-3d/aniversario-2027/index.html">Universo de Recuerdos 3D (15 ago 2027)</option>
+                <option value="/cartas/Aniversario_2027.html">Carta Aniversario 2027 (15 ago 2027)</option>
+                <option value="/cartas/Amor_y_Amistad_2027.html">Sobres «Ábrela cuando…» (18 sep 2027)</option>
+                <option value="/flores/Flores_Amarillas_2027.html">Girasoles Dorados (21 sep 2027)</option>
+                <option value="/calendario-adviento/index.html">Calendario de Adviento 2026</option>
+                <option value="/proyectos-3d/linternas-salo/index.html">Noche de Linternas 3D</option>
+                <option value="/cartas/Feliz_Ano_2027.html">Carta Feliz Año Nuevo 2027</option>
+                <option value="/proyectos-3d/navidad-salo/index.html">Navidad 3D</option>
+                <option value="/proyectos-3d/ramo-salo/index.html">Ramo 3D</option>
+              </select>
+            </div>
+
+            <div class="check-row">
+              <label class="check"><input id="save-feed" type="checkbox" checked /> Guardar en campanita</label>
+              <label class="check"><input id="enable-schedule" type="checkbox" /> Programar</label>
+            </div>
+
+            <div class="schedule-box" id="schedule-box" hidden>
+              <label for="schedule-at">Fecha y hora (Colombia -05:00)</label>
+              <input id="schedule-at" type="datetime-local" />
+              <p class="note">Ventanas de ~15 min en plan Hobby (incluso con el PC apagado).</p>
+            </div>
+
+            <button class="btn full" id="send-btn" type="submit">Enviar aviso ahora</button>
+          </form>
+
+          <div class="result" id="push-result" hidden></div>
+
+          <div class="mini-title">Programados pendientes</div>
+          <div class="scroll-list" id="scheduled-list" style="max-height:155px;">
+            <div class="empty-msg">Cargando cola…</div>
           </div>
-
-          <div class="field">
-            <label for="body">Mensaje</label>
-            <textarea id="body" maxlength="240" placeholder="Ej: Entra a tu rincón para lanzar tus deseos ✨" required></textarea>
-          </div>
-
-          <div class="field">
-            <label for="url">¿A dónde la lleva al tocarlo?</label>
-            <select id="url">
-              <option value="/index.html">Inicio (Shalo)</option>
-              <option value="/proyectos-3d/corazon-2027/index.html">Corazón de Rosas 3D (San Valentín 2027)</option>
-              <option value="/cartas/San_Valentin_2027.html">Carta San Valentín 2027</option>
-              <option value="/flores/Dia_de_la_Mujer_2027.html">Invernadero Día de la Mujer 2027</option>
-              <option value="/proyectos-3d/cumple-18-salo/index.html">Pastel 3D #18 (3 may 2027)</option>
-              <option value="/cartas/Cumpleanos_Salo_18.html">Carta Cumpleaños #18 (3 may 2027)</option>
-              <option value="/juegos/Trivia_Shalo_2027.html">Trivia Día de la Novia (1 ago 2027)</option>
-              <option value="/cartas/Dia_de_la_Novia_2027.html">Carta Día de la Novia (1 ago 2027)</option>
-              <option value="/proyectos-3d/aniversario-2027/index.html">Universo de Recuerdos 3D (15 ago 2027)</option>
-              <option value="/cartas/Aniversario_2027.html">Carta Aniversario 2027 (15 ago 2027)</option>
-              <option value="/cartas/Amor_y_Amistad_2027.html">Sobres «Ábrela cuando…» (18 sep 2027)</option>
-              <option value="/flores/Flores_Amarillas_2027.html">Girasoles Dorados (21 sep 2027)</option>
-              <option value="/calendario-adviento/index.html">Calendario de Adviento 2026</option>
-              <option value="/proyectos-3d/linternas-salo/index.html">Noche de Linternas 3D</option>
-              <option value="/cartas/Feliz_Ano_2027.html">Carta Feliz Año Nuevo 2027</option>
-              <option value="/proyectos-3d/navidad-salo/index.html">Navidad 3D</option>
-              <option value="/proyectos-3d/ramo-salo/index.html">Ramo 3D</option>
-            </select>
-          </div>
-
-          <label class="check">
-            <input id="save-feed" type="checkbox" checked />
-            Guardar también dentro de la campanita
-          </label>
-
-          <label class="check">
-            <input id="enable-schedule" type="checkbox" />
-            Programar para después (nube · Vercel Schedules)
-          </label>
-
-          <div class="schedule-box" id="schedule-box" hidden>
-            <label for="schedule-at">Fecha y hora (hora Colombia -05:00)</label>
-            <input id="schedule-at" type="datetime-local" />
-            <p class="note">En plan Hobby sale en ventanas de ~15 min, incluso con el computador apagado.</p>
-          </div>
-
-          <button class="btn full" id="send-btn" type="submit">Enviar aviso ahora</button>
-        </form>
-
-        <div class="result" id="push-result" hidden></div>
-
-        <div class="mini-title">Programados pendientes</div>
-        <div class="scroll-list" id="scheduled-list" style="max-height:170px;">
-          <div class="empty-msg">Cargando cola…</div>
         </div>
       </section>
 
-      <!-- CUADRO 2: USUARIOS DENTRO AHORA MISMO -->
-      <section class="box" aria-label="Usuarios dentro de la página ahora">
-        <div class="box-head">
-          <h2><span class="live-dot" aria-hidden="true"></span> Dentro ahora</h2>
-          <span class="box-badge live" id="online-badge">0 en vivo</span>
-        </div>
-
-        <p class="note" style="margin-top:0;">Se actualiza automáticamente cada 20 segundos. Muestra visitantes con la página abierta en los últimos 2 minutos.</p>
-
-        <div class="scroll-list" id="online-list" style="max-height:260px;">
-          <div class="empty-msg">Consultando presencia en vivo…</div>
-        </div>
-
-        <label class="check" style="margin-top:4px;">
-          <input id="auto-refresh" type="checkbox" checked />
-          Auto-actualizar cada 20 segundos
-        </label>
-      </section>
-
-      <!-- CUADRO 3: ACTIVIDAD Y DESEOS -->
-      <section class="box" aria-label="Actividad y deseos">
-        <div class="box-head">
-          <h2>✨ Actividad y deseos</h2>
-          <span class="box-badge" id="activity-badge">Redis en vivo</span>
-        </div>
-
-        <div class="stats-row">
-          <div class="stat"><strong id="stat-subs">—</strong><span>Suscritos</span></div>
-          <div class="stat"><strong id="stat-online">—</strong><span>En vivo</span></div>
-          <div class="stat"><strong id="stat-wishes">—</strong><span>Deseos 3D</span></div>
-          <div class="stat"><strong id="stat-reacts">—</strong><span>Reacciones</span></div>
-        </div>
-
-        <div class="mini-title">Deseos escritos en Noche de Linternas 3D</div>
-        <div class="scroll-list" id="wishes-list" style="max-height:150px;">
-          <div class="empty-msg">Aún no hay deseos escritos.</div>
-        </div>
-
-        <div class="mini-title">Confirmaciones de lectura y eventos recientes</div>
-        <div class="scroll-list" id="activity-list" style="max-height:220px;">
-          <div class="empty-msg">Cargando actividad…</div>
-        </div>
-      </section>
-
-      <!-- CUADRO 4: ACCESO Y USUARIOS VERIFICADOS -->
-      <section class="box" aria-label="Acceso y usuarios verificados">
-        <div class="box-head">
-          <h2>🔐 Acceso y usuarios</h2>
-          <span class="box-badge" id="users-badge">0 registrados</span>
-        </div>
-
-        <div class="toggle-row">
-          <div>
-            <strong style="font-size:1.05rem;">Inicio de sesión con código</strong>
-            <div class="note" id="gate-state-text" style="margin-top:2px;">Opcional (desactivado)</div>
+      <!-- COLUMNA 2: EN VIVO + ACTIVIDAD -->
+      <div class="col-stack">
+        <section class="box" id="sec-vivo" aria-label="Usuarios dentro de la página ahora">
+          <div class="box-head">
+            <h2><span class="live-dot" aria-hidden="true"></span> Dentro ahora</h2>
+            <div class="box-head-right">
+              <span class="box-badge live" id="online-badge">0 en vivo</span>
+              <button class="fold-btn" type="button" aria-label="Contraer o expandir" aria-expanded="true">▾</button>
+            </div>
           </div>
-          <button class="btn small" id="toggle-gate-btn" type="button">Activar</button>
-        </div>
 
-        <div class="btn-row">
-          <a class="btn ghost small" href="/index.html?login=1" target="_blank">Probar pantalla de login →</a>
-          <button class="btn ghost small" id="refresh-users-btn" type="button">↻ Actualizar lista</button>
-        </div>
+          <div class="box-body">
+            <div class="scroll-list" id="online-list" style="max-height:145px;">
+              <div class="empty-msg">Consultando presencia en vivo…</div>
+            </div>
+            <label class="check">
+              <input id="auto-refresh" type="checkbox" checked />
+              Auto-actualizar cada 20s
+            </label>
+          </div>
+        </section>
 
-        <div class="mini-title">Vistas previas privadas · 2027</div>
-        <div class="btn-row">
-          <a class="btn ghost small" href="/proyectos-3d/corazon-2027/index.html?preview=1" target="_blank">💓 Corazón 3D</a>
-          <a class="btn ghost small" href="/cartas/San_Valentin_2027.html?preview=1" target="_blank">💘 San Valentín</a>
-          <a class="btn ghost small" href="/flores/Dia_de_la_Mujer_2027.html?preview=1" target="_blank">🌸 Día de la Mujer</a>
-          <a class="btn ghost small" href="/proyectos-3d/cumple-18-salo/index.html?preview=1" target="_blank">🎂 Pastel #18</a>
-          <a class="btn ghost small" href="/cartas/Cumpleanos_Salo_18.html?preview=1" target="_blank">💌 Carta #18</a>
-          <a class="btn ghost small" href="/juegos/Trivia_Shalo_2027.html?preview=1" target="_blank">🎮 Trivia</a>
-          <a class="btn ghost small" href="/cartas/Dia_de_la_Novia_2027.html?preview=1" target="_blank">💐 Día Novia</a>
-          <a class="btn ghost small" href="/proyectos-3d/aniversario-2027/index.html?preview=1" target="_blank">🌌 Universo 3D</a>
-          <a class="btn ghost small" href="/cartas/Aniversario_2027.html?preview=1" target="_blank">🥂 Aniversario</a>
-          <a class="btn ghost small" href="/cartas/Amor_y_Amistad_2027.html?preview=1" target="_blank">🎙️ Ábrela cuando…</a>
-          <a class="btn ghost small" href="/flores/Flores_Amarillas_2027.html?preview=1" target="_blank">🌻 Girasoles</a>
-        </div>
+        <section class="box" id="sec-actividad" aria-label="Actividad y deseos">
+          <div class="box-head">
+            <h2>✨ Actividad y deseos</h2>
+            <div class="box-head-right">
+              <span class="box-badge" id="activity-badge">Redis</span>
+              <button class="fold-btn" type="button" aria-label="Contraer o expandir" aria-expanded="true">▾</button>
+            </div>
+          </div>
 
-        <div class="result" id="users-result" hidden></div>
+          <div class="box-body">
+            <div class="mini-title">Deseos en Linternas 3D</div>
+            <div class="scroll-list" id="wishes-list" style="max-height:125px;">
+              <div class="empty-msg">Aún no hay deseos escritos.</div>
+            </div>
 
-        <div class="mini-title">Usuarios con correo verificado</div>
-        <div class="scroll-list" id="users-list" style="max-height:250px;">
-          <div class="empty-msg">Todavía nadie ha verificado su correo.</div>
-        </div>
-      </section>
+            <div class="mini-title">Eventos recientes</div>
+            <div class="scroll-list" id="activity-list" style="max-height:165px;">
+              <div class="empty-msg">Cargando actividad…</div>
+            </div>
+          </div>
+        </section>
+      </div>
 
-      <!-- CUADRO 5: VALES Y ENVÍOS DE DINERO (4 CAPAS DE SEGURIDAD) -->
-      <section class="box" style="grid-column:1 / -1;" aria-label="Vales y envíos de dinero">
+      <!-- COLUMNA 3: CLIMA + ACCESO -->
+      <div class="col-stack col-3">
+        <section class="box" id="sec-clima" aria-label="Clima y ambiente del inicio">
+          <div class="box-head">
+            <h2>🌦️ Clima · Cali</h2>
+            <div class="box-head-right">
+              <span class="box-badge" id="weather-mode-badge">Auto</span>
+              <button class="fold-btn" type="button" aria-label="Contraer o expandir" aria-expanded="true">▾</button>
+            </div>
+          </div>
+
+          <div class="box-body">
+            <div class="result" id="weather-status-text">Consultando clima de Cali…</div>
+            <div class="weather-grid" id="weather-mode-buttons">
+              <button class="btn small" type="button" data-weather-mode="auto">🔄 Auto</button>
+              <button class="btn ghost small" type="button" data-weather-mode="flores">🌸 Flores</button>
+              <button class="btn ghost small" type="button" data-weather-mode="sol">☀️ Sol</button>
+              <button class="btn ghost small" type="button" data-weather-mode="nubes">☁️ Nubes</button>
+              <button class="btn ghost small" type="button" data-weather-mode="lluvia">🌧️ Lluvia</button>
+              <button class="btn ghost small" type="button" data-weather-mode="tormenta">⛈️ Tormenta</button>
+            </div>
+            <div class="mini-title">Hora del cielo</div>
+            <div class="period-grid" id="weather-period-buttons">
+              <button class="btn small" type="button" data-weather-period="auto">🕐 Auto</button>
+              <button class="btn ghost small" type="button" data-weather-period="dia">🌤️ Día</button>
+              <button class="btn ghost small" type="button" data-weather-period="noche">🌙 Noche</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="box" id="sec-acceso" aria-label="Acceso y usuarios verificados">
+          <div class="box-head">
+            <h2>🔐 Acceso y usuarios</h2>
+            <div class="box-head-right">
+              <span class="box-badge" id="users-badge">0 registrados</span>
+              <button class="fold-btn" type="button" aria-label="Contraer o expandir" aria-expanded="true">▾</button>
+            </div>
+          </div>
+
+          <div class="box-body">
+            <div class="toggle-row">
+              <div style="min-width:0;">
+                <strong style="font-size:0.98rem;">Login con código</strong>
+                <div class="note" id="gate-state-text">Opcional (desactivado)</div>
+              </div>
+              <button class="btn small" id="toggle-gate-btn" type="button">Activar</button>
+            </div>
+
+            <div class="btn-row">
+              <a class="btn ghost small" href="/index.html?login=1" target="_blank">Probar login →</a>
+              <button class="btn ghost small" id="refresh-users-btn" type="button">↻ Lista</button>
+            </div>
+
+            <div class="result" id="users-result" hidden></div>
+
+            <div class="scroll-list" id="users-list" style="max-height:175px;">
+              <div class="empty-msg">Todavía nadie ha verificado su correo.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- FILA COMPLETA: VALES Y ENVÍOS -->
+      <section class="box span-all" id="sec-vales" aria-label="Vales y envíos de dinero">
         <div class="box-head">
-          <h2>🎁 Vales y envíos (control seguro)</h2>
-          <div class="btn-row">
+          <h2>🎁 Vales y envíos</h2>
+          <div class="box-head-right">
             <button class="btn ghost small" id="open-test-flow-btn" type="button">🧪 Probar flujo real</button>
             <span class="box-badge" id="gift-mode-badge">—</span>
+            <button class="fold-btn" type="button" aria-label="Contraer o expandir" aria-expanded="true">▾</button>
           </div>
         </div>
-        <div class="result" id="gift-config-info">Consultando configuración de Vercel…</div>
-        <div id="test-flow-box" hidden style="border:1px solid rgba(232,201,142,0.42);background:rgba(18,7,14,0.74);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <strong style="font-family:'Playfair Display',serif;color:var(--gold);font-size:1.05rem;">Simulador real privado · test100</strong>
-            <button class="btn ghost small" id="close-test-flow-btn" type="button">Cerrar</button>
+
+        <div class="box-body">
+          <div class="result" id="gift-config-info">Consultando configuración de Vercel…</div>
+          <div id="test-flow-box" hidden style="border:1px solid rgba(232,201,142,0.42);background:rgba(18,7,14,0.74);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-family:'Playfair Display',serif;color:var(--gold);font-size:1rem;">Simulador real privado · test100</strong>
+              <button class="btn ghost small" id="close-test-flow-btn" type="button">Cerrar</button>
+            </div>
+            <p class="note" style="margin:0;">Usa tu pregunta secreta real y te envía los 2 correos reales. No toca San Valentín ni avisa a Salo.</p>
+            <form id="test-step1-form" style="display:flex;flex-direction:column;gap:7px;">
+              <label for="test-answer" id="test-q-label" style="color:#ffe8c2;font-style:italic;font-size:0.94rem;">Paso 1 · Pregunta secreta</label>
+              <input id="test-answer" type="text" placeholder="Escribe la respuesta secreta…" autocomplete="off" />
+              <div class="btn-row">
+                <button class="btn small" id="test-step1-btn" type="submit">1) Verificar respuesta</button>
+              </div>
+            </form>
+            <form id="test-step2-form" hidden style="display:flex;flex-direction:column;gap:7px;">
+              <label for="test-payout-key" style="color:#ffe8c2;font-style:italic;font-size:0.94rem;">Paso 2 · ¿A qué llave Bre-B o Nequi te envío la sorpresa?</label>
+              <div class="test-step2-grid">
+                <select id="test-payout-type" aria-label="Tipo de llave de prueba">
+                  <option value="Bre-B">Llave Bre-B</option>
+                  <option value="Nequi">Nequi</option>
+                  <option value="Daviplata">Daviplata</option>
+                  <option value="Cuenta bancaria">Cuenta bancaria</option>
+                </select>
+                <input id="test-payout-key" type="text" maxlength="80" placeholder="Ej. @tu.llave, 3001234567 o correo" autocomplete="off" />
+              </div>
+              <div class="btn-row">
+                <button class="btn small" id="test-step2-btn" type="submit">2) Guardar mi llave</button>
+              </div>
+            </form>
+            <div class="result" id="test-flow-msg" hidden></div>
           </div>
-          <p class="note" style="margin:0;">Usa tu pregunta secreta real y te envía los 2 correos reales. No toca San Valentín y no envía notificaciones a Salo.</p>
-          <form id="test-step1-form" style="display:flex;flex-direction:column;gap:8px;">
-            <label for="test-answer" id="test-q-label" style="color:#ffe8c2;font-style:italic;font-size:0.98rem;">Paso 1 · Pregunta secreta</label>
-            <input id="test-answer" type="text" placeholder="Escribe la respuesta secreta…" autocomplete="off" />
-            <div class="btn-row">
-              <button class="btn small" id="test-step1-btn" type="submit">1) Verificar respuesta</button>
-            </div>
-          </form>
-          <form id="test-step2-form" hidden style="display:flex;flex-direction:column;gap:8px;">
-            <label for="test-payout-key" style="color:#ffe8c2;font-style:italic;font-size:0.98rem;">Paso 2 · ¿A qué llave Bre-B o Nequi te envío la sorpresa?</label>
-            <div style="display:grid;grid-template-columns:minmax(140px,180px) 1fr;gap:8px;">
-              <select id="test-payout-type" aria-label="Tipo de llave de prueba">
-                <option value="Bre-B">Llave Bre-B</option>
-                <option value="Nequi">Nequi</option>
-                <option value="Daviplata">Daviplata</option>
-                <option value="Cuenta bancaria">Cuenta bancaria</option>
-              </select>
-              <input id="test-payout-key" type="text" maxlength="80" placeholder="Ej. @tu.llave, 3001234567 o correo" autocomplete="off" />
-            </div>
-            <div class="btn-row">
-              <button class="btn small" id="test-step2-btn" type="submit">2) Guardar mi llave</button>
-            </div>
-          </form>
-          <div class="result" id="test-flow-msg" hidden></div>
-        </div>
-        <div class="result" id="gift-action-msg" hidden></div>
-        <div class="scroll-list" id="gifts-list" style="max-height:260px;">
-          <div class="empty-msg">Aún no hay vales reclamados.</div>
+          <div class="result" id="gift-action-msg" hidden></div>
+          <div class="scroll-list" id="gifts-list" style="max-height:220px;">
+            <div class="empty-msg">Aún no hay vales reclamados.</div>
+          </div>
         </div>
       </section>
 
-      <!-- CUADRO 6: CLIMA Y AMBIENTE EN INICIO (CALI) -->
-      <section class="box" style="grid-column:1 / -1;" aria-label="Clima y ambiente del inicio">
+      <!-- FILA COMPLETA: VISTAS PREVIAS PRIVADAS 2027 -->
+      <section class="box span-all" id="sec-previews" aria-label="Vistas previas privadas 2027">
         <div class="box-head">
-          <h2>🌦️ Clima y ambiente · Cali</h2>
-          <span class="box-badge" id="weather-mode-badge">Auto</span>
+          <h2>👀 Vistas previas · 2027</h2>
+          <div class="box-head-right">
+            <span class="box-badge">11 páginas</span>
+            <button class="fold-btn" type="button" aria-label="Contraer o expandir" aria-expanded="true">▾</button>
+          </div>
         </div>
-        <div class="result" id="weather-status-text">Consultando clima de Cali, Colombia…</div>
-        <div class="btn-row" id="weather-mode-buttons">
-          <button class="btn small" type="button" data-weather-mode="auto">🔄 Auto (Cali)</button>
-          <button class="btn ghost small" type="button" data-weather-mode="flores">🌸 Flores</button>
-          <button class="btn ghost small" type="button" data-weather-mode="sol">☀️ Sol</button>
-          <button class="btn ghost small" type="button" data-weather-mode="nubes">☁️ Nubes</button>
-          <button class="btn ghost small" type="button" data-weather-mode="lluvia">🌧️ Lluvia</button>
-          <button class="btn ghost small" type="button" data-weather-mode="tormenta">⛈️ Tormenta</button>
-        </div>
-        <div class="btn-row" id="weather-period-buttons">
-          <span class="note" style="margin:0;align-self:center;">Hora:</span>
-          <button class="btn small" type="button" data-weather-period="auto">🕐 Auto (Cali)</button>
-          <button class="btn ghost small" type="button" data-weather-period="dia">🌤️ Día</button>
-          <button class="btn ghost small" type="button" data-weather-period="noche">🌙 Noche</button>
-        </div>
-        <div class="btn-row">
-          <a class="btn ghost small" href="/index.html" target="_blank">Ver inicio →</a>
-          <span class="note" style="margin:0;">Previsualiza con <code>?clima=sol&amp;hora=dia</code>, <code>?clima=lluvia&amp;hora=dia</code> o <code>?hora=noche</code>.</span>
+
+        <div class="box-body">
+          <div class="preview-grid">
+            <a class="btn ghost small" href="/proyectos-3d/corazon-2027/index.html?preview=1" target="_blank">💓 Corazón 3D</a>
+            <a class="btn ghost small" href="/cartas/San_Valentin_2027.html?preview=1" target="_blank">💘 San Valentín</a>
+            <a class="btn ghost small" href="/flores/Dia_de_la_Mujer_2027.html?preview=1" target="_blank">🌸 Día de la Mujer</a>
+            <a class="btn ghost small" href="/proyectos-3d/cumple-18-salo/index.html?preview=1" target="_blank">🎂 Pastel #18</a>
+            <a class="btn ghost small" href="/cartas/Cumpleanos_Salo_18.html?preview=1" target="_blank">💌 Carta #18</a>
+            <a class="btn ghost small" href="/juegos/Trivia_Shalo_2027.html?preview=1" target="_blank">🎮 Trivia</a>
+            <a class="btn ghost small" href="/cartas/Dia_de_la_Novia_2027.html?preview=1" target="_blank">💐 Día Novia</a>
+            <a class="btn ghost small" href="/proyectos-3d/aniversario-2027/index.html?preview=1" target="_blank">🌌 Universo 3D</a>
+            <a class="btn ghost small" href="/cartas/Aniversario_2027.html?preview=1" target="_blank">🥂 Aniversario</a>
+            <a class="btn ghost small" href="/cartas/Amor_y_Amistad_2027.html?preview=1" target="_blank">🎙️ Ábrela cuando…</a>
+            <a class="btn ghost small" href="/flores/Flores_Amarillas_2027.html?preview=1" target="_blank">🌻 Girasoles</a>
+          </div>
         </div>
       </section>
     </main>
@@ -1107,6 +1280,12 @@
     const testFlowMsg = document.getElementById("test-flow-msg");
 
     document.getElementById("open-test-flow-btn").addEventListener("click", () => {
+      const box = testFlowBox.closest(".box");
+      if (box && box.classList.contains("collapsed")) {
+        box.classList.remove("collapsed");
+        const fb = box.querySelector(".fold-btn");
+        if (fb) fb.setAttribute("aria-expanded", "true");
+      }
       testFlowBox.hidden = false;
       testStep1Form.hidden = false;
       testStep2Form.hidden = true;
@@ -1374,6 +1553,16 @@
     autoRefreshCheck.addEventListener("change", () => {
       if (autoRefreshCheck.checked) startAutoRefresh();
       else stopAutoRefresh();
+    });
+
+    // Fold / unfold individual dashboard boxes (all open by default)
+    document.querySelectorAll(".box .fold-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const box = btn.closest(".box");
+        if (!box) return;
+        const collapsed = box.classList.toggle("collapsed");
+        btn.setAttribute("aria-expanded", String(!collapsed));
+      });
     });
 
     // Auto-unlock if already unlocked in this browser tab
