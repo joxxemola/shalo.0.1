@@ -44,6 +44,7 @@
     pill.id = "shalo-user-pill";
     pill.innerHTML = `<span class="u-name">✦ ${escapeHtml(fname)}</span><button type="button" id="shalo-logout-btn">Salir</button>`;
     document.body.appendChild(pill);
+    document.body.classList.add("has-user-pill");
 
     pill.querySelector("#shalo-logout-btn").addEventListener("click", async () => {
       try {
