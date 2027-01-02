@@ -709,6 +709,27 @@
           <div class="empty-msg">Aún no hay vales reclamados.</div>
         </div>
       </section>
+
+      <!-- CUADRO 6: CLIMA Y AMBIENTE EN INICIO (CALI) -->
+      <section class="box" style="grid-column:1 / -1;" aria-label="Clima y ambiente del inicio">
+        <div class="box-head">
+          <h2>🌦️ Clima y ambiente · Cali</h2>
+          <span class="box-badge" id="weather-mode-badge">Auto</span>
+        </div>
+        <div class="result" id="weather-status-text">Consultando clima de Cali, Colombia…</div>
+        <div class="btn-row" id="weather-mode-buttons">
+          <button class="btn small" type="button" data-weather-mode="auto">🔄 Auto (Cali)</button>
+          <button class="btn ghost small" type="button" data-weather-mode="flores">🌸 Flores</button>
+          <button class="btn ghost small" type="button" data-weather-mode="sol">☀️ Sol</button>
+          <button class="btn ghost small" type="button" data-weather-mode="nubes">☁️ Nubes</button>
+          <button class="btn ghost small" type="button" data-weather-mode="lluvia">🌧️ Lluvia</button>
+          <button class="btn ghost small" type="button" data-weather-mode="tormenta">⛈️ Tormenta</button>
+        </div>
+        <div class="btn-row">
+          <a class="btn ghost small" href="/index.html" target="_blank">Ver inicio →</a>
+          <span class="note" style="margin:0;">También puedes previsualizar con <code>?clima=lluvia</code>, <code>sol</code>, <code>nubes</code> o <code>tormenta</code>.</span>
+        </div>
+      </section>
     </main>
 
     <div class="footer-meta">
@@ -1147,10 +1168,57 @@
       }
     });
 
+    async function loadWeather() {
+      const badge = document.getElementById("weather-mode-badge");
+      const text = document.getElementById("weather-status-text");
+      const btns = document.querySelectorAll("[data-weather-mode]");
+      try {
+        const res = await fetch("/api/weather?scope=admin", { headers: authHeaders(), cache: "no-store" });
+        if (res.status === 401) { lockPanel(); return; }
+        if (!res.ok) return;
+        const d = await res.json();
+        const mode = d.overrideMode || "auto";
+        const w = d.weather;
+        badge.textContent = mode === "auto"
+          ? `AUTO · ${(d.activeTheme || "flores").toUpperCase()}`
+          : `MANUAL · ${(mode || "flores").toUpperCase()}`;
+        const livePart = w
+          ? `${d.city || "Cali"}: ${w.tempC !== null ? `${w.tempC}°C` : "—"} · ${w.label}`
+          : `${d.city || "Cali"}: clima no disponible (fallback Flores)`;
+        text.textContent = `${livePart} · Mostrando en inicio: ${d.activeTheme || "flores"} (${d.source || "fallback"})`;
+        btns.forEach(b => {
+          const active = b.dataset.weatherMode === mode;
+          b.className = active ? "btn small" : "btn ghost small";
+        });
+      } catch (_) {}
+    }
+
+    document.querySelectorAll("[data-weather-mode]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const mode = btn.dataset.weatherMode;
+        const text = document.getElementById("weather-status-text");
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/weather", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...authHeaders() },
+            body: JSON.stringify({ mode })
+          });
+          if (!res.ok) {
+            showBoxMsg(text, "No se pudo guardar el modo de clima.", "err");
+            return;
+          }
+          await loadWeather();
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
     async function refreshAll() {
       refreshAllBtn.disabled = true;
       try {
-        await Promise.all([loadConfig(), loadPushQueue(), loadActivityAndPresence(), loadUsers(), loadGifts()]);
+        await Promise.all([loadConfig(), loadPushQueue(), loadActivityAndPresence(), loadUsers(), loadGifts(), loadWeather()]);
         lastSyncEl.textContent = `Actualizado: ${new Date().toLocaleTimeString("es-CO", { timeZone: "America/Bogota" })}`;
       } finally {
         refreshAllBtn.disabled = false;
