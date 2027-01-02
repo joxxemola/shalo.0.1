@@ -305,7 +305,7 @@
 
     const aymMs = new Date("2027-09-18T08:00:00-05:00").getTime();
     if (nowMs >= aymMs) {
-      list.unshift({ id: "unlock-aym-2027", group: "desbloqueos", icon: "💌", time: "Amor y Amistad", title: "Amor y Amistad 2027", body: "Tu sorpresa especial de Amor y Amistad ya está abierta.", url: "/cartas/Amor_y_Amistad_2027.html", cta: "Abrir sorpresa →" });
+      list.unshift({ id: "unlock-aym-2027", group: "desbloqueos", icon: "🎙️", time: "Amor y Amistad", title: "Sobres «Ábrela cuando…»", body: "4 sobres sellados con notas y audios de voz esperando por ti.", url: "/cartas/Amor_y_Amistad_2027.html", cta: "Abrir sobres →" });
     }
 
     const amarillasMs = new Date("2027-09-21T08:00:00-05:00").getTime();

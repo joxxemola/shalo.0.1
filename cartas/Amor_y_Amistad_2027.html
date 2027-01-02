@@ -4,32 +4,207 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#14060d" />
-  <title>Amor y Amistad 2027 · Para Salo</title>
-  <meta name="description" content="Una sorpresa de Amor y Amistad 2027 en preparación para mi Shalo. 💌" />
-  <meta property="og:title" content="Amor y Amistad 2027 · Para Salo" />
+  <title>Amor y Amistad 2027 · Ábrela cuando…</title>
+  <meta name="description" content="4 sobres sellados «Ábrela cuando…» con mensajes y audios de voz para ti, mi Shalo. 💌🎙️" />
+  <meta property="og:title" content="Amor y Amistad 2027 · Ábrela cuando…" />
   <meta property="og:image" content="https://rincondeshalo.vercel.app/assets/banner-shalo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Tenor+Sans&display=swap" rel="stylesheet" />
   <style>
-    :root { --gold: #e8c98e; --rose: #f3b8cb; --cream: #fff5ee; --muted: rgba(255, 245, 238, 0.72); }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 80px 16px 48px;
-      background: radial-gradient(ellipse 90% 55% at 50% -10%, rgba(168, 46, 82, 0.48), transparent 65%), linear-gradient(180deg, #11050b 0%, #1d0914 55%, #0f0409 100%);
-      color: var(--cream); font-family: 'Cormorant Garamond', Georgia, serif; line-height: 1.62;
+    :root {
+      --gold: #e8c98e;
+      --rose: #f3b8cb;
+      --cream: #fff5ee;
+      --muted: rgba(255, 245, 238, 0.72);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .shalo-back-btn { position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); z-index: 50; display: inline-flex; padding: 8px 14px; border-radius: 999px; text-decoration: none; font-family: -apple-system, system-ui, sans-serif; font-size: 12px; color: var(--cream); background: rgba(24, 10, 18, 0.62); border: 1px solid rgba(255, 240, 232, 0.22); backdrop-filter: blur(18px); }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(168, 46, 82, 0.5), transparent 65%),
+        radial-gradient(ellipse 65% 45% at 85% 90%, rgba(232, 201, 142, 0.14), transparent 60%),
+        linear-gradient(180deg, #11050b 0%, #1d0914 55%, #0f0409 100%);
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      line-height: 1.56;
+    }
+    #fx-bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .shalo-back-btn {
+      position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left));
+      z-index: 50; display: inline-flex; padding: 8px 14px; border-radius: 999px;
+      text-decoration: none; font-family: -apple-system, system-ui, sans-serif; font-size: 12px; color: var(--cream);
+      background: rgba(24, 10, 18, 0.62); border: 1px solid rgba(255, 240, 232, 0.22); backdrop-filter: blur(18px);
+    }
     .lock-screen { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(circle, #250b18, #0c0308); text-align: center; }
     .lock-screen[hidden] { display: none; }
-    .lock-card { max-width: 390px; border-radius: 26px; border: 1px solid rgba(232, 201, 142, 0.36); background: rgba(34, 12, 21, 0.84); padding: 32px 24px; }
+    .lock-card { max-width: 390px; border-radius: 26px; border: 1px solid rgba(232, 201, 142, 0.36); background: rgba(34, 12, 21, 0.86); padding: 32px 24px; }
     .lock-card h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin: 10px 0 8px; }
-    .card { width: min(620px, 100%); border-radius: 28px; border: 1px solid rgba(232, 201, 142, 0.36); background: rgba(30, 11, 20, 0.84); backdrop-filter: blur(24px); padding: 34px 26px 28px; text-align: center; }
-    .eyebrow { display: inline-block; font-family: 'Tenor Sans', sans-serif; font-size: 0.56rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
-    h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 5vw, 2.5rem); color: #fff2db; margin-bottom: 12px; }
-    p { font-size: 1.16rem; color: var(--cream); margin-bottom: 14px; }
-    .sig { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.28rem; color: var(--gold); margin-top: 10px; }
-    .btn { text-decoration: none; border-radius: 999px; border: 1px solid rgba(232, 201, 142, 0.62); background: linear-gradient(135deg, rgba(232, 201, 142, 0.36), rgba(227, 166, 180, 0.26)); color: var(--cream); font-family: 'Tenor Sans', sans-serif; font-size: 0.58rem; letter-spacing: 0.16em; text-transform: uppercase; padding: 11px 20px; }
+    .lock-card p { color: var(--muted); font-style: italic; font-size: 1.06rem; }
+
+    .wrap { position: relative; z-index: 1; width: min(760px, 100%); margin: 0 auto; padding: 82px 16px 64px; text-align: center; }
+    .eyebrow {
+      display: inline-block; font-family: 'Tenor Sans', sans-serif; font-size: 0.56rem;
+      letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold);
+      padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(232, 201, 142, 0.3);
+      background: rgba(232, 201, 142, 0.08); margin-bottom: 12px;
+    }
+    h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5.4vw, 2.75rem); color: #fff2db; line-height: 1.1; margin-bottom: 8px; }
+    .sub { font-size: 1.15rem; font-style: italic; color: var(--muted); max-width: 520px; margin: 0 auto 26px; }
+
+    /* 4 Emergency Envelopes Grid */
+    .envelopes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+    .env-card {
+      position: relative;
+      border-radius: 24px;
+      border: 1px solid rgba(232, 201, 142, 0.34);
+      background: linear-gradient(155deg, var(--c1, #381426), var(--c2, #1e0a14));
+      backdrop-filter: blur(18px);
+      padding: 26px 16px 20px;
+      cursor: pointer;
+      color: var(--cream);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+      box-shadow: 0 22px 46px -20px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 240, 232, 0.16);
+      transition: transform 0.32s var(--spring), border-color 0.25s ease;
+    }
+    /* Envelope triangular flap */
+    .env-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 50% 44%, 100% 0);
+      background: linear-gradient(180deg, rgba(255, 236, 224, 0.14), rgba(255, 236, 224, 0.02));
+      border-bottom: 1px solid rgba(232, 201, 142, 0.2);
+      pointer-events: none;
+    }
+    .env-card:hover { transform: translateY(-4px); border-color: rgba(232, 201, 142, 0.68); }
+    .env-card:active { transform: scale(0.97); }
+    .seal {
+      position: relative; z-index: 2;
+      width: 56px; height: 56px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, var(--s1, #ff8ba8), var(--s2, #8c1e42));
+      border: 2px solid rgba(232, 201, 142, 0.68);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+      display: grid; place-items: center; font-size: 1.45rem;
+    }
+    .env-tag {
+      position: relative; z-index: 2;
+      font-family: 'Tenor Sans', sans-serif; font-size: 0.48rem; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--gold);
+    }
+    .env-title {
+      position: relative; z-index: 2;
+      font-family: 'Playfair Display', serif; font-size: 1.18rem; line-height: 1.24; color: #fff4e4;
+    }
+    .env-foot {
+      position: relative; z-index: 2;
+      font-family: 'Tenor Sans', sans-serif; font-size: 0.48rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: rgba(255, 240, 232, 0.72);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .env-card.opened .env-foot { color: var(--gold); }
+
+    .note-card {
+      border-radius: 24px; border: 1px solid rgba(232, 201, 142, 0.34);
+      background: rgba(30, 11, 20, 0.82); backdrop-filter: blur(18px); padding: 22px 20px;
+    }
+    .note-card p { font-size: 1.12rem; color: var(--cream); margin-bottom: 8px; }
+    .sig { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.24rem; color: var(--gold); }
+
+    /* Opened Letter + Voice Note Modal */
+    .backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+      background: rgba(8, 2, 6, 0.84); backdrop-filter: blur(18px);
+      opacity: 0; pointer-events: none; transition: opacity 0.28s ease;
+    }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal {
+      width: min(440px, 100%); max-height: 90dvh; overflow-y: auto;
+      border-radius: 28px; border: 1px solid rgba(232, 201, 142, 0.46);
+      background: radial-gradient(ellipse 90% 40% at 50% 0%, rgba(168, 52, 88, 0.32), transparent 65%), rgba(24, 9, 17, 0.98);
+      padding: 28px 22px 22px; text-align: center;
+      box-shadow: 0 32px 72px rgba(0, 0, 0, 0.9);
+      transform: translateY(14px) scale(0.96); transition: transform 0.34s var(--spring);
+    }
+    .backdrop.open .modal { transform: translateY(0) scale(1); }
+    .m-eyebrow { font-family: 'Tenor Sans', sans-serif; font-size: 0.52rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+    .modal h3 { font-family: 'Playfair Display', serif; font-size: 1.52rem; color: #fff2dc; margin-bottom: 12px; line-height: 1.2; }
+    .modal .letter-text { font-size: 1.15rem; color: rgba(255, 245, 238, 0.92); margin-bottom: 18px; line-height: 1.56; }
+
+    /* Custom frosted voice note player */
+    .audio-box {
+      border-radius: 20px; border: 1px solid rgba(232, 201, 142, 0.36);
+      background: rgba(14, 5, 10, 0.68); padding: 14px 14px 12px; margin-bottom: 18px;
+      text-align: left;
+    }
+    .audio-top { display: flex; align-items: center; gap: 12px; }
+    .play-btn {
+      flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%;
+      border: 1px solid rgba(255, 232, 184, 0.72);
+      background: linear-gradient(135deg, #f3d28c, #e599b2);
+      color: #240a14; font-size: 1rem; font-weight: 700; cursor: pointer;
+      display: grid; place-items: center;
+    }
+    .play-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .audio-mid { flex: 1; min-width: 0; }
+    .wave { display: flex; align-items: center; gap: 3px; height: 18px; margin-bottom: 6px; }
+    .wave span {
+      flex: 1; max-width: 5px; height: 28%; border-radius: 999px;
+      background: linear-gradient(180deg, var(--gold), var(--rose));
+      opacity: 0.55; transition: height 0.2s ease;
+    }
+    .audio-box.playing .wave span { opacity: 1; animation: eq 0.9s ease-in-out infinite alternate; }
+    .audio-box.playing .wave span:nth-child(2n) { animation-delay: 0.18s; }
+    .audio-box.playing .wave span:nth-child(3n) { animation-delay: 0.36s; }
+    @keyframes eq { from { height: 22%; } to { height: 100%; } }
+    .seek {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
+      border-radius: 999px; background: rgba(255, 240, 232, 0.2); outline: none;
+    }
+    .seek::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 13px; height: 13px;
+      border-radius: 50%; background: var(--gold); border: 1.5px solid #fff6e0; cursor: pointer;
+    }
+    .audio-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 6px; font-family: 'Tenor Sans', sans-serif; font-size: 0.5rem;
+      letter-spacing: 0.12em; color: var(--muted);
+    }
+    .speed-btn {
+      border: 1px solid rgba(255, 240, 232, 0.22); background: rgba(255, 255, 255, 0.06);
+      color: var(--gold); border-radius: 999px; padding: 2px 8px;
+      font-family: inherit; font-size: 0.48rem; cursor: pointer;
+    }
+    .audio-missing {
+      text-align: center; font-size: 0.96rem; font-style: italic;
+      color: var(--rose); padding: 6px 4px;
+    }
+    .audio-missing code {
+      display: block; margin-top: 4px; font-family: ui-monospace, Menlo, monospace;
+      font-style: normal; font-size: 0.72rem; color: var(--gold);
+    }
+    .modal-btn {
+      border-radius: 999px; border: 1px solid rgba(232, 201, 142, 0.62);
+      background: linear-gradient(135deg, rgba(232, 201, 142, 0.36), rgba(227, 166, 180, 0.26));
+      color: var(--cream); font-family: 'Tenor Sans', sans-serif; font-size: 0.58rem;
+      letter-spacing: 0.16em; text-transform: uppercase; padding: 10px 22px; cursor: pointer;
+      text-decoration: none;
+    }
+    @media (max-width: 520px) {
+      .envelopes { grid-template-columns: 1fr; }
+    }
   </style>
   <!-- Vercel Web Analytics & Speed Insights -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -38,24 +213,62 @@
   <script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
 <body data-shalo-page="/cartas/Amor_y_Amistad_2027.html" data-shalo-label="Amor y Amistad 2027" data-shalo-reaction="true">
+  <canvas id="fx-bg" aria-hidden="true"></canvas>
   <a class="shalo-back-btn" href="../index.html">← Shalo</a>
 
   <div class="lock-screen" id="lock-screen" hidden>
     <div class="lock-card">
       <div style="font-size:2.4rem;">💌</div>
       <h2>Aún no es momento</h2>
-      <p>Tu sorpresa de Amor y Amistad se abre el 18 de septiembre de 2027 a las 8:00 AM ✨</p>
-      <a class="btn" href="../index.html" style="display:inline-flex;margin-top:18px;">← Volver a Shalo</a>
+      <p>Tus sobres «Ábrela cuando…» se abren el 18 de septiembre de 2027 a las 8:00 AM ✨</p>
+      <a class="modal-btn" href="../index.html" style="display:inline-flex;margin-top:18px;">← Volver a Shalo</a>
     </div>
   </div>
 
-  <main class="card">
+  <main class="wrap">
     <span class="eyebrow">✦ 18 de septiembre 2027 · Amor y Amistad</span>
-    <h1>Feliz Amor y Amistad, mi Shalo</h1>
-    <p>Gracias por ser mi novia, mi mejor amiga, mi cómplice de risas y la persona con la que siempre quiero compartir cada plan y cada día.</p>
-    <p style="font-style:italic;color:var(--rose);">Aquí pronto pondremos la nueva sorpresa interactiva especial de este día ✨</p>
-    <div class="sig">Con todo mi amor, Tu Spider-Man ❤️</div>
+    <h1>Ábrela cuando…</h1>
+    <p class="sub">4 sobres de emergencia con una nota y un audio de mi voz pensado justo para ese momento, mi Shalo. Guárdalos y ábrelos cuando los necesites.</p>
+
+    <div class="envelopes" id="envelopes"></div>
+
+    <section class="note-card">
+      <p>Feliz Día del Amor y la Amistad, mi cachetona. Gracias por ser mi novia, mi mejor amiga y mi lugar seguro en cualquier día.</p>
+      <div class="sig">Siempre contigo, Tu Spider-Man ❤️</div>
+    </section>
   </main>
+
+  <div class="backdrop" id="backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div id="m-seal" style="font-size:2.2rem;margin-bottom:4px;">💌</div>
+      <div class="m-eyebrow">Ábrela cuando…</div>
+      <h3 id="m-title"></h3>
+      <p class="letter-text" id="m-text"></p>
+
+      <div class="audio-box" id="audio-box">
+        <div id="audio-ready">
+          <div class="audio-top">
+            <button class="play-btn" id="play-btn" type="button" aria-label="Reproducir audio">▶</button>
+            <div class="audio-mid">
+              <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              <input class="seek" id="seek" type="range" min="0" max="100" value="0" aria-label="Progreso del audio" />
+            </div>
+          </div>
+          <div class="audio-meta">
+            <span id="time-label">0:00 / 0:00</span>
+            <button class="speed-btn" id="speed-btn" type="button">1×</button>
+          </div>
+        </div>
+        <div class="audio-missing" id="audio-missing" hidden>
+          🎙️ Audio de voz en camino para ti, mi pinshesa.
+          <code id="audio-hint"></code>
+        </div>
+      </div>
+
+      <audio id="voice-audio" preload="metadata"></audio>
+      <button class="modal-btn" id="m-close" type="button">Cerrar sobre</button>
+    </div>
+  </div>
 
   <script>
     (() => {
@@ -63,8 +276,182 @@
       const preview = new URLSearchParams(window.location.search).get("preview") === "1";
       if (!preview && Date.now() < UNLOCK_AT) {
         document.getElementById("lock-screen").hidden = false;
-        document.querySelector(".card").style.display = "none";
+        document.querySelector(".wrap").style.display = "none";
+        return;
       }
+
+      // Jose: graba tus 4 audios (.mp3 o .m4a) y súbelos dentro de cartas/audios-aym/
+      const ENVELOPES = [
+        {
+          id: "extranes",
+          emoji: "💜",
+          title: "Cuando me extrañes",
+          audio: "audios-aym/extranes.mp3",
+          c1: "#3c1a48", c2: "#1f0c26", s1: "#d9a9ff", s2: "#6b3896",
+          text: "Cierra los ojos un segundito, mi Shalo. Yo también estoy pensando en ti, en tu sonrisa y en el próximo abrazo fuerte que te voy a dar. Aquí estoy siempre a un mensaje y a una llamada."
+        },
+        {
+          id: "estudio",
+          emoji: "🩺",
+          title: "Cuando estés cansada de estudiar",
+          audio: "audios-aym/estudio.mp3",
+          c1: "#1a2844", c2: "#0f1628", s1: "#9cc4ff", s2: "#355d9c",
+          text: "Respira hondo, mi pinshesa. Sé lo mucho que te esfuerzas en enfermería y estoy demasiado orgulloso de ti. No tienes que poder con todo hoy: descansa un poquito, que vas a llegar lejísimos."
+        },
+        {
+          id: "reir",
+          emoji: "✨",
+          title: "Cuando necesites reírte",
+          audio: "audios-aym/reir.mp3",
+          c1: "#442e18", c2: "#22160c", s1: "#ffdc8a", s2: "#a87022",
+          text: "Si estás seria o el día estuvo pesado, acuérdate de nuestras fotos navideñas con barbas de Santa y de todas las bobadas que digo para verte reír con esos cacheticos hermosos, mi cachetona."
+        },
+        {
+          id: "teamo",
+          emoji: "❤️",
+          title: "Cuando quieras recordar cuánto te amo",
+          audio: "audios-aym/teamo.mp3",
+          c1: "#4a1426", c2: "#240812", s1: "#ff88a8", s2: "#991f42",
+          text: "Por si alguna vez lo dudas aunque sea un milímetro: te amo muchísimo, te elijo con calma cada día y eres lo más bonito que tengo. Siempre tuyo, Tu Spider-Man ❤️"
+        }
+      ];
+
+      const KEY = "shalo_aym_2027_opened";
+      let opened = new Set();
+      try { const s = JSON.parse(localStorage.getItem(KEY) || "[]"); if (Array.isArray(s)) opened = new Set(s); } catch (_) {}
+
+      const grid = document.getElementById("envelopes");
+      const backdrop = document.getElementById("backdrop");
+      const audio = document.getElementById("voice-audio");
+      const audioBox = document.getElementById("audio-box");
+      const audioReady = document.getElementById("audio-ready");
+      const audioMissing = document.getElementById("audio-missing");
+      const audioHint = document.getElementById("audio-hint");
+      const playBtn = document.getElementById("play-btn");
+      const seek = document.getElementById("seek");
+      const timeLabel = document.getElementById("time-label");
+      const speedBtn = document.getElementById("speed-btn");
+      const speeds = [1, 1.25, 1.5];
+      let speedIdx = 0;
+
+      function fmt(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+        return `${m}:${String(s).padStart(2, "0")}`;
+      }
+
+      function stopAudio() {
+        audio.pause();
+        audioBox.classList.remove("playing");
+        playBtn.textContent = "▶";
+      }
+
+      function renderCards() {
+        grid.innerHTML = "";
+        ENVELOPES.forEach(env => {
+          const isOpen = opened.has(env.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "env-card" + (isOpen ? " opened" : "");
+          btn.style.setProperty("--c1", env.c1);
+          btn.style.setProperty("--c2", env.c2);
+          btn.style.setProperty("--s1", env.s1);
+          btn.style.setProperty("--s2", env.s2);
+          btn.innerHTML = `
+            <span class="seal" aria-hidden="true">${env.emoji}</span>
+            <span class="env-tag">Ábrela cuando…</span>
+            <span class="env-title">${env.title}</span>
+            <span class="env-foot">${isOpen ? "✦ Escuchada · Volver a abrir" : "🎙️ Nota + audio de voz"}</span>
+          `;
+          btn.addEventListener("click", () => openEnvelope(env));
+          grid.appendChild(btn);
+        });
+      }
+
+      function openEnvelope(env) {
+        stopAudio();
+        opened.add(env.id);
+        try { localStorage.setItem(KEY, JSON.stringify([...opened])); } catch (_) {}
+        renderCards();
+
+        document.getElementById("m-seal").textContent = env.emoji;
+        document.getElementById("m-title").textContent = env.title;
+        document.getElementById("m-text").textContent = env.text;
+
+        audioReady.hidden = false;
+        audioMissing.hidden = true;
+        audioHint.textContent = preview ? `Sube tu grabación en cartas/${env.audio}` : "";
+        seek.value = "0";
+        timeLabel.textContent = "0:00 / 0:00";
+        audio.src = env.audio;
+        audio.playbackRate = speeds[speedIdx];
+        audio.load();
+        backdrop.classList.add("open");
+      }
+
+      audio.addEventListener("error", () => {
+        stopAudio();
+        audioReady.hidden = true;
+        audioMissing.hidden = false;
+      });
+      audio.addEventListener("loadedmetadata", () => {
+        timeLabel.textContent = `0:00 / ${fmt(audio.duration)}`;
+      });
+      audio.addEventListener("timeupdate", () => {
+        if (!audio.duration) return;
+        seek.value = String((audio.currentTime / audio.duration) * 100);
+        timeLabel.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
+      });
+      audio.addEventListener("ended", stopAudio);
+
+      playBtn.addEventListener("click", () => {
+        if (audio.paused) {
+          audio.play().then(() => {
+            audioBox.classList.add("playing");
+            playBtn.textContent = "❚❚";
+          }).catch(() => {});
+        } else {
+          stopAudio();
+        }
+      });
+      seek.addEventListener("input", () => {
+        if (audio.duration) audio.currentTime = (Number(seek.value) / 100) * audio.duration;
+      });
+      speedBtn.addEventListener("click", () => {
+        speedIdx = (speedIdx + 1) % speeds.length;
+        audio.playbackRate = speeds[speedIdx];
+        speedBtn.textContent = `${speeds[speedIdx]}×`;
+      });
+
+      function closeModal() { stopAudio(); backdrop.classList.remove("open"); }
+      document.getElementById("m-close").addEventListener("click", closeModal);
+      backdrop.addEventListener("click", e => { if (e.target === backdrop) closeModal(); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+      // Gentle ambient petals & gold bokeh
+      const cv = document.getElementById("fx-bg"), ctx = cv.getContext("2d");
+      let W = 0, H = 0;
+      const pts = Array.from({ length: 30 }, (_, i) => ({
+        x: Math.random() * 1200, y: Math.random() * 900,
+        vx: (Math.random() - 0.5) * 0.38, vy: 0.32 + Math.random() * 0.5,
+        sz: i % 3 === 0 ? 2.5 + Math.random() * 2.5 : 4.5 + Math.random() * 4.5,
+        r: Math.random() * 6.28, c: ["#f3b8cb", "#e8c98e", "#d9b6f7"][i % 3], dot: i % 3 === 0
+      }));
+      function rsz() { W = window.innerWidth; H = window.innerHeight; cv.width = W; cv.height = H; }
+      rsz(); window.addEventListener("resize", rsz);
+      function tick() {
+        ctx.clearRect(0, 0, W, H);
+        pts.forEach(p => {
+          p.x += p.vx + Math.sin(p.y * 0.012) * 0.3; p.y += p.vy; p.r += 0.012;
+          if (p.y > H + 14) { p.y = -14; p.x = Math.random() * W; }
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = 0.45; ctx.fillStyle = p.c;
+          ctx.beginPath(); if (p.dot) ctx.arc(0, 0, p.sz, 0, Math.PI * 2); else ctx.ellipse(0, 0, p.sz, p.sz * 0.52, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.restore();
+        });
+        requestAnimationFrame(tick);
+      }
+      renderCards();
+      tick();
     })();
   </script>
   <script src="/assets/shalo-live.js" defer></script>
