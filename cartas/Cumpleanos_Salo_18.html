@@ -60,6 +60,11 @@
     .scratch-actions { margin-top: 12px; min-height: 38px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .claim-btn { border-radius: 999px; border: 1px solid rgba(255, 232, 184, 0.82); background: linear-gradient(135deg, #f3d28c, #e599b2); color: #260a14; font-family: 'Tenor Sans', sans-serif; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; padding: 11px 22px; cursor: pointer; }
     .claim-btn[hidden] { display: none; }
+    [hidden] { display: none !important; }
+    .gift-form { display: flex; flex-direction: column; gap: 8px; width: min(340px, 100%); margin-top: 6px; }
+    .gift-form label { font-size: 0.98rem; color: #ffe8c2; font-style: italic; }
+    .gift-form input, .gift-form select { border-radius: 14px; border: 1px solid rgba(232, 201, 142, 0.45); background: rgba(18, 6, 12, 0.84); color: #fff5ee; font-family: inherit; font-size: 1.02rem; padding: 10px 12px; text-align: center; outline: none; }
+    .gift-form input:focus, .gift-form select:focus { border-color: rgba(244, 212, 148, 0.88); }
     .claim-status { font-size: 0.95rem; font-style: italic; color: var(--rose); }
     .gallery-title { text-align: center; font-family: 'Tenor Sans', sans-serif; font-size: 0.56rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin: 26px 0 12px; }
     .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
@@ -113,20 +118,20 @@
           <canvas class="scratch-canvas" id="scratch-canvas" aria-label="Raspa aquí para descubrir tu regalo de cumpleaños"></canvas>
         </div>
         <div class="scratch-actions">
-          <form id="verify-gift-form" hidden style="display:flex;flex-direction:column;gap:8px;width:min(340px,100%);margin-top:4px;">
-            <label for="gift-answer" id="gift-q-label" style="font-size:0.98rem;color:#ffe8c2;font-style:italic;"></label>
-            <input id="gift-answer" type="text" placeholder="Escribe tu respuesta secreta…" autocomplete="off" style="border-radius:14px;border:1px solid rgba(232,201,142,0.45);background:rgba(14,5,10,0.72);color:#fff5ee;font-family:inherit;font-size:1.05rem;padding:10px 12px;text-align:center;outline:none;" />
+          <form id="verify-gift-form" class="gift-form" hidden>
+            <label for="gift-answer" id="gift-q-label"></label>
+            <input id="gift-answer" type="text" placeholder="Escribe tu respuesta secreta…" autocomplete="off" />
             <button class="claim-btn" id="claim-btn" type="submit">🎁 Verificar y reclamar</button>
           </form>
-          <form id="payout-key-form" hidden style="display:flex;flex-direction:column;gap:8px;width:min(340px,100%);margin-top:6px;">
-            <label for="payout-key" style="font-size:0.98rem;color:#ffe8c2;font-style:italic;">¿A qué llave Bre-B o Nequi te envío tu sorpresa?</label>
-            <select id="payout-type" aria-label="Tipo de llave o cuenta" style="border-radius:14px;border:1px solid rgba(232,201,142,0.45);background:rgba(20,7,14,0.88);color:#fff5ee;font-family:inherit;font-size:1rem;padding:9px 12px;text-align:center;outline:none;">
+          <form id="payout-key-form" class="gift-form" hidden>
+            <label for="payout-key">¿A qué llave Bre-B o Nequi te envío tu sorpresa?</label>
+            <select id="payout-type" aria-label="Tipo de llave o cuenta">
               <option value="Bre-B">Llave Bre-B</option>
               <option value="Nequi">Nequi</option>
               <option value="Daviplata">Daviplata</option>
               <option value="Cuenta bancaria">Cuenta bancaria</option>
             </select>
-            <input id="payout-key" type="text" maxlength="80" placeholder="Ej. @tu.llave, 3001234567 o correo" autocomplete="off" style="border-radius:14px;border:1px solid rgba(232,201,142,0.45);background:rgba(14,5,10,0.72);color:#fff5ee;font-family:inherit;font-size:1.05rem;padding:10px 12px;text-align:center;outline:none;" />
+            <input id="payout-key" type="text" maxlength="80" placeholder="Ej. @tu.llave, 3001234567 o correo" autocomplete="off" />
             <button class="claim-btn" id="payout-save-btn" type="submit">🔑 Guardar mi llave</button>
           </form>
           <span class="claim-status" id="claim-status">Desliza el dedo sobre la lámina dorada ✨</span>
@@ -308,9 +313,11 @@
             return;
           }
           giftMeta.status = data.status; giftMeta.code = data.code; giftMeta.hasPayoutKey = false;
+          claimBtn.disabled = false; claimBtn.textContent = "🎁 Verificar y reclamar";
           burst(claimBtn); syncClaimedUI();
           return;
         }
+        claimBtn.disabled = false; claimBtn.textContent = "🎁 Verificar y reclamar";
         burst(claimBtn); verifyForm.hidden = true;
         payoutForm.hidden = false; payoutEditBtn.hidden = true;
         claimStatus.textContent = "✨ Vista previa: tras responder bien, aparece este campo para guardar tu llave de forma privada.";
