@@ -2909,6 +2909,8 @@
       const ripples = [];
       const sunMotes = [];
       const sparkles = [];
+      const shootingStars = [];
+      const lightningBolts = [];
       let weatherTheme = "flores";
       let dayPeriod = (() => {
         try {
@@ -2921,13 +2923,21 @@
       let weatherCity = "Cali";
       let lightningAlpha = 0;
       let nextLightningFrame = 280;
+      let constellationBoost = 0;
+      let lastShootingStarAt = 0;
+      let moonPhaseIdx = 0; // 0: creciente, 1: media, 2: llena, 3: menguante
+      let moonGlowBoost = 0;
+      const sunState = {
+        x: 0, y: 0, homeX: 0, homeY: 0,
+        initialized: false, dragging: false, boost: 0
+      };
 
       const HINT_BY_THEME = {
         flores: "Desliza o toca el fondo para jugar con las flores",
-        sol: "Cali · Soleado — desliza o toca la luz dorada",
-        nubes: "Cali · Nublado — las nubes pasan despacio",
-        lluvia: "Cali · Lloviendo — toca el fondo para crear ondas",
-        tormenta: "Cali · Tormenta — abrigo y calma contigo"
+        sol: "Cali · Soleado — arrastra el sol o toca para lanzar destellos",
+        nubes: "Cali · Nublado — desliza o toca para desordenar las nubes",
+        lluvia: "Cali · Lloviendo — usa tu dedo como paraguas y desordena nubes",
+        tormenta: "Cali · Tormenta — toca el cielo para relámpagos y desordenar nubes"
       };
 
       const pointer = {
@@ -2960,20 +2970,53 @@
         const count = isCompact ? (isRain || isStorm ? 6 : 8) : (isRain || isStorm ? 9 : 12);
         for (let i = 0; i < count; i++) {
           const yBand = isRain || isStorm ? H * 0.24 : H * 0.62;
+          const cy = 28 + Math.random() * yBand;
           clouds.push({
             x: Math.random() * (W + 300) - 150,
-            y: 28 + Math.random() * yBand,
+            y: cy,
+            homeY: cy,
             w: (isCompact ? 150 : 210) + Math.random() * (isCompact ? 130 : 220),
             h: 46 + Math.random() * 44,
-            vx: (0.12 + Math.random() * 0.22) * (isStorm ? 1.85 : isRain ? 1.35 : 1),
+            baseVx: (0.12 + Math.random() * 0.22) * (isStorm ? 1.85 : isRain ? 1.35 : 1),
+            vx: 0,
+            vy: 0,
             alpha: isStorm ? 0.22 + Math.random() * 0.12 : isRain ? 0.17 + Math.random() * 0.1 : 0.11 + Math.random() * 0.09,
             puffs: [
-              { ox: -0.28, oy: 0.08, r: 0.42 },
-              { ox: -0.05, oy: -0.14, r: 0.56 },
-              { ox: 0.22, oy: 0.04, r: 0.46 },
-              { ox: 0.36, oy: 0.16, r: 0.32 }
+              { ox: -0.28, oy: 0.08, r: 0.42, dx: 0, dy: 0, vx: 0, vy: 0 },
+              { ox: -0.05, oy: -0.14, r: 0.56, dx: 0, dy: 0, vx: 0, vy: 0 },
+              { ox: 0.22, oy: 0.04, r: 0.46, dx: 0, dy: 0, vx: 0, vy: 0 },
+              { ox: 0.36, oy: 0.16, r: 0.32, dx: 0, dy: 0, vx: 0, vy: 0 }
             ]
           });
+        }
+      }
+
+      function scatterCloudsAt(x, y, radius, strength) {
+        const r2 = radius * radius;
+        for (let i = 0; i < clouds.length; i++) {
+          const c = clouds[i];
+          const cdx = c.x - x, cdy = c.y - y;
+          const cd2 = cdx * cdx + cdy * cdy;
+          if (cd2 < r2 * 2.2) {
+            const cd = Math.max(1, Math.sqrt(cd2));
+            const cf = Math.max(0, 1 - cd / (radius * 1.48));
+            c.vx += (cdx / cd) * cf * strength * 0.9 + pointer.vx * cf * 0.09;
+            c.vy += (cdy / cd) * cf * strength * 0.45 + pointer.vy * cf * 0.06;
+          }
+          for (let j = 0; j < c.puffs.length; j++) {
+            const pf = c.puffs[j];
+            const px = c.x + pf.ox * c.w + pf.dx;
+            const py = c.y + pf.oy * c.h + pf.dy;
+            const dx = px - x, dy = py - y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < r2 * 1.35 && d2 > 0.5) {
+              const d = Math.sqrt(d2);
+              const f = 1 - d / (radius * 1.16);
+              const jitter = (Math.random() - 0.5) * 0.55;
+              pf.vx += (dx / d) * f * strength * 1.45 + jitter;
+              pf.vy += (dy / d) * f * strength * 1.15 + (Math.random() - 0.5) * 0.55;
+            }
+          }
         }
       }
 
@@ -2996,6 +3039,13 @@
 
       function initSun() {
         sunMotes.length = 0;
+        sunState.homeX = W * (isCompact ? 0.82 : 0.8);
+        sunState.homeY = H * 0.15;
+        if (!sunState.initialized) {
+          sunState.x = sunState.homeX;
+          sunState.y = sunState.homeY;
+          sunState.initialized = true;
+        }
         const count = isCompact ? 34 : 68;
         for (let i = 0; i < count; i++) {
           sunMotes.push({
@@ -3011,6 +3061,44 @@
         }
       }
 
+      function getMoonPos() {
+        return {
+          x: W * (isCompact ? 0.82 : 0.8),
+          y: H * (isCompact ? 0.14 : 0.16),
+          r: isCompact ? 22 : 30
+        };
+      }
+
+      function spawnShootingStar(fromX, fromY) {
+        if (shootingStars.length >= 6) shootingStars.shift();
+        const x = fromX ?? Math.random() * W * 0.75;
+        const y = fromY ?? Math.random() * H * 0.38;
+        const ang = 0.42 + Math.random() * 0.35;
+        const spd = 7.5 + Math.random() * 4.5;
+        shootingStars.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          len: 52 + Math.random() * 58,
+          life: 1
+        });
+      }
+
+      function triggerLightning(originX) {
+        if (reducedMotion) return;
+        lightningAlpha = 0.28;
+        const startX = typeof originX === "number" ? originX : W * (0.2 + Math.random() * 0.6);
+        const pts = [{ x: startX, y: 0 }];
+        let cx = startX, cy = 0;
+        const segs = 7;
+        for (let i = 1; i <= segs; i++) {
+          cx += (Math.random() - 0.5) * 56;
+          cy += (H * 0.48) / segs + (Math.random() - 0.5) * 14;
+          pts.push({ x: cx, y: cy });
+        }
+        lightningBolts.push({ pts, alpha: 0.85 });
+      }
+
       function setWeatherTheme(nextTheme, cityLabel, nextPeriod) {
         const valid = ["flores", "sol", "nubes", "lluvia", "tormenta"];
         const chosen = valid.includes(nextTheme) ? nextTheme : "flores";
@@ -3021,14 +3109,20 @@
         document.body.dataset.period = dayPeriod;
         if (playHintText) {
           const base = HINT_BY_THEME[chosen] || HINT_BY_THEME.flores;
-          const periodLabel = dayPeriod === "dia" ? "día" : "noche";
-          playHintText.textContent = chosen === "flores"
-            ? `${base} · ${periodLabel}`
-            : base.replace("Cali", weatherCity).replace("Soleado", dayPeriod === "dia" ? "Soleado" : "Noche despejada");
+          if (chosen === "sol" && dayPeriod === "noche") {
+            playHintText.textContent = `${weatherCity} · Noche despejada — toca la luna o lanza estrellas fugaces`;
+          } else if (chosen === "flores" && dayPeriod === "noche") {
+            playHintText.textContent = "Toca las flores, la luna o el cielo para constelaciones ✨";
+          } else {
+            playHintText.textContent = base.replace("Cali", weatherCity);
+          }
         }
         ripples.length = 0;
         sparkles.length = 0;
+        shootingStars.length = 0;
+        lightningBolts.length = 0;
         lightningAlpha = 0;
+        constellationBoost = 0;
         if (chosen === "nubes") initClouds("nubes");
         else if (chosen === "lluvia") { initClouds("lluvia"); initRain(false); }
         else if (chosen === "tormenta") {
@@ -3039,41 +3133,114 @@
       }
 
       function drawCrescentMoon(scale = 1, alpha = 0.85) {
-        const mx = W * (isCompact ? 0.82 : 0.8);
-        const my = H * (isCompact ? 0.14 : 0.16);
+        const mp = getMoonPos();
+        const mx = mp.x, my = mp.y;
         const r = (isCompact ? 20 : 28) * scale;
-        const halo = ctx.createRadialGradient(mx, my, r * 0.25, mx, my, r * 4.2);
-        halo.addColorStop(0, `rgba(255, 240, 204, ${(0.26 * alpha).toFixed(3)})`);
-        halo.addColorStop(0.42, `rgba(226, 206, 238, ${(0.1 * alpha).toFixed(3)})`);
+        const glowAlpha = Math.min(1, alpha + moonGlowBoost * 0.4);
+        const halo = ctx.createRadialGradient(mx, my, r * 0.25, mx, my, r * (4.2 + moonGlowBoost * 1.4));
+        halo.addColorStop(0, `rgba(255, 240, 204, ${(0.28 * glowAlpha).toFixed(3)})`);
+        halo.addColorStop(0.42, `rgba(226, 206, 238, ${(0.12 * glowAlpha).toFixed(3)})`);
         halo.addColorStop(1, "rgba(226, 206, 238, 0)");
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(mx, my, r * 4.2, 0, Math.PI * 2);
+        ctx.arc(mx, my, r * (4.2 + moonGlowBoost * 1.4), 0, Math.PI * 2);
         ctx.fill();
+        if (moonGlowBoost > 0.005) moonGlowBoost *= 0.94;
 
-        // Pure geometric crescent moon (transparent cutout, zero dark overlay disc)
+        // 4 interactive moon phases: creciente -> media -> llena -> menguante
         ctx.save();
         ctx.translate(mx, my);
         ctx.rotate(-0.42);
-        ctx.globalAlpha = alpha;
+        ctx.globalAlpha = Math.min(1, alpha + moonGlowBoost * 0.35);
         ctx.fillStyle = "#fff1d0";
         ctx.beginPath();
-        ctx.arc(0, 0, r, -Math.PI * 0.5, Math.PI * 0.5, false);
-        ctx.quadraticCurveTo(r * 0.85, 0, 0, -r);
-        ctx.closePath();
+        if (moonPhaseIdx === 2) {
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+        } else if (moonPhaseIdx === 1) {
+          ctx.arc(0, 0, r, -Math.PI * 0.5, Math.PI * 0.5, false);
+          ctx.closePath();
+        } else if (moonPhaseIdx === 3) {
+          ctx.arc(0, 0, r, Math.PI * 0.5, -Math.PI * 0.5, false);
+          ctx.quadraticCurveTo(-r * 0.82, 0, 0, r);
+          ctx.closePath();
+        } else {
+          ctx.arc(0, 0, r, -Math.PI * 0.5, Math.PI * 0.5, false);
+          ctx.quadraticCurveTo(r * 0.85, 0, 0, -r);
+          ctx.closePath();
+        }
         ctx.fill();
         ctx.restore();
+      }
+
+      function drawSparklesLayer() {
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          const sp = sparkles[i];
+          sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.025;
+          if (sp.life <= 0) { sparkles.splice(i, 1); continue; }
+          ctx.fillStyle = `rgba(255, 236, 184, ${(sp.life * 0.85).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r * sp.life, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       function drawStarsLayer(dimFactor = 1) {
         for (let i = 0; i < stars.length; i++) {
           const s = stars[i];
-          const alpha = dimFactor * (0.2 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase + frame * s.speed)));
+          const near = pointer.active ? Math.max(0, 1 - Math.hypot(s.x - pointer.x, s.y - pointer.y) / 150) : 0;
+          const alpha = Math.min(1, dimFactor * (0.2 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase + frame * s.speed)) + near * 0.4));
           ctx.fillStyle = `rgba(232, 201, 142, ${alpha.toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.arc(s.x, s.y, s.r + near * 0.9, 0, Math.PI * 2);
           ctx.fill();
         }
+
+        // Interactive soft constellation lines lit up by taps/swipes
+        if (constellationBoost > 0.02) {
+          ctx.lineWidth = 0.8;
+          for (let i = 0; i < stars.length; i++) {
+            const a = stars[i];
+            for (let j = i + 1; j < stars.length; j++) {
+              const b = stars[j];
+              const dx = a.x - b.x, dy = a.y - b.y;
+              const d2 = dx * dx + dy * dy;
+              if (d2 < 9200) {
+                const distFactor = 1 - d2 / 9200;
+                ctx.strokeStyle = `rgba(244, 214, 162, ${(constellationBoost * distFactor * 0.34).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+              }
+            }
+          }
+          constellationBoost *= 0.985;
+        }
+
+        // Shooting stars
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const st = shootingStars[i];
+          st.x += st.vx;
+          st.y += st.vy;
+          st.life -= 0.022;
+          if (st.life <= 0 || st.x > W + 80 || st.y > H + 80) {
+            shootingStars.splice(i, 1);
+            continue;
+          }
+          const mag = Math.hypot(st.vx, st.vy) || 1;
+          const tx = st.x - (st.vx / mag) * st.len * st.life;
+          const ty = st.y - (st.vy / mag) * st.len * st.life;
+          const sg = ctx.createLinearGradient(st.x, st.y, tx, ty);
+          sg.addColorStop(0, `rgba(255, 246, 214, ${(st.life * 0.92).toFixed(3)})`);
+          sg.addColorStop(1, "rgba(255, 224, 168, 0)");
+          ctx.strokeStyle = sg;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(st.x, st.y);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+        }
+        drawSparklesLayer();
       }
 
       function resetBins() {
@@ -3239,10 +3406,31 @@
 
       window.addEventListener("pointermove", (e) => {
         updatePointer(e.clientX, e.clientY);
+        if (weatherTheme === "sol" && dayPeriod === "dia" && sunState.dragging) {
+          sunState.x = Math.max(40, Math.min(W - 40, e.clientX));
+          sunState.y = Math.max(40, Math.min(H * 0.72, e.clientY));
+          sunState.boost = 1;
+          if (Math.random() < 0.35) spawnSunSparkles(sunState.x, sunState.y, 2);
+        } else if (weatherTheme === "nubes" || weatherTheme === "lluvia" || weatherTheme === "tormenta") {
+          scatterCloudsAt(e.clientX, e.clientY, isTouch ? 120 : 160, 0.9);
+        }
+        if (dayPeriod === "noche" && (weatherTheme === "flores" || weatherTheme === "sol" || weatherTheme === "nubes")) {
+          constellationBoost = Math.min(1, constellationBoost + 0.06);
+          const now = performance.now();
+          if (Math.hypot(pointer.vx, pointer.vy) > 9 && now - lastShootingStarAt > 650) {
+            lastShootingStarAt = now;
+            spawnShootingStar(e.clientX, e.clientY);
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("pointerup", () => {
+        sunState.dragging = false;
       }, { passive: true });
 
       window.addEventListener("pointerleave", () => {
         pointer.active = false;
+        sunState.dragging = false;
         pointer.vx = 0;
         pointer.vy = 0;
       });
@@ -3270,16 +3458,32 @@
         for (let i = 0; i < clouds.length; i++) {
           const c = clouds[i];
           if (!reducedMotion) {
-            c.x += c.vx;
-            if (c.x - c.w > W + 40) {
+            c.x += c.baseVx + c.vx;
+            c.y += c.vy;
+            c.vx *= 0.94;
+            c.vy *= 0.92;
+            c.y += (c.homeY - c.y) * 0.012;
+            if (c.x - c.w > W + 50) {
               c.x = -c.w - 40;
-              c.y = 28 + Math.random() * (isDark ? H * 0.24 : H * 0.6);
+              c.homeY = 28 + Math.random() * (isDark ? H * 0.24 : H * 0.6);
+              c.y = c.homeY;
+            } else if (c.x + c.w < -80) {
+              c.x = W + c.w * 0.5;
             }
           }
           for (let j = 0; j < c.puffs.length; j++) {
             const pf = c.puffs[j];
-            const px = c.x + pf.ox * c.w;
-            const py = c.y + pf.oy * c.h;
+            if (!reducedMotion) {
+              pf.dx += pf.vx;
+              pf.dy += pf.vy;
+              pf.vx *= 0.92;
+              pf.vy *= 0.92;
+              // Gently re-gather puffs back into a cloud over time
+              pf.dx *= 0.985;
+              pf.dy *= 0.985;
+            }
+            const px = c.x + pf.ox * c.w + pf.dx;
+            const py = c.y + pf.oy * c.h + pf.dy;
             const pr = pf.r * c.w * 0.58;
             const g = ctx.createRadialGradient(px, py, pr * 0.08, px, py, pr);
             if (isDark) {
@@ -3314,33 +3518,40 @@
           drawStarsLayer(0.95);
           drawCrescentMoon(1.08, 0.92);
         } else {
-          const sx = W * (isCompact ? 0.84 : 0.82);
-          const sy = H * 0.14;
-          const maxR = Math.max(W, H) * 0.65;
+          if (!sunState.initialized) initSun();
+          if (!sunState.dragging && !reducedMotion) {
+            sunState.x += (sunState.homeX - sunState.x) * 0.004;
+            sunState.y += (sunState.homeY - sunState.y) * 0.004;
+          }
+          sunState.boost *= 0.95;
+          const sx = sunState.x;
+          const sy = sunState.y;
+          const b = sunState.boost;
+          const maxR = Math.max(W, H) * (0.65 + b * 0.14);
           const halo = ctx.createRadialGradient(sx, sy, 8, sx, sy, maxR);
-          halo.addColorStop(0, "rgba(255, 238, 186, 0.48)");
-          halo.addColorStop(0.2, "rgba(250, 206, 134, 0.2)");
+          halo.addColorStop(0, `rgba(255, 238, 186, ${(0.48 + b * 0.24).toFixed(3)})`);
+          halo.addColorStop(0.2, `rgba(250, 206, 134, ${(0.2 + b * 0.14).toFixed(3)})`);
           halo.addColorStop(0.58, "rgba(236, 174, 124, 0.05)");
           halo.addColorStop(1, "rgba(232, 162, 120, 0)");
           ctx.fillStyle = halo;
           ctx.fillRect(0, 0, W, H);
 
-          // Luminous sun disc
-          ctx.fillStyle = "rgba(255, 244, 212, 0.42)";
+          // Luminous draggable sun disc
+          ctx.fillStyle = `rgba(255, 244, 212, ${(0.44 + b * 0.28).toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(sx, sy, isCompact ? 26 : 36, 0, Math.PI * 2);
+          ctx.arc(sx, sy, (isCompact ? 26 : 36) + b * 7, 0, Math.PI * 2);
           ctx.fill();
 
           // Soft rotating golden sunbeams
           ctx.save();
           ctx.translate(sx, sy);
-          ctx.rotate(frame * 0.0007);
+          ctx.rotate(frame * (0.0007 + b * 0.0022));
           const rays = 8;
           for (let i = 0; i < rays; i++) {
             ctx.save();
             ctx.rotate((Math.PI * 2 * i) / rays);
             const rg = ctx.createLinearGradient(0, 0, 0, maxR * 0.9);
-            rg.addColorStop(0, "rgba(255, 236, 184, 0.15)");
+            rg.addColorStop(0, `rgba(255, 236, 184, ${(0.15 + b * 0.12).toFixed(3)})`);
             rg.addColorStop(0.6, "rgba(244, 206, 144, 0.04)");
             rg.addColorStop(1, "rgba(242, 198, 134, 0)");
             ctx.fillStyle = rg;
@@ -3387,15 +3598,7 @@
         }
 
         // Tap golden sparkles
-        for (let i = sparkles.length - 1; i >= 0; i--) {
-          const sp = sparkles[i];
-          sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.025;
-          if (sp.life <= 0) { sparkles.splice(i, 1); continue; }
-          ctx.fillStyle = `rgba(255, 236, 184, ${(sp.life * 0.85).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(sp.x, sp.y, sp.r * sp.life, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        if (dayPeriod === "dia") drawSparklesLayer();
       }
 
       function drawRainScene(isStorm, breezeActive) {
@@ -3454,10 +3657,21 @@
           ctx.stroke();
         }
 
-        // Subtle occasional distant lightning (disabled if reduced motion)
+        // Subtle invisible umbrella halo around active finger/mouse in rain & storm
+        if (breezeActive) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(220, 234, 255, 0.22)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(pointer.x, pointer.y - 6, isTouch ? 42 : 48, Math.PI * 1.12, Math.PI * 1.88);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Occasional distant lightning + interactive bolt forks (disabled if reduced motion)
         if (isStorm && !reducedMotion) {
           if (frame >= nextLightningFrame) {
-            lightningAlpha = 0.24;
+            triggerLightning();
             nextLightningFrame = frame + 420 + Math.floor(Math.random() * 480);
           }
           if (lightningAlpha > 0.005) {
@@ -3465,22 +3679,69 @@
             ctx.fillRect(0, 0, W, H);
             lightningAlpha *= 0.86;
           }
+          for (let i = lightningBolts.length - 1; i >= 0; i--) {
+            const lb = lightningBolts[i];
+            lb.alpha *= 0.88;
+            if (lb.alpha < 0.04) { lightningBolts.splice(i, 1); continue; }
+            ctx.save();
+            ctx.strokeStyle = `rgba(232, 240, 255, ${lb.alpha.toFixed(3)})`;
+            ctx.lineWidth = 2;
+            ctx.shadowColor = "rgba(182, 208, 255, 0.8)";
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            lb.pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+            ctx.stroke();
+            ctx.restore();
+          }
         }
       }
 
       window.addEventListener("pointerdown", (e) => {
         updatePointer(e.clientX, e.clientY);
-        // Only spawn an effect when tapping/clicking background (not cards/buttons/notifications)
-        if (!e.target.closest("a, button, .glass-surface, .filters, .search-shell, .notif-panel, .notif-backdrop, .carousel-3d")) {
-          if (weatherTheme === "lluvia" || weatherTheme === "tormenta") {
-            spawnRipple(e.clientX, e.clientY, 56);
-          } else if (weatherTheme === "sol") {
-            spawnSunSparkles(e.clientX, e.clientY, isTouch ? 8 : 12);
-          } else if (weatherTheme === "nubes") {
-            spawnRipple(e.clientX, e.clientY, 64);
-          } else {
-            spawnBloom(e.clientX, e.clientY, isTouch ? 8 : 10);
+        // Only interact when tapping/clicking background (not cards/buttons/notifications)
+        if (e.target.closest("a, button, .glass-surface, .filters, .search-shell, .notif-panel, .notif-backdrop, .carousel-3d")) {
+          return;
+        }
+        // Night moon tap: cycle phase + sparkle glow
+        if (dayPeriod === "noche" && (weatherTheme === "flores" || weatherTheme === "sol" || weatherTheme === "nubes")) {
+          const mp = getMoonPos();
+          if (Math.hypot(e.clientX - mp.x, e.clientY - mp.y) < mp.r + 34) {
+            moonPhaseIdx = (moonPhaseIdx + 1) % 4;
+            moonGlowBoost = 1;
+            spawnSunSparkles(mp.x, mp.y, 12);
+            constellationBoost = 1;
+            return;
           }
+          constellationBoost = 1;
+          spawnShootingStar(e.clientX, e.clientY);
+        }
+
+        if (weatherTheme === "tormenta") {
+          triggerLightning(e.clientX);
+          scatterCloudsAt(e.clientX, e.clientY, isTouch ? 180 : 240, 4.4);
+          spawnRipple(e.clientX, e.clientY, 64);
+        } else if (weatherTheme === "lluvia") {
+          scatterCloudsAt(e.clientX, e.clientY, isTouch ? 155 : 210, 3.2);
+          spawnRipple(e.clientX, e.clientY, 62);
+        } else if (weatherTheme === "sol") {
+          if (dayPeriod === "dia") {
+            const distSun = Math.hypot(e.clientX - sunState.x, e.clientY - sunState.y);
+            if (distSun < (isTouch ? 88 : 110)) {
+              sunState.dragging = true;
+            } else {
+              sunState.x += (e.clientX - sunState.x) * 0.25;
+              sunState.y += (Math.min(H * 0.7, e.clientY) - sunState.y) * 0.25;
+            }
+            sunState.boost = 1;
+            spawnSunSparkles(e.clientX, e.clientY, isTouch ? 10 : 14);
+          } else {
+            spawnSunSparkles(e.clientX, e.clientY, isTouch ? 8 : 12);
+          }
+        } else if (weatherTheme === "nubes") {
+          scatterCloudsAt(e.clientX, e.clientY, isTouch ? 165 : 230, 3.8);
+          spawnRipple(e.clientX, e.clientY, 64);
+        } else {
+          spawnBloom(e.clientX, e.clientY, isTouch ? 8 : 10);
         }
       }, { passive: true });
 
