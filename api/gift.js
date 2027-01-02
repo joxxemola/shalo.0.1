@@ -1,0 +1,366 @@
+import crypto from "node:crypto";
+import { getRedis } from "./_lib/redis.js";
+import { requireAdmin, sendPushToAll } from "./_lib/push.js";
+import { sendMilestoneEmail } from "./_lib/email.js";
+import { getSessionUser, isInteractiveUser } from "./_lib/auth.js";
+
+const GIFTS_HASH = "shalo:gifts";
+const LOCK_PREFIX = "shalo:gift:lock:";
+const TRIES_PREFIX = "shalo:gift:tries:";
+const MAX_TRIES = 3;
+
+const GIFT_REGISTRY = {
+  valentin2027: {
+    prefix: "VAL",
+    label: "Raspa y Gana · San Valentín 2027",
+    page: "/cartas/San_Valentin_2027.html"
+  },
+  cumple18: {
+    prefix: "HBD",
+    label: "Raspa y Gana · Cumpleaños #18",
+    page: "/cartas/Cumpleanos_Salo_18.html"
+  }
+};
+
+function normalizeAnswer(raw) {
+  return String(raw || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function sha256(str) {
+  return crypto.createHash("sha256").update(str).digest("hex");
+}
+
+function safeEqual(a, b) {
+  const ba = Buffer.from(String(a || ""));
+  const bb = Buffer.from(String(b || ""));
+  if (ba.length !== bb.length || ba.length === 0) return false;
+  return crypto.timingSafeEqual(ba, bb);
+}
+
+function getGiftConfig() {
+  const providerRaw = (process.env.GIFT_PROVIDER || "manual").trim().toLowerCase();
+  const provider = providerRaw === "mercadopago" ? "mercadopago" : "manual";
+  const question = (process.env.GIFT_SECRET_QUESTION || "¿Cómo firmo siempre tus cartas especiales aquí?").trim();
+  const rawAnswer = (process.env.GIFT_SECRET_ANSWER || "").trim();
+  const amountCop = Math.max(0, Math.floor(Number(process.env.GIFT_AMOUNT_COP || 100)));
+  const maxAmountCop = Math.max(0, Math.floor(Number(process.env.GIFT_MAX_AMOUNT_COP || 100)));
+  const mpToken = (process.env.MP_ACCESS_TOKEN || "").trim();
+  const recipientEmail = (process.env.GIFT_RECIPIENT_EMAIL || "").trim().toLowerCase();
+  const autoSend = ["1", "true", "yes"].includes((process.env.GIFT_AUTO_SEND || "false").trim().toLowerCase());
+
+  return {
+    provider,
+    question,
+    hasAnswer: Boolean(rawAnswer),
+    answerHash: rawAnswer ? sha256(normalizeAnswer(rawAnswer)) : "",
+    amountCop,
+    maxAmountCop,
+    amountAllowed: amountCop > 0 && amountCop <= maxAmountCop,
+    mpConfigured: Boolean(mpToken),
+    recipientConfigured: Boolean(recipientEmail),
+    autoSend,
+    mpToken,
+    recipientEmail
+  };
+}
+
+async function sendMercadoPagoPayout({ cfg, record }) {
+  if (!cfg.mpConfigured || !cfg.recipientConfigured) {
+    throw new Error("mp_not_configured");
+  }
+  if (!cfg.amountAllowed) {
+    throw new Error("amount_exceeds_limit");
+  }
+
+  const idempotencyKey = `shalo-${record.giftId}-${record.code}`;
+  const res = await fetch("https://api.mercadopago.com/v1/payouts", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${cfg.mpToken}`,
+      "Content-Type": "application/json",
+      "X-Idempotency-Key": idempotencyKey
+    },
+    body: JSON.stringify({
+      external_reference: idempotencyKey,
+      description: `${record.label} (${record.code})`,
+      notification_mode: "automatic",
+      transactions: [
+        {
+          id: record.code,
+          receiver: {
+            email: cfg.recipientEmail
+          },
+          amount: {
+            value: cfg.amountCop,
+            currency_id: "COP"
+          }
+        }
+      ]
+    })
+  });
+
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error("Mercado Pago payout error:", res.status, JSON.stringify(payload).slice(0, 300));
+    const msg = payload && (payload.message || payload.error) ? String(payload.message || payload.error) : `HTTP ${res.status}`;
+    throw new Error(`mp_failed:${msg}`);
+  }
+  return payload;
+}
+
+export async function GET(request) {
+  const url = new URL(request.url);
+  const scope = url.searchParams.get("scope") || "public";
+  const cfg = getGiftConfig();
+  const redis = getRedis();
+
+  if (scope === "admin") {
+    const auth = requireAdmin(request);
+    if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status });
+
+    let claims = [];
+    if (redis) {
+      try {
+        const rawMap = (await redis.hgetall(GIFTS_HASH)) || {};
+        claims = Object.values(rawMap)
+          .map(v => (typeof v === "string" ? JSON.parse(v) : v))
+          .filter(Boolean)
+          .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+      } catch (err) {
+        console.error("gift admin read error:", err);
+      }
+    }
+    return Response.json(
+      {
+        ok: true,
+        config: {
+          provider: cfg.provider,
+          question: cfg.question,
+          hasAnswer: cfg.hasAnswer,
+          amountCop: cfg.amountCop,
+          maxAmountCop: cfg.maxAmountCop,
+          amountAllowed: cfg.amountAllowed,
+          mpConfigured: cfg.mpConfigured,
+          recipientConfigured: cfg.recipientConfigured,
+          autoSend: cfg.autoSend
+        },
+        claims
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  const giftId = String(url.searchParams.get("giftId") || "").trim();
+  if (!GIFT_REGISTRY[giftId]) {
+    return Response.json({ error: "invalid_gift" }, { status: 400 });
+  }
+
+  let status = "unclaimed";
+  let code = null;
+  if (redis) {
+    try {
+      const raw = await redis.hget(GIFTS_HASH, giftId);
+      if (raw) {
+        const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+        status = parsed.status || "pending";
+        code = parsed.code || null;
+      }
+    } catch (_) {}
+  }
+
+  return Response.json(
+    {
+      ok: true,
+      configured: cfg.hasAnswer,
+      question: cfg.question,
+      status,
+      code
+    },
+    { headers: { "Cache-Control": "no-store" } }
+  );
+}
+
+export async function POST(request) {
+  const redis = getRedis();
+  if (!redis) return Response.json({ error: "redis_not_configured" }, { status: 503 });
+
+  try {
+    const data = await request.json();
+    const action = String(data.action || "").trim();
+    const giftId = String(data.giftId || "").trim();
+    const meta = GIFT_REGISTRY[giftId];
+    const cfg = getGiftConfig();
+
+    if (!meta) return Response.json({ error: "invalid_gift" }, { status: 400 });
+
+    if (action === "claim") {
+      // Layer 1: Verified Salo session only
+      const user = getSessionUser(request);
+      const allowed = await isInteractiveUser(user);
+      if (!allowed) {
+        return Response.json(
+          { error: "solo_salo", message: "Solo Salo verificada con su correo puede reclamar este regalo ✨" },
+          { status: 403 }
+        );
+      }
+
+      // Layer 2: Secret verification answer configured on server
+      if (!cfg.hasAnswer) {
+        return Response.json(
+          { error: "gift_not_configured", message: "Aún falta configurar la pregunta secreta en Vercel." },
+          { status: 503 }
+        );
+      }
+
+      // Layer 3: Already claimed check
+      const existing = await redis.hget(GIFTS_HASH, giftId);
+      if (existing) {
+        const parsed = typeof existing === "string" ? JSON.parse(existing) : existing;
+        return Response.json(
+          { error: "already_claimed", status: parsed.status, code: parsed.code, message: "Este vale ya fue reclamado." },
+          { status: 409 }
+        );
+      }
+
+      // Rate-limit max 3 wrong attempts per 30 minutes
+      const triesKey = `${TRIES_PREFIX}${giftId}`;
+      const tries = Number(await redis.get(triesKey) || 0);
+      if (tries >= MAX_TRIES) {
+        return Response.json(
+          { error: "too_many_attempts", message: "Demasiados intentos. Espera 30 minutos para volver a intentar." },
+          { status: 429 }
+        );
+      }
+
+      const providedHash = sha256(normalizeAnswer(data.answer));
+      if (!safeEqual(providedHash, cfg.answerHash)) {
+        const nextTries = Number(await redis.incr(triesKey));
+        await redis.expire(triesKey, 1800);
+        const rem = Math.max(0, MAX_TRIES - nextTries);
+        return Response.json(
+          { error: "wrong_answer", remaining: rem, message: rem > 0 ? `Respuesta incorrecta (${rem} intento(s) restantes).` : "Demasiados intentos. Espera 30 minutos." },
+          { status: 400 }
+        );
+      }
+
+      // Atomic 1-time lock
+      const lock = await redis.set(`${LOCK_PREFIX}${giftId}`, "1", { nx: true });
+      if (lock !== "OK") {
+        return Response.json({ error: "already_claimed", message: "Este vale ya fue reclamado." }, { status: 409 });
+      }
+
+      await redis.del(triesKey).catch(() => {});
+      const code = `${meta.prefix}-${crypto.randomInt(1000, 9999)}`;
+      const nowIso = new Date().toISOString();
+      const record = {
+        giftId,
+        code,
+        label: meta.label,
+        page: meta.page,
+        userName: user.name,
+        userEmail: user.email,
+        amountCop: cfg.amountCop,
+        provider: cfg.provider,
+        status: "pending",
+        createdAt: nowIso
+      };
+
+      // Optional auto-send (disabled by default until Jose tests $100 COP manually!)
+      if (cfg.provider === "mercadopago" && cfg.autoSend && cfg.mpConfigured && cfg.recipientConfigured && cfg.amountAllowed) {
+        try {
+          const mpRes = await sendMercadoPagoPayout({ cfg, record });
+          record.status = "sent";
+          record.sentAt = new Date().toISOString();
+          record.payoutRef = String(mpRes.id || code);
+        } catch (err) {
+          record.status = "error";
+          record.error = String(err.message || "payout_failed").slice(0, 160);
+        }
+      }
+
+      await redis.hset(GIFTS_HASH, { [giftId]: JSON.stringify(record) });
+      await sendMilestoneEmail({
+        subject: `🎁 ${user.name} verificó y reclamó ${code}`,
+        heading: record.status === "sent" ? `¡Envío automático completado (${code})!` : `¡Nuevo vale listo para aprobar (${code})!`,
+        body: `${user.name} superó la pregunta secreta en "${meta.label}". Monto configurado: $${cfg.amountCop} COP (${cfg.provider}). Estado: ${record.status}.`,
+        ctaUrl: "/enviar.html",
+        ctaLabel: "Abrir panel de envíos"
+      }).catch(() => {});
+
+      return Response.json({ ok: true, status: record.status, code });
+    }
+
+    if (action === "approve-send") {
+      const auth = requireAdmin(request);
+      if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status });
+
+      const raw = await redis.hget(GIFTS_HASH, giftId);
+      if (!raw) return Response.json({ error: "not_found" }, { status: 404 });
+      const record = typeof raw === "string" ? JSON.parse(raw) : raw;
+      if (record.status === "sent") {
+        return Response.json({ ok: true, status: "sent", alreadySent: true, record });
+      }
+
+      if (cfg.provider === "mercadopago" && data.mode !== "manual") {
+        if (!cfg.mpConfigured || !cfg.recipientConfigured) {
+          return Response.json({ error: "mp_not_configured", message: "Falta MP_ACCESS_TOKEN o GIFT_RECIPIENT_EMAIL en Vercel." }, { status: 503 });
+        }
+        if (!cfg.amountAllowed) {
+          return Response.json({ error: "amount_exceeds_limit", message: "GIFT_AMOUNT_COP supera GIFT_MAX_AMOUNT_COP." }, { status: 400 });
+        }
+        try {
+          const mpRes = await sendMercadoPagoPayout({ cfg, record });
+          record.status = "sent";
+          record.provider = "mercadopago";
+          record.amountCop = cfg.amountCop;
+          record.sentAt = new Date().toISOString();
+          record.payoutRef = String(mpRes.id || record.code);
+          delete record.error;
+        } catch (err) {
+          record.status = "error";
+          record.error = String(err.message || "payout_failed").slice(0, 160);
+          await redis.hset(GIFTS_HASH, { [giftId]: JSON.stringify(record) });
+          return Response.json({ error: "payout_failed", message: record.error, record }, { status: 502 });
+        }
+      } else {
+        record.status = "sent";
+        record.provider = "manual";
+        record.sentAt = new Date().toISOString();
+        delete record.error;
+      }
+
+      await redis.hset(GIFTS_HASH, { [giftId]: JSON.stringify(record) });
+      await sendPushToAll({
+        title: "💸 ¡Tu regalo ya va en camino!",
+        body: `Tu Spider-Man aprobó tu vale ${record.code}. Revisa tu cuenta 💕`,
+        url: meta.page,
+        tag: `gift-${record.code}`,
+        saveToFeed: true
+      }).catch(() => {});
+
+      return Response.json({ ok: true, status: "sent", record });
+    }
+
+    if (action === "reset-test") {
+      const auth = requireAdmin(request);
+      if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status });
+      await Promise.all([
+        redis.hdel(GIFTS_HASH, giftId),
+        redis.del(`${LOCK_PREFIX}${giftId}`),
+        redis.del(`${TRIES_PREFIX}${giftId}`)
+      ]);
+      return Response.json({ ok: true, reset: giftId });
+    }
+
+    return Response.json({ error: "invalid_action" }, { status: 400 });
+  } catch (err) {
+    console.error("gift POST error:", err);
+    return Response.json({ error: "gift_failed" }, { status: 500 });
+  }
+}

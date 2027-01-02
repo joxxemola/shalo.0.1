@@ -663,6 +663,19 @@
           <div class="empty-msg">Todavía nadie ha verificado su correo.</div>
         </div>
       </section>
+
+      <!-- CUADRO 5: VALES Y ENVÍOS DE DINERO (4 CAPAS DE SEGURIDAD) -->
+      <section class="box" style="grid-column:1 / -1;" aria-label="Vales y envíos de dinero">
+        <div class="box-head">
+          <h2>🎁 Vales y envíos (control seguro)</h2>
+          <span class="box-badge" id="gift-mode-badge">—</span>
+        </div>
+        <div class="result" id="gift-config-info">Consultando configuración de Vercel…</div>
+        <div class="result" id="gift-action-msg" hidden></div>
+        <div class="scroll-list" id="gifts-list" style="max-height:220px;">
+          <div class="empty-msg">Aún no hay vales reclamados.</div>
+        </div>
+      </section>
     </main>
 
     <div class="footer-meta">
@@ -944,10 +957,60 @@
       });
     }
 
+    async function loadGifts() {
+      const info = document.getElementById("gift-config-info");
+      const badge = document.getElementById("gift-mode-badge");
+      const list = document.getElementById("gifts-list");
+      const msg = document.getElementById("gift-action-msg");
+      const res = await fetch("/api/gift?scope=admin", { headers: authHeaders(), cache: "no-store" });
+      if (res.status === 401) { lockPanel(); return; }
+      if (!res.ok) return;
+      const d = await res.json();
+      const c = d.config || {};
+      badge.textContent = c.provider === "mercadopago" ? `Mercado Pago · $${c.amountCop} COP` : `Manual · $${c.amountCop} COP`;
+      info.textContent = `Pregunta secreta: ${c.hasAnswer ? "● Configurada" : "○ Falta GIFT_SECRET_ANSWER en Vercel"} · Tope: $${c.maxAmountCop} COP · MP Token: ${c.mpConfigured ? "● Listo" : "○ Sin configurar"} · Auto-envío: ${c.autoSend ? "ON" : "OFF (aprobación manual)"}`;
+      const claims = d.claims || [];
+      if (!claims.length) {
+        list.innerHTML = `<div class="empty-msg">Aún no hay vales reclamados.</div>`;
+        return;
+      }
+      list.innerHTML = claims.map(cl => `
+        <div class="item">
+          <div>
+            <strong>${esc(cl.code)} — ${esc(cl.label)}</strong>
+            <div>${esc(cl.userName)} (${esc(cl.userEmail)}) · $${esc(cl.amountCop)} COP · Estado: <strong>${esc(cl.status)}</strong>${cl.error ? ` (${esc(cl.error)})` : ""}</div>
+            <small>${esc(fmtDate(cl.createdAt))}${cl.payoutRef ? ` · Ref: ${esc(cl.payoutRef)}` : ""}</small>
+          </div>
+          <div class="btn-row">
+            ${cl.status !== "sent" ? `<button class="btn small" type="button" data-approve="${esc(cl.giftId)}" data-mode="${esc(c.provider)}">${c.provider === "mercadopago" ? "🚀 Enviar $" + esc(c.amountCop) : "✅ Marcar enviado"}</button>` : ""}
+            <button class="btn ghost small" type="button" data-reset="${esc(cl.giftId)}">Reiniciar</button>
+          </div>
+        </div>
+      `).join("");
+      list.querySelectorAll("[data-approve]").forEach(btn => btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        const r = await fetch("/api/gift", {
+          method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
+          body: JSON.stringify({ action: "approve-send", giftId: btn.dataset.approve, mode: btn.dataset.mode })
+        });
+        const rd = await r.json().catch(() => ({}));
+        showBoxMsg(msg, r.ok ? `¡Vale aprobado/enviado (${rd.record && rd.record.code})!` : `Error: ${rd.message || rd.error}`, r.ok ? "ok" : "err");
+        loadGifts();
+      }));
+      list.querySelectorAll("[data-reset]").forEach(btn => btn.addEventListener("click", async () => {
+        const r = await fetch("/api/gift", {
+          method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
+          body: JSON.stringify({ action: "reset-test", giftId: btn.dataset.reset })
+        });
+        showBoxMsg(msg, r.ok ? "Vale reiniciado para pruebas." : "No se pudo reiniciar.", r.ok ? "ok" : "err");
+        loadGifts();
+      }));
+    }
+
     async function refreshAll() {
       refreshAllBtn.disabled = true;
       try {
-        await Promise.all([loadConfig(), loadPushQueue(), loadActivityAndPresence(), loadUsers()]);
+        await Promise.all([loadConfig(), loadPushQueue(), loadActivityAndPresence(), loadUsers(), loadGifts()]);
         lastSyncEl.textContent = `Actualizado: ${new Date().toLocaleTimeString("es-CO", { timeZone: "America/Bogota" })}`;
       } finally {
         refreshAllBtn.disabled = false;

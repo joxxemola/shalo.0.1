@@ -113,7 +113,11 @@
           <canvas class="scratch-canvas" id="scratch-canvas" aria-label="Raspa aquí para descubrir tu regalo de cumpleaños"></canvas>
         </div>
         <div class="scratch-actions">
-          <button class="claim-btn" id="claim-btn" type="button" hidden>🎁 Reclamar mi regalo</button>
+          <form id="verify-gift-form" hidden style="display:flex;flex-direction:column;gap:8px;width:min(340px,100%);margin-top:4px;">
+            <label for="gift-answer" id="gift-q-label" style="font-size:0.98rem;color:#ffe8c2;font-style:italic;"></label>
+            <input id="gift-answer" type="text" placeholder="Escribe tu respuesta secreta…" autocomplete="off" style="border-radius:14px;border:1px solid rgba(232,201,142,0.45);background:rgba(14,5,10,0.72);color:#fff5ee;font-family:inherit;font-size:1.05rem;padding:10px 12px;text-align:center;outline:none;" />
+            <button class="claim-btn" id="claim-btn" type="submit">🎁 Verificar y reclamar</button>
+          </form>
           <span class="claim-status" id="claim-status">Desliza el dedo sobre la lámina dorada ✨</span>
         </div>
       </section>
@@ -176,19 +180,26 @@
       tickBg();
 
       // Golden Raspa y Gana (Jose: edita premio/monto aquí cuando quieras)
+      const GIFT_ID = "cumple18";
       const GIFT_PRIZE_TITLE = "¡Regalo de tus 18 esperando!";
-      const GIFT_PRIZE_DETAIL = "Toca el botón para reclamarlo y te lo envío directo a tu cuenta 💕";
-      const CLAIMED_KEY = "shalo_cumple18_gift_claimed_2027";
+      const GIFT_PRIZE_DETAIL = "Responde nuestra pregunta secreta para reclamarlo directo a tu cuenta 💕";
       document.getElementById("prize-title").textContent = GIFT_PRIZE_TITLE;
       document.getElementById("prize-detail").textContent = GIFT_PRIZE_DETAIL;
 
       const card = document.getElementById("scratch-card");
       const cv = document.getElementById("scratch-canvas");
+      const verifyForm = document.getElementById("verify-gift-form");
+      const giftQLabel = document.getElementById("gift-q-label");
+      const giftAnswerInput = document.getElementById("gift-answer");
       const claimBtn = document.getElementById("claim-btn");
       const claimStatus = document.getElementById("claim-status");
       let foilCleared = false;
+      let giftMeta = { configured: false, question: "¿Cómo firmo siempre tus cartas especiales aquí?", status: "unclaimed", code: null };
+      fetch(`/api/gift?giftId=${encodeURIComponent(GIFT_ID)}`, { cache: "no-store" })
+        .then(r => (r.ok ? r.json() : null))
+        .then(d => { if (d) { giftMeta = d; if (!preview && d.status && d.status !== "unclaimed") reveal(false); } })
+        .catch(() => {});
 
-      function isClaimed() { if (preview) return false; try { return localStorage.getItem(CLAIMED_KEY) === "1"; } catch (_) { return false; } }
       function burst(el) {
         const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         const g = ["🎂", "✨", "💛", "💖", "🎉"];
@@ -203,11 +214,18 @@
       }
       function reveal(withBurst = true) {
         if (foilCleared) return; foilCleared = true; cv.classList.add("done"); if (withBurst) burst(card);
-        if (isClaimed()) { claimBtn.hidden = true; claimStatus.textContent = "✨ ¡Regalo reclamado! Tu Spider-Man ya recibió el aviso 💕"; }
-        else { claimBtn.hidden = false; claimStatus.textContent = "¡Descubierto! Toca para avisarle a Tu Spider-Man 💌"; }
+        if (!preview && giftMeta.status && giftMeta.status !== "unclaimed") {
+          verifyForm.hidden = true;
+          claimStatus.textContent = giftMeta.status === "sent"
+            ? `💸 ¡Regalo enviado (${giftMeta.code || ""})! Revisa tu cuenta 💕`
+            : `✨ ¡Vale ${giftMeta.code || ""} verificado! Tu Spider-Man ya recibió el aviso 💕`;
+        } else {
+          giftQLabel.textContent = giftMeta.question || "¿Cómo firmo siempre tus cartas especiales aquí?";
+          verifyForm.hidden = false;
+          claimStatus.textContent = "Verificación de seguridad · Responde para reclamar 💌";
+        }
       }
-      if (isClaimed()) reveal(false);
-      else requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
         const r = card.getBoundingClientRect(), w = Math.max(260, Math.round(r.width)), h = Math.max(158, Math.round(r.height));
         const dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = w * dpr; cv.height = h * dpr;
         const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -231,22 +249,31 @@
         const end = () => { down = false; last = null; }; cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
       });
 
-      claimBtn.addEventListener("click", async () => {
+      verifyForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const ans = giftAnswerInput.value.trim();
+        if (!ans) { claimStatus.textContent = "Escribe tu respuesta primero ✨"; return; }
         claimBtn.disabled = true; claimBtn.textContent = "Verificando…";
         if (!preview) {
-          const res = await fetch("/api/activity", {
+          const res = await fetch("/api/gift", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ type: "gift_claim", page: "/cartas/Cumpleanos_Salo_18.html", label: "Raspa y Gana Cumple #18", text: GIFT_PRIZE_TITLE })
+            body: JSON.stringify({ action: "claim", giftId: GIFT_ID, answer: ans })
           }).catch(() => null);
+          const data = res ? await res.json().catch(() => ({})) : {};
           if (!res || !res.ok) {
-            claimBtn.disabled = false; claimBtn.textContent = "🎁 Reclamar mi regalo";
-            claimStatus.textContent = "Solo Salo verificada con su correo puede reclamar este regalo ✨";
+            claimBtn.disabled = false; claimBtn.textContent = "🎁 Verificar y reclamar";
+            claimStatus.textContent = data.message || "Solo Salo verificada con su correo puede reclamar este regalo ✨";
             return;
           }
-          try { localStorage.setItem(CLAIMED_KEY, "1"); } catch (_) {}
+          giftMeta.status = data.status; giftMeta.code = data.code;
+          burst(claimBtn); verifyForm.hidden = true;
+          claimStatus.textContent = data.status === "sent"
+            ? `💸 ¡Envío completado (${data.code})! Revisa tu cuenta 💕`
+            : `✨ ¡Vale ${data.code} verificado! Tu Spider-Man ya recibió el aviso 💕`;
+          return;
         }
-        burst(claimBtn); claimBtn.hidden = true;
-        claimStatus.textContent = preview ? "✨ Vista previa: aquí se avisa por correo a Tu Spider-Man." : "✨ ¡Regalo reclamado! Tu Spider-Man ya recibió el aviso 💕";
+        burst(claimBtn); verifyForm.hidden = true;
+        claimStatus.textContent = "✨ Vista previa: aquí se valida tu pregunta secreta (sin enviar en preview).";
       });
 
       // Auto-load real photos if uploaded to cartas/fotos-18/

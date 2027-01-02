@@ -422,12 +422,16 @@
           <div class="scratch-prize">
             <span class="prize-tag">Vale Dorado</span>
             <div class="prize-title" id="prize-title">¡Tienes un regalo esperando!</div>
-            <p class="prize-detail" id="prize-detail">Toca el botón para reclamarlo y te lo paso directo a tu cuenta por Nequi o Bre-B 💕</p>
+            <p class="prize-detail" id="prize-detail">Responde nuestra pregunta secreta para reclamarlo directo a tu cuenta 💕</p>
           </div>
           <canvas class="scratch-canvas" id="scratch-canvas" aria-label="Raspa aquí para descubrir tu sorpresa"></canvas>
         </div>
         <div class="scratch-actions">
-          <button class="claim-btn" id="claim-btn" type="button" hidden>🎁 Reclamar mi regalo</button>
+          <form id="verify-gift-form" hidden style="display:flex;flex-direction:column;gap:8px;width:min(340px,100%);margin-top:4px;">
+            <label for="gift-answer" id="gift-q-label" style="font-size:0.98rem;color:#ffe8c2;font-style:italic;"></label>
+            <input id="gift-answer" type="text" placeholder="Escribe tu respuesta secreta…" autocomplete="off" style="border-radius:14px;border:1px solid rgba(232,201,142,0.45);background:rgba(14,5,10,0.72);color:#fff5ee;font-family:inherit;font-size:1.05rem;padding:10px 12px;text-align:center;outline:none;" />
+            <button class="claim-btn" id="claim-btn" type="submit">🎁 Verificar y reclamar</button>
+          </form>
           <span class="claim-status" id="claim-status">Desliza el dedo sobre la lámina dorada para descubrir tu sorpresa ✨</span>
         </div>
       </section>
@@ -451,25 +455,32 @@
         document.querySelector(".wrap").style.display = "none";
       }
 
-      // Jose: cambia aquí el premio o monto exacto cuando quieras (ej: "$100.000 COP")
+      // Jose: cambia aquí el premio o monto exacto cuando quieras (el monto REAL enviado vive solo en Vercel!)
+      const GIFT_ID = "valentin2027";
       const GIFT_PRIZE_TITLE = "¡Tienes un regalo esperando!";
-      const GIFT_PRIZE_DETAIL = "Toca el botón para reclamarlo y te lo paso directo a tu cuenta por Nequi o Bre-B 💕";
-      const CLAIMED_KEY = "shalo_valentin_gift_claimed_2027";
+      const GIFT_PRIZE_DETAIL = "Responde nuestra pregunta secreta para reclamarlo directo a tu cuenta 💕";
 
       document.getElementById("prize-title").textContent = GIFT_PRIZE_TITLE;
       document.getElementById("prize-detail").textContent = GIFT_PRIZE_DETAIL;
 
       const scratchCard = document.getElementById("scratch-card");
       const scratchCanvas = document.getElementById("scratch-canvas");
+      const verifyForm = document.getElementById("verify-gift-form");
+      const giftQLabel = document.getElementById("gift-q-label");
+      const giftAnswerInput = document.getElementById("gift-answer");
       const claimBtn = document.getElementById("claim-btn");
       const claimStatus = document.getElementById("claim-status");
       let scratchReady = false;
       let foilCleared = false;
+      let giftMeta = { configured: false, question: "¿Cómo firmo siempre tus cartas especiales aquí?", status: "unclaimed", code: null };
 
-      function isClaimed() {
-        if (preview) return false;
-        try { return localStorage.getItem(CLAIMED_KEY) === "1"; } catch (_) { return false; }
+      async function fetchGiftStatus() {
+        try {
+          const r = await fetch(`/api/gift?giftId=${encodeURIComponent(GIFT_ID)}`, { cache: "no-store" });
+          if (r.ok) giftMeta = await r.json();
+        } catch (_) {}
       }
+      fetchGiftStatus();
 
       function fireConfetti(originEl) {
         const r = originEl.getBoundingClientRect();
@@ -497,19 +508,22 @@
         foilCleared = true;
         scratchCanvas.classList.add("done");
         if (withBurst) fireConfetti(scratchCard);
-        if (isClaimed()) {
-          claimBtn.hidden = true;
-          claimStatus.textContent = "✨ ¡Regalo reclamado! Tu Spider-Man ya recibió el aviso 💕";
+        if (!preview && (giftMeta.status === "sent" || giftMeta.status === "pending" || giftMeta.status === "error")) {
+          verifyForm.hidden = true;
+          claimStatus.textContent = giftMeta.status === "sent"
+            ? `💸 ¡Regalo enviado (${giftMeta.code || ""})! Revisa tu cuenta 💕`
+            : `✨ ¡Vale ${giftMeta.code || ""} verificado! Tu Spider-Man ya recibió el aviso para aprobar el envío 💕`;
         } else {
-          claimBtn.hidden = false;
-          claimStatus.textContent = "¡Descubierto! Toca el botón para avisarle a Tu Spider-Man 💌";
+          giftQLabel.textContent = giftMeta.question || "¿Cómo firmo siempre tus cartas especiales aquí?";
+          verifyForm.hidden = false;
+          claimStatus.textContent = "Verificación de seguridad · Responde para reclamar 💌";
         }
       }
 
       function initScratchFoil() {
         if (scratchReady) return;
         scratchReady = true;
-        if (isClaimed()) {
+        if (!preview && giftMeta.status && giftMeta.status !== "unclaimed") {
           revealPrize(false);
           return;
         }
@@ -600,40 +614,44 @@
         scratchCanvas.addEventListener("pointercancel", stopScratch);
       }
 
-      claimBtn.addEventListener("click", async () => {
+      verifyForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const ans = giftAnswerInput.value.trim();
+        if (!ans) { claimStatus.textContent = "Escribe tu respuesta primero ✨"; return; }
         claimBtn.disabled = true;
-        claimBtn.textContent = "Enviando aviso…";
+        claimBtn.textContent = "Verificando…";
         if (!preview) {
           try {
-            const res = await fetch("/api/activity", {
+            const res = await fetch("/api/gift", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                type: "gift_claim",
-                page: "/cartas/San_Valentin_2027.html",
-                label: "Raspa y Gana San Valentín 2027",
-                text: GIFT_PRIZE_TITLE
-              })
+              body: JSON.stringify({ action: "claim", giftId: GIFT_ID, answer: ans })
             });
+            const data = await res.json().catch(() => ({}));
             if (!res.ok) {
               claimBtn.disabled = false;
-              claimBtn.textContent = "🎁 Reclamar mi regalo";
-              claimStatus.textContent = "Solo Salo verificada con su correo puede reclamar este regalo ✨";
+              claimBtn.textContent = "🎁 Verificar y reclamar";
+              claimStatus.textContent = data.message || "No se pudo verificar tu respuesta.";
               return;
             }
-            localStorage.setItem(CLAIMED_KEY, "1");
+            giftMeta.status = data.status;
+            giftMeta.code = data.code;
+            fireConfetti(claimBtn);
+            verifyForm.hidden = true;
+            claimStatus.textContent = data.status === "sent"
+              ? `💸 ¡Envío completado (${data.code})! Revisa tu cuenta 💕`
+              : `✨ ¡Vale ${data.code} verificado! Tu Spider-Man ya recibió el aviso para aprobar el envío 💕`;
+            return;
           } catch (_) {
             claimBtn.disabled = false;
-            claimBtn.textContent = "🎁 Reclamar mi regalo";
-            claimStatus.textContent = "No se pudo verificar tu sesión. Intenta de nuevo.";
+            claimBtn.textContent = "🎁 Verificar y reclamar";
+            claimStatus.textContent = "Error de conexión. Intenta de nuevo.";
             return;
           }
         }
         fireConfetti(claimBtn);
-        claimBtn.hidden = true;
-        claimStatus.textContent = preview
-          ? "✨ Vista previa: aquí le llega el aviso real por correo a Tu Spider-Man (sin enviar en preview)."
-          : "✨ ¡Regalo reclamado! Tu Spider-Man ya recibió el aviso 💕";
+        verifyForm.hidden = true;
+        claimStatus.textContent = "✨ Vista previa: aquí se valida tu pregunta secreta y se crea el vale único (sin enviar en preview).";
       });
 
       const stage = document.getElementById("envelope-stage");

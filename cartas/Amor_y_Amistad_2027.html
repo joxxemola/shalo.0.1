@@ -368,6 +368,7 @@
         });
       }
 
+      let triedM4a = false;
       function openEnvelope(env) {
         stopAudio();
         opened.add(env.id);
@@ -380,9 +381,11 @@
 
         audioReady.hidden = false;
         audioMissing.hidden = true;
-        audioHint.textContent = preview ? `Sube tu grabación en cartas/${env.audio}` : "";
+        audioHint.textContent = preview ? `Sube tu grabación (.mp3 o .m4a) en cartas/${env.audio}` : "";
         seek.value = "0";
         timeLabel.textContent = "0:00 / 0:00";
+        triedM4a = false;
+        audio.dataset.base = env.audio.replace(/\.mp3$/i, "");
         audio.src = env.audio;
         audio.playbackRate = speeds[speedIdx];
         audio.load();
@@ -390,6 +393,12 @@
       }
 
       audio.addEventListener("error", () => {
+        if (!triedM4a && audio.dataset.base) {
+          triedM4a = true;
+          audio.src = `${audio.dataset.base}.m4a`;
+          audio.load();
+          return;
+        }
         stopAudio();
         audioReady.hidden = true;
         audioMissing.hidden = false;
