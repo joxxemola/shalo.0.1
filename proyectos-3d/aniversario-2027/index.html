@@ -5,19 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0616" />
   <title>Universo de Recuerdos 3D — Aniversario 2027</title>
-  <meta name="description" content="Una galaxia 3D girando hecha con salo y love celebrando nuestro aniversario. ✨" />
+  <meta name="description" content="4 galaxias y constelaciones 3D hechas con salo y love para viajar juntos. ✨" />
   <meta property="og:title" content="Universo de Recuerdos 3D — Aniversario 2027" />
   <meta property="og:image" content="https://rincondeshalo.vercel.app/assets/preview-aniversario-3d.jpg" />
   <style>
-    :root { --bg: #080412; --fg: #f8f0ff; --muted: rgba(248, 240, 255, 0.7); --glass: rgba(20, 12, 38, 0.62); --border: rgba(232, 201, 142, 0.25); }
+    :root { --bg: #070311; --fg: #f8f0ff; --muted: rgba(248, 240, 255, 0.72); --glass: rgba(20, 12, 38, 0.66); --border: rgba(232, 201, 142, 0.28); }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #1d1038 0%, var(--bg) 72%); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; touch-action: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #1d1038 0%, var(--bg) 74%); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; touch-action: none; }
     #gl-canvas { display: block; width: 100%; height: 100%; }
     .lock-screen { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(circle, #1e1038, #080412); text-align: center; }
     .lock-screen[hidden] { display: none; }
     .lock-card { max-width: 390px; border-radius: 26px; border: 1px solid rgba(232, 201, 142, 0.36); background: rgba(24, 14, 42, 0.86); padding: 32px 24px; }
     .lock-card h2 { font-family: Georgia, serif; font-size: 1.55rem; margin: 10px 0 8px; }
-    .lock-card p { color: var(--muted); font-style: italic; font-size: 1.05rem; }
     .hud-top { position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 12; pointer-events: none; }
     .hud-top-right { display: inline-flex; gap: 7px; pointer-events: auto; }
     .hud-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(14px); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -26,16 +25,15 @@
     .dedication .title { display: block; font-size: clamp(0.84rem, 2.5vw, 1.06rem); letter-spacing: 0.22em; text-transform: uppercase; color: #fff4e4; text-shadow: 0 0 16px rgba(210, 152, 255, 0.55); }
     .dedication .title b { color: #f7c8dc; }
     .dedication .line { display: block; width: 68px; height: 1px; margin: 7px auto; background: linear-gradient(90deg, transparent, rgba(232, 201, 142, 0.8), transparent); }
-    .dedication .tx { display: block; font-size: clamp(0.76rem, 2vw, 0.92rem); font-style: italic; color: rgba(240, 224, 255, 0.82); }
-    .hud-bottom { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 10; pointer-events: none; width: min(96vw, 700px); transition: opacity 0.45s ease; }
-    .hud-hint { font-size: 11px; color: var(--muted); }
-    .hud-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; pointer-events: auto; }
-    .btn, .toggle-ui-btn { text-decoration: none; background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 999px; padding: 7px 13px; font-family: inherit; font-size: 11px; color: var(--fg); cursor: pointer; white-space: nowrap; }
-    .btn.active { background: rgba(168, 112, 232, 0.3); border-color: rgba(232, 201, 142, 0.72); color: #fff9e8; }
+    .dedication .tx { display: block; font-size: clamp(0.76rem, 2vw, 0.94rem); font-style: italic; color: rgba(240, 224, 255, 0.86); }
+    .hud-bottom { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 7px; z-index: 10; pointer-events: none; width: min(96vw, 720px); transition: opacity 0.45s ease; }
+    .hud-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; pointer-events: auto; }
+    .btn, .toggle-ui-btn { text-decoration: none; background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 999px; padding: 7px 12px; font-family: inherit; font-size: 11px; color: var(--fg); cursor: pointer; white-space: nowrap; transition: all 0.22s ease; }
+    .btn.active { background: rgba(168, 112, 232, 0.34); border-color: rgba(232, 201, 142, 0.82); color: #fff9e8; box-shadow: 0 0 14px rgba(232, 201, 142, 0.25); }
     .react-slot { display: inline-flex; }
     .react-slot:empty { display: none; }
     .ui-hidden .hud-badge, .ui-hidden .hud-bottom, .ui-hidden .back-btn, .ui-hidden .dedication { opacity: 0; pointer-events: none; }
-    @media (max-width: 560px) { .hud-badge { display: none; } .hud-top { justify-content: flex-end; } .hud-hint { display: none; } .btn { padding: 7px 11px; font-size: 10.5px; } }
+    @media (max-width: 560px) { .hud-badge { display: none; } .hud-top { justify-content: flex-end; } .btn { padding: 6px 10px; font-size: 10px; } }
   </style>
   <!-- Vercel Web Analytics & Speed Insights -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -56,7 +54,7 @@
   </div>
 
   <div class="hud-top">
-    <div class="hud-badge"><span class="dot"></span><span>aniversario 2027 · "salo" &amp; "love"</span></div>
+    <div class="hud-badge"><span class="dot"></span><span>4 galaxias y constelaciones · "salo" &amp; "love"</span></div>
     <div class="hud-top-right">
       <a class="toggle-ui-btn back-btn" href="../../index.html">← Shalo</a>
       <button class="toggle-ui-btn" id="btn-ui" type="button">Ocultar UI</button>
@@ -64,17 +62,21 @@
   </div>
 
   <div class="dedication">
-    <span class="title">Feliz Aniversario · <b>15 de Agosto</b></span>
+    <span class="title" id="dest-title">Galaxia <b>Principal</b></span>
     <span class="line"></span>
-    <span class="tx">En todo este universo, mi lugar favorito siempre eres tú</span>
+    <span class="tx" id="dest-sub">El centro de todo nuestro universo: tú y yo</span>
   </div>
 
   <div class="hud-bottom">
-    <div class="hud-hint">Arrastra para rotar · Pellizca o rueda para acercar</div>
+    <div class="hud-controls" id="dest-bar">
+      <button class="btn active" data-dest="0" type="button">✨ Galaxia</button>
+      <button class="btn" data-dest="1" type="button">💜 Nebulosa</button>
+      <button class="btn" data-dest="2" type="button">💫 Constelación</button>
+      <button class="btn" data-dest="3" type="button">🌌 Gemela</button>
+    </div>
     <div class="hud-controls">
-      <button class="btn" id="btn-view" type="button">✨ Viajar</button>
+      <button class="btn" id="btn-overview" type="button">🔭 Ver todo</button>
       <button class="btn active" id="btn-spin" type="button">⟳ Rotar</button>
-      <button class="btn" id="btn-macro" type="button">🔍 Ver palabras</button>
       <span id="shalo-react-slot" class="react-slot"></span>
     </div>
   </div>
@@ -92,6 +94,13 @@
         return;
       }
 
+      const DESTS = [
+        { title: 'Galaxia <b>Principal</b>', sub: 'El centro de todo nuestro universo: tú y yo', center: [0, 0, 0], dist: 10.2, pitch: 0.56 },
+        { title: 'Nebulosa <b>Violeta</b>', sub: 'Cada deseo que subió hacia las estrellas por nosotros', center: [14, 3.8, -11], dist: 8.6, pitch: 0.34 },
+        { title: 'Constelación <b>de Salo</b>', sub: 'Estrellas unidas dibujando tu nombre y nuestro amor', center: [-15, 2.2, -9], dist: 9.2, pitch: 0.2 },
+        { title: 'Galaxia <b>Gemela</b>', sub: 'Dos órbitas bailando juntas, como nosotros dos', center: [1.5, -5.2, -20], dist: 10.6, pitch: 0.44 }
+      ];
+
       const canvas = document.getElementById("gl-canvas");
       let seed = 20270815;
       function rand() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
@@ -102,42 +111,102 @@
       function glyph(i) { const w = WORDS[Math.floor(i / 4) % 2]; return w[i % 4]; }
 
       const FIRST_CHAR = 32;
-      const posArr = [], colArr = [], charArr = [], sizeArr = [], metaArr = [];
-      function push(p, c, ch, sz, m0, m1, m2) {
-        posArr.push(p[0], p[1], p[2]); colArr.push(c[0], c[1], c[2]);
+      // Local offset relative to galaxy center, stored center separately for spinning
+      const posArr = [], ctrArr = [], colArr = [], charArr = [], sizeArr = [], metaArr = [];
+      function push(local, ctr, c, ch, sz, m0, m1, m2) {
+        posArr.push(local[0], local[1], local[2]);
+        ctrArr.push(ctr[0], ctr[1], ctr[2]);
+        colArr.push(c[0], c[1], c[2]);
         charArr.push(Math.max(0, Math.min(94, ch.charCodeAt(0) - FIRST_CHAR)));
-        sizeArr.push(sz); metaArr.push(m0, m1, m2);
+        sizeArr.push(sz);
+        metaArr.push(m0, m1, m2);
       }
 
       let idx = 0;
-      // Glowing golden-rose core heart sphere
-      for (let i = 0; i < 1100; i++) {
-        const u = rand() * Math.PI * 2;
-        const r = Math.pow(rand(), 0.72) * 0.085;
-        const x = 16 * Math.pow(Math.sin(u), 3) * r;
-        const y = (13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * r;
-        const z = rr(-0.42, 0.42);
-        push([x, y, z], mix([1.0, 0.90, 0.62], [1.0, 0.56, 0.74], rand()), i % 3 === 0 ? "*" : glyph(idx++), rr(0.06, 0.095), rr(0, 6.28), rr(1.2, 2.8), 0.14);
+      // 1. GALAXIA PRINCIPAL (0, 0, 0) — 4-arm rose-gold spiral + golden heart core
+      const c0 = DESTS[0].center;
+      for (let i = 0; i < 650; i++) {
+        const u = rand() * Math.PI * 2, r = Math.pow(rand(), 0.72) * 0.08;
+        push([16 * Math.pow(Math.sin(u), 3) * r, (13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * r, rr(-0.35, 0.35)], c0, mix([1.0, 0.90, 0.62], [1.0, 0.56, 0.74], rand()), i % 3 === 0 ? "*" : glyph(idx++), rr(0.06, 0.095), rr(0, 6.28), 0.32, 0.08);
       }
-      // 4-arm swirling cosmic spiral galaxy
-      const arms = 4;
-      for (let i = 0; i < 4200; i++) {
-        const arm = i % arms;
-        const t = Math.pow(rand(), 0.78);
-        const r = 0.65 + t * 5.2;
-        const baseA = (arm / arms) * Math.PI * 2 + r * 1.18;
-        const scatter = (rand() - 0.5) * (0.35 + t * 0.85);
-        const a = baseA + scatter;
-        const y = (rand() - 0.5) * (0.45 * (1 - t * 0.65));
-        const col = t < 0.35
-          ? mix([1.0, 0.86, 0.58], [1.0, 0.58, 0.78], t / 0.35)
-          : mix([0.84, 0.54, 0.98], [0.58, 0.76, 1.0], (t - 0.35) / 0.65);
-        push([Math.cos(a) * r, y, Math.sin(a) * r], col, i % 4 === 0 ? "*" : glyph(idx++), rr(0.052, 0.088), rr(0, 6.28), 0.08 + (1 - t) * 0.25, 0.04);
+      for (let i = 0; i < 2400; i++) {
+        const arm = i % 4, t = Math.pow(rand(), 0.78), r = 0.65 + t * 4.8;
+        const a = (arm / 4) * Math.PI * 2 + r * 1.15 + (rand() - 0.5) * (0.35 + t * 0.8);
+        const col = t < 0.35 ? mix([1.0, 0.86, 0.58], [1.0, 0.58, 0.78], t / 0.35) : mix([0.84, 0.54, 0.98], [0.58, 0.76, 1.0], (t - 0.35) / 0.65);
+        push([Math.cos(a) * r, (rand() - 0.5) * 0.42 * (1 - t * 0.6), Math.sin(a) * r], c0, col, i % 4 === 0 ? "*" : glyph(idx++), rr(0.052, 0.088), rr(0, 6.28), 0.08 + (1 - t) * 0.22, 0.04);
       }
-      // Distant 3D starfield
-      for (let i = 0; i < 750; i++) {
-        const r = rr(4.5, 14.0), th = rand() * Math.PI * 2, ph = Math.acos(2 * rand() - 1);
-        push([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)], mix([0.96, 0.92, 1.0], [1.0, 0.86, 0.68], rand()), i % 2 === 0 ? "*" : glyph(idx++), rr(0.045, 0.075), rr(0, 6.28), 0.015, 0.0);
+
+      // 2. NEBULOSA VIOLETA (14, 3.8, -11) — tilted twin torus + sapphire core
+      const c1 = DESTS[1].center;
+      for (let i = 0; i < 1550; i++) {
+        const u = rand() * Math.PI * 2, v = rand() * Math.PI * 2;
+        const R = i % 2 === 0 ? 2.55 : 3.45, rrT = rr(0.18, 0.75);
+        const x = (R + rrT * Math.cos(v)) * Math.cos(u);
+        const y = rrT * Math.sin(v) + Math.sin(u * 2) * 0.35;
+        const z = (R + rrT * Math.cos(v)) * Math.sin(u);
+        const col = i % 2 === 0 ? mix([0.78, 0.48, 1.0], [1.0, 0.62, 0.86], rand()) : mix([0.42, 0.76, 1.0], [0.84, 0.64, 1.0], rand());
+        push([x, y, z], c1, col, i % 3 === 0 ? "*" : glyph(idx++), rr(0.06, 0.1), rr(0, 6.28), 0.16, 0.08);
+      }
+      for (let i = 0; i < 380; i++) {
+        const r = rr(0, 1.1), th = rand() * Math.PI * 2, ph = Math.acos(2 * rand() - 1);
+        push([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)], c1, [1.0, 0.90, 0.98], "*", rr(0.06, 0.11), rr(0, 6.28), 0.3, 0.05);
+      }
+
+      // 3. CONSTELACIÓN DE SALO (-15, 2.2, -9) — connected star heart + luminous filaments
+      const c2 = DESTS[2].center;
+      const starNodes = [];
+      for (let i = 0; i < 28; i++) {
+        const u = (i / 28) * Math.PI * 2;
+        starNodes.push([16 * Math.pow(Math.sin(u), 3) * 0.18, (13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * 0.18, Math.sin(i * 1.7) * 0.9]);
+      }
+      starNodes.forEach((n, i) => {
+        // Bright constellation vertex star
+        for (let k = 0; k < 10; k++) {
+          push([n[0] + rr(-0.08, 0.08), n[1] + rr(-0.08, 0.08), n[2] + rr(-0.08, 0.08)], c2, [1.0, 0.94, 0.72], k === 0 ? "*" : glyph(idx++), rr(0.095, 0.14), rr(0, 6.28), 0.04, 0.03);
+        }
+        // Dashed star-line segment to next star node
+        const next = starNodes[(i + 1) % starNodes.length];
+        for (let s = 1; s < 14; s++) {
+          const t = s / 14;
+          push([n[0] + (next[0] - n[0]) * t, n[1] + (next[1] - n[1]) * t, n[2] + (next[2] - n[2]) * t], c2, [0.98, 0.80, 0.56], s % 3 === 0 ? "*" : glyph(idx++), 0.055, rr(0, 6.28), 0.04, 0.02);
+        }
+        // Subtle inner diagonal chord
+        if (i % 4 === 0) {
+          const opp = starNodes[(i + 10) % starNodes.length];
+          for (let s = 1; s < 18; s++) {
+            const t = s / 18;
+            push([n[0] + (opp[0] - n[0]) * t, n[1] + (opp[1] - n[1]) * t, n[2] + (opp[2] - n[2]) * t], c2, [0.95, 0.68, 0.84], ".", 0.05, rr(0, 6.28), 0.04, 0.02);
+          }
+        }
+      });
+
+      // 4. GALAXIA GEMELA (1.5, -5.2, -20) — twin orbiting mini-spirals dancing together
+      const c3 = DESTS[3].center;
+      [-2.1, 2.1].forEach((ox, gi) => {
+        for (let i = 0; i < 820; i++) {
+          const arm = i % 3, t = Math.pow(rand(), 0.8), r = 0.2 + t * 2.25;
+          const a = (arm / 3) * Math.PI * 2 + r * 1.45 + (rand() - 0.5) * 0.45;
+          const col = gi === 0 ? mix([1.0, 0.56, 0.72], [1.0, 0.88, 0.58], t) : mix([0.74, 0.56, 1.0], [0.58, 0.86, 1.0], t);
+          push([ox + Math.cos(a) * r, (rand() - 0.5) * 0.24, Math.sin(a) * r], c3, col, i % 4 === 0 ? "*" : glyph(idx++), rr(0.056, 0.095), rr(0, 6.28), 0.22, 0.06);
+        }
+      });
+
+      // Connecting starlight bridges between all 4 galaxies!
+      const bridges = [[c0, c1], [c0, c2], [c0, c3], [c1, c3], [c2, c3]];
+      bridges.forEach(([a, b]) => {
+        for (let s = 1; s < 55; s++) {
+          const t = s / 55;
+          const px = a[0] + (b[0] - a[0]) * t + Math.sin(t * Math.PI) * 1.6;
+          const py = a[1] + (b[1] - a[1]) * t + Math.sin(t * Math.PI * 2) * 0.8;
+          const pz = a[2] + (b[2] - a[2]) * t;
+          push([0, 0, 0], [px, py, pz], [0.95, 0.86, 0.98], s % 2 === 0 ? "*" : glyph(idx++), 0.055, rr(0, 6.28), 0.0, 0.05);
+        }
+      });
+
+      // Wide ambient deep-space starfield
+      for (let i = 0; i < 950; i++) {
+        const r = rr(12, 42), th = rand() * Math.PI * 2, ph = Math.acos(2 * rand() - 1);
+        push([0, 0, 0], [r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th) - 8], mix([0.96, 0.92, 1.0], [1.0, 0.86, 0.68], rand()), "*", rr(0.055, 0.11), rr(0, 6.28), 0.0, 0.0);
       }
 
       const total = charArr.length;
@@ -157,27 +226,28 @@
       const vs = `#version 300 es
         precision highp float;
         layout(location = 0) in vec2 aQuad;
-        layout(location = 1) in vec3 aPos;
-        layout(location = 2) in vec3 aCol;
-        layout(location = 3) in float aChar;
-        layout(location = 4) in float aSize;
-        layout(location = 5) in vec3 aMeta;
+        layout(location = 1) in vec3 aLocal;
+        layout(location = 2) in vec3 aCtr;
+        layout(location = 3) in vec3 aCol;
+        layout(location = 4) in float aChar;
+        layout(location = 5) in float aSize;
+        layout(location = 6) in vec3 aMeta;
         uniform mat4 uProj, uView;
-        uniform float uTime, uRot, uGlow, uHeight;
+        uniform float uTime, uGlow, uHeight;
         out vec2 vUv; out vec3 vCol; out float vAlpha;
         void main() {
-          float sw = uRot + uTime * aMeta.y;
+          float sw = uTime * aMeta.y;
           float cs = cos(sw), sn = sin(sw);
-          vec3 p = vec3(aPos.x * cs - aPos.z * sn, aPos.y, aPos.x * sn + aPos.z * cs);
-          p.y += sin(uTime * 0.9 + aMeta.x) * aMeta.z;
+          vec3 p = vec3(aLocal.x * cs - aLocal.z * sn, aLocal.y, aLocal.x * sn + aLocal.z * cs) + aCtr;
+          p.y += sin(uTime * 0.8 + aMeta.x) * aMeta.z;
           vec4 vp = uView * vec4(p, 1.0);
           vp.xy += aQuad * aSize * (uGlow > 0.5 ? 2.2 : 1.0) * (uHeight / 780.0);
           gl_Position = uProj * vp;
           float col = mod(aChar, 16.0), row = floor(aChar / 16.0);
           vUv = vec2((col + aQuad.x + 0.5) / 16.0, (row + (0.5 - aQuad.y)) / 6.0);
-          float tw = 0.85 + 0.2 * sin(uTime * 2.2 + aMeta.x);
-          vCol = aCol * tw * (uGlow > 0.5 ? 0.20 : 0.86);
-          vAlpha = uGlow > 0.5 ? 0.14 : 0.9;
+          float tw = 0.85 + 0.2 * sin(uTime * 2.1 + aMeta.x);
+          vCol = aCol * tw * (uGlow > 0.5 ? 0.2 : 0.88);
+          vAlpha = uGlow > 0.5 ? 0.14 : 0.92;
         }`;
       const fs = `#version 300 es
         precision highp float;
@@ -190,9 +260,9 @@
       const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-0.5,-0.5, 0.5,-0.5, -0.5,0.5, 0.5,0.5]), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       function inst(l, a, s) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(l, 1); }
-      inst(1, posArr, 3); inst(2, colArr, 3); inst(3, charArr, 1); inst(4, sizeArr, 1); inst(5, metaArr, 3);
+      inst(1, posArr, 3); inst(2, ctrArr, 3); inst(3, colArr, 3); inst(4, charArr, 1); inst(5, sizeArr, 1); inst(6, metaArr, 3);
 
-      const uProj = gl.getUniformLocation(prog, "uProj"), uView = gl.getUniformLocation(prog, "uView"), uTime = gl.getUniformLocation(prog, "uTime"), uRot = gl.getUniformLocation(prog, "uRot"), uGlow = gl.getUniformLocation(prog, "uGlow"), uHeight = gl.getUniformLocation(prog, "uHeight");
+      const uProj = gl.getUniformLocation(prog, "uProj"), uView = gl.getUniformLocation(prog, "uView"), uTime = gl.getUniformLocation(prog, "uTime"), uGlow = gl.getUniformLocation(prog, "uGlow"), uHeight = gl.getUniformLocation(prog, "uHeight");
       function persp(fov, asp, n, f) { const k = 1 / Math.tan(fov / 2), nf = 1 / (n - f); return new Float32Array([k/asp,0,0,0, 0,k,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]); }
       function look(e, c) {
         const zx=e[0]-c[0], zy=e[1]-c[1], zz=e[2]-c[2], zl=Math.hypot(zx,zy,zz)||1, z0=zx/zl, z1=zy/zl, z2=zz/zl;
@@ -205,30 +275,50 @@
       function resize() { dpr = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight; canvas.width = W * dpr; canvas.height = H * dpr; gl.viewport(0, 0, canvas.width, canvas.height); }
       resize(); window.addEventListener("resize", resize);
 
-      let t0 = performance.now(), yaw = 0, tyaw = 0, pitch = 0.56, tpitch = 0.56, dist = 10.6, tdist = 10.6;
-      let spin = true, macro = false, topView = false, dragging = false, lx = 0, ly = 0;
+      let t0 = performance.now(), spin = true, dragging = false, lx = 0, ly = 0;
+      let cx = 0, cy = 0, cz = 0, tcx = 0, tcy = 0, tcz = 0;
+      let yaw = 0, tyaw = 0, pitch = 0.56, tpitch = 0.56, dist = 10.2, tdist = 10.2;
       const ptrs = new Map(); let pdist = null;
+
+      function flyTo(idx) {
+        const d = DESTS[idx];
+        tcx = d.center[0]; tcy = d.center[1]; tcz = d.center[2];
+        tdist = d.dist; tpitch = d.pitch;
+        document.getElementById("dest-title").innerHTML = d.title;
+        document.getElementById("dest-sub").textContent = d.sub;
+        document.querySelectorAll("#dest-bar .btn").forEach((b, k) => b.classList.toggle("active", k === idx));
+      }
+
+      document.querySelectorAll("#dest-bar .btn").forEach(b => b.addEventListener("click", () => flyTo(Number(b.dataset.dest))));
+      document.getElementById("btn-overview").addEventListener("click", () => {
+        tcx = 0; tcy = 0.5; tcz = -10; tdist = 34; tpitch = 0.42;
+        document.getElementById("dest-title").innerHTML = 'Todo nuestro <b>Universo</b>';
+        document.getElementById("dest-sub").textContent = 'Las 4 galaxias y constelaciones brillando juntas';
+        document.querySelectorAll("#dest-bar .btn").forEach(b => b.classList.remove("active"));
+      });
+      document.getElementById("btn-spin").addEventListener("click", e => { spin = !spin; e.currentTarget.classList.toggle("active", spin); });
+      document.getElementById("btn-ui").addEventListener("click", e => { const h = document.body.classList.toggle("ui-hidden"); e.currentTarget.textContent = h ? "Mostrar UI" : "Ocultar UI"; });
+
       canvas.addEventListener("pointerdown", e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 1) { dragging = true; lx = e.clientX; ly = e.clientY; } else if (ptrs.size === 2) { dragging = false; const v = [...ptrs.values()]; pdist = Math.hypot(v[0].x-v[1].x, v[0].y-v[1].y); } });
-      window.addEventListener("pointermove", e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 2) { const v = [...ptrs.values()]; const d = Math.hypot(v[0].x-v[1].x, v[0].y-v[1].y); if (pdist !== null) tdist = Math.max(3.5, Math.min(18, tdist + (pdist - d) * 0.03)); pdist = d; return; } if (!dragging) return; tyaw += (e.clientX - lx) * 0.008; tpitch = Math.max(0.08, Math.min(1.42, tpitch + (e.clientY - ly) * 0.006)); lx = e.clientX; ly = e.clientY; });
+      window.addEventListener("pointermove", e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 2) { const v = [...ptrs.values()]; const d = Math.hypot(v[0].x-v[1].x, v[0].y-v[1].y); if (pdist !== null) tdist = Math.max(3.5, Math.min(48, tdist + (pdist - d) * 0.04)); pdist = d; return; } if (!dragging) return; tyaw += (e.clientX - lx) * 0.008; tpitch = Math.max(-0.4, Math.min(1.42, tpitch + (e.clientY - ly) * 0.006)); lx = e.clientX; ly = e.clientY; });
       function up(e) { ptrs.delete(e.pointerId); if (ptrs.size < 2) pdist = null; if (ptrs.size === 0) dragging = false; }
       window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
-      canvas.addEventListener("wheel", e => { e.preventDefault(); tdist = Math.max(3.5, Math.min(18, tdist + e.deltaY * 0.006)); }, { passive: false });
-
-      document.getElementById("btn-view").addEventListener("click", () => { topView = !topView; tpitch = topView ? 1.24 : 0.56; tdist = topView ? 11.4 : 10.6; });
-      document.getElementById("btn-spin").addEventListener("click", e => { spin = !spin; e.currentTarget.classList.toggle("active", spin); });
-      document.getElementById("btn-macro").addEventListener("click", e => { macro = !macro; e.currentTarget.classList.toggle("active", macro); tdist = macro ? 4.0 : 10.6; });
-      document.getElementById("btn-ui").addEventListener("click", e => { const h = document.body.classList.toggle("ui-hidden"); e.currentTarget.textContent = h ? "Mostrar UI" : "Ocultar UI"; });
+      canvas.addEventListener("wheel", e => { e.preventDefault(); tdist = Math.max(3.5, Math.min(48, tdist + e.deltaY * 0.01)); }, { passive: false });
 
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST);
       function frame(now) {
         const t = (now - t0) * 0.001;
-        if (spin && !dragging) tyaw += 0.003;
-        yaw += (tyaw - yaw) * 0.07; pitch += (tpitch - pitch) * 0.07; dist += (tdist - dist) * 0.07;
-        gl.clearColor(0.031, 0.016, 0.071, 1.0); gl.clear(gl.COLOR_BUFFER_BIT);
-        const asp = W / Math.max(1, H), eff = asp < 0.72 ? dist * (1.05 / Math.max(0.45, asp)) : dist;
-        gl.uniformMatrix4fv(uProj, false, persp(0.84, asp, 0.1, 120));
-        gl.uniformMatrix4fv(uView, false, look([0, Math.sin(pitch) * eff, Math.cos(pitch) * eff], [0, 0, 0]));
-        gl.uniform1f(uTime, t); gl.uniform1f(uRot, yaw); gl.uniform1f(uHeight, H * (dpr > 1 ? 1.05 : 1.0) * (eff > dist ? Math.pow(eff / dist, 0.42) : 1.0));
+        if (spin && !dragging) tyaw += 0.0028;
+        cx += (tcx - cx) * 0.045; cy += (tcy - cy) * 0.045; cz += (tcz - cz) * 0.045;
+        yaw += (tyaw - yaw) * 0.06; pitch += (tpitch - pitch) * 0.06; dist += (tdist - dist) * 0.055;
+
+        gl.clearColor(0.028, 0.012, 0.066, 1.0); gl.clear(gl.COLOR_BUFFER_BIT);
+        const asp = W / Math.max(1, H), eff = asp < 0.72 ? dist * (1.06 / Math.max(0.45, asp)) : dist;
+        const eye = [cx + Math.sin(yaw) * Math.cos(pitch) * eff, cy + Math.sin(pitch) * eff, cz + Math.cos(yaw) * Math.cos(pitch) * eff];
+        gl.uniformMatrix4fv(uProj, false, persp(0.84, asp, 0.1, 160));
+        gl.uniformMatrix4fv(uView, false, look(eye, [cx, cy, cz]));
+        gl.uniform1f(uTime, t);
+        gl.uniform1f(uHeight, H * (dpr > 1 ? 1.05 : 1.0) * (eff > dist ? Math.pow(eff / dist, 0.38) : 1.0));
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.uniform1f(uGlow, 1.0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, total);
         gl.uniform1f(uGlow, 0.0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, total);

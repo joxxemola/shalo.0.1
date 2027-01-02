@@ -21,6 +21,7 @@
         linear-gradient(180deg, #11050b 0%, #1d0914 55%, #0f0409 100%);
       color: var(--cream); font-family: 'Cormorant Garamond', Georgia, serif; line-height: 1.62;
     }
+    #fx-bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
     .shalo-back-btn {
       position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left));
       z-index: 50; display: inline-flex; padding: 8px 14px; border-radius: 999px;
@@ -32,7 +33,7 @@
     .lock-card { max-width: 390px; border-radius: 26px; border: 1px solid rgba(232, 201, 142, 0.36); background: rgba(34, 12, 21, 0.84); padding: 32px 24px; }
     .lock-card h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin: 10px 0 8px; }
     .lock-card p { color: var(--muted); font-style: italic; font-size: 1.06rem; }
-    .wrap { width: min(680px, 100%); margin: 0 auto; padding: 84px 18px 60px; }
+    .wrap { position: relative; z-index: 1; width: min(680px, 100%); margin: 0 auto; padding: 84px 18px 60px; }
     .card {
       border-radius: 28px; border: 1px solid rgba(232, 201, 142, 0.36);
       background: rgba(30, 11, 20, 0.86); backdrop-filter: blur(24px); padding: 36px 26px 30px;
@@ -59,6 +60,7 @@
   <script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
 <body data-shalo-page="/cartas/Dia_de_la_Novia_2027.html" data-shalo-label="Carta Día de la Novia 2027" data-shalo-reaction="true">
+  <canvas id="fx-bg" aria-hidden="true"></canvas>
   <a class="shalo-back-btn" href="../index.html">← Shalo</a>
 
   <div class="lock-screen" id="lock-screen" hidden>
@@ -96,7 +98,35 @@
       if (!preview && Date.now() < UNLOCK_AT) {
         document.getElementById("lock-screen").hidden = false;
         document.querySelector(".wrap").style.display = "none";
+        return;
       }
+      const cv = document.getElementById("fx-bg"), ctx = cv.getContext("2d");
+      let W = 0, H = 0;
+      const items = Array.from({ length: 34 }, (_, i) => ({
+        x: Math.random() * 1200, y: Math.random() * 900,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: i % 3 === 0 ? -0.35 - Math.random() * 0.4 : 0.38 + Math.random() * 0.55,
+        sz: i % 3 === 0 ? 11 + Math.random() * 8 : 5 + Math.random() * 5,
+        r: Math.random() * 6.28,
+        heart: i % 3 === 0,
+        col: ["#f3b8cb", "#e8c98e", "#ff94b8", "#f8d8e2"][i % 4]
+      }));
+      function resize() { W = window.innerWidth; H = window.innerHeight; cv.width = W; cv.height = H; }
+      resize(); window.addEventListener("resize", resize);
+      function tick() {
+        ctx.clearRect(0, 0, W, H);
+        items.forEach(p => {
+          p.x += p.vx + Math.sin(p.y * 0.012) * 0.32; p.y += p.vy; p.r += 0.014;
+          if (p.vy > 0 && p.y > H + 18) { p.y = -18; p.x = Math.random() * W; }
+          if (p.vy < 0 && p.y < -18) { p.y = H + 18; p.x = Math.random() * W; }
+          ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha = 0.52;
+          if (p.heart) { ctx.font = `${p.sz}px serif`; ctx.textAlign = "center"; ctx.fillText("♡", 0, 0); }
+          else { ctx.rotate(p.r); ctx.fillStyle = p.col; ctx.beginPath(); ctx.ellipse(0, 0, p.sz, p.sz * 0.56, 0, 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore();
+        });
+        requestAnimationFrame(tick);
+      }
+      tick();
     })();
   </script>
   <script src="/assets/shalo-live.js" defer></script>

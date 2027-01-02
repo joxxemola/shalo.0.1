@@ -906,17 +906,42 @@
       const data = await res.json();
       updateGateUI(data.gateEnabled);
       const users = data.users || [];
+      const interactiveSet = new Set((data.interactiveEmails || []).map(e => String(e).toLowerCase()));
       usersBadge.textContent = `${users.length} registrado${users.length === 1 ? "" : "s"}`;
       usersList.innerHTML = users.length
-        ? users.map(u => `
+        ? users.map(u => {
+          const emailLower = String(u.email || "").toLowerCase();
+          const isSalo = interactiveSet.has(emailLower);
+          return `
           <div class="item">
             <div>
-              <strong>${esc(u.name)}</strong> — ${esc(u.email)}
-              <small>Último acceso: ${esc(fmtDate(u.lastLoginAt))} · Ingresos: ${esc(u.loginCount)}</small>
+              <strong>${isSalo ? "⭐ " : ""}${esc(u.name)}</strong> — ${esc(u.email)}
+              <small>${isSalo ? "Puede interactuar y enviar mensajes" : "Modo solo lectura"} · Último: ${esc(fmtDate(u.lastLoginAt))} · Ingresos: ${esc(u.loginCount)}</small>
             </div>
+            <button class="btn ${isSalo ? "" : "ghost"} small" type="button" data-salo-email="${esc(emailLower)}" data-salo-next="${isSalo ? "0" : "1"}">${isSalo ? "⭐ Activa" : "Solo lectura"}</button>
           </div>
-        `).join("")
+        `;
+        }).join("")
         : `<div class="empty-msg">Todavía nadie ha verificado su correo.</div>`;
+      usersList.querySelectorAll("[data-salo-email]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          const email = btn.dataset.saloEmail;
+          const enabled = btn.dataset.saloNext === "1";
+          const r = await fetch("/api/auth", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...authHeaders() },
+            body: JSON.stringify({ action: "toggle-interactive", email, enabled })
+          });
+          if (r.ok) {
+            showBoxMsg(usersResult, enabled ? `${email} ahora puede interactuar y enviar mensajes ⭐` : `${email} quedó en modo solo lectura.`, "ok");
+            loadUsers();
+          } else {
+            btn.disabled = false;
+            showBoxMsg(usersResult, "No se pudo cambiar el permiso.", "err");
+          }
+        });
+      });
     }
 
     async function refreshAll() {

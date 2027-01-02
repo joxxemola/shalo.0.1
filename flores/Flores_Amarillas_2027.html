@@ -3,62 +3,294 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1e1206" />
-  <title>Flores Amarillas 2027 · Girasoles para Salo</title>
-  <meta name="description" content="Un ramo de girasoles dorados que siguen tu mano, mi Shalo. 🌻" />
+  <meta name="theme-color" content="#2d1a0a" />
+  <title>Flores Amarillas 2027 · Campo de Girasoles para Salo</title>
+  <meta name="description" content="Un campo cálido de girasoles realistas que siguen la luz y tu mano, mi Shalo. 🌻" />
   <meta property="og:title" content="Flores Amarillas 2027 · Girasoles para Salo" />
   <meta property="og:image" content="https://rincondeshalo.vercel.app/assets/banner-shalo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Tenor+Sans&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Tenor+Sans&display=swap" rel="stylesheet" />
   <style>
-    :root { --gold: #ffd46a; --cream: #fff9ec; --muted: rgba(255, 248, 232, 0.8); --spring: cubic-bezier(0.22, 1, 0.36, 1); }
+    :root {
+      --cream: #fff9ec;
+      --gold: #ffd46a;
+      --amber: #f3a634;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
-      min-height: 100dvh; overflow-x: hidden; color: var(--cream);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      color: var(--cream);
       font-family: 'Cormorant Garamond', Georgia, serif;
       background:
-        radial-gradient(circle at 50% 78%, rgba(255, 192, 66, 0.45), transparent 52%),
-        linear-gradient(180deg, #1b1026 0%, #4b2838 38%, #a6573b 74%, #e2a44c 100%);
-      transition: background 0.8s ease;
+        radial-gradient(circle at 74% 24%, rgba(255, 224, 134, 0.62) 0%, rgba(255, 166, 68, 0.28) 20%, transparent 48%),
+        linear-gradient(180deg, #1d152c 0%, #5c2d38 30%, #b55a36 58%, #e49c42 82%, #f4c668 100%);
+      transition: background 0.9s ease, color 0.5s ease;
     }
+
     body.day {
       background:
-        radial-gradient(circle at 50% 22%, rgba(255, 242, 178, 0.9), transparent 44%),
-        linear-gradient(180deg, #3f7ab8 0%, #7eb4da 54%, #f4d68c 92%);
+        radial-gradient(circle at 74% 18%, rgba(255, 250, 206, 0.98) 0%, rgba(255, 232, 148, 0.55) 18%, transparent 46%),
+        linear-gradient(180deg, #2d7ec8 0%, #6cb4e6 42%, #b8def2 74%, #f7e4b2 100%);
       color: #2c1b0a;
     }
-    #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
-    .shalo-back-btn { position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); z-index: 50; display: inline-flex; padding: 8px 14px; border-radius: 999px; text-decoration: none; font-family: -apple-system, system-ui, sans-serif; font-size: 12px; color: #fff8eb; background: rgba(28, 16, 10, 0.56); border: 1px solid rgba(255, 240, 200, 0.28); backdrop-filter: blur(18px); }
-    .lock-screen { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(circle, #352008, #140b04); text-align: center; color: #fff8eb; }
+
+    /* Warm rotating sunbeams / god rays */
+    .sunbeams {
+      position: fixed;
+      top: -20vh;
+      right: -10vw;
+      width: 110vmax;
+      height: 110vmax;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.28;
+      background: conic-gradient(
+        from 190deg at 74% 24%,
+        transparent 0deg, rgba(255, 232, 156, 0.45) 12deg, transparent 26deg,
+        transparent 40deg, rgba(255, 212, 118, 0.35) 54deg, transparent 68deg,
+        transparent 92deg, rgba(255, 238, 178, 0.38) 106deg, transparent 122deg,
+        transparent 160deg
+      );
+      animation: raySpin 36s ease-in-out infinite alternate;
+    }
+    @keyframes raySpin {
+      from { transform: rotate(-6deg); }
+      to { transform: rotate(8deg); }
+    }
+
+    /* Drifting soft clouds */
+    .cloud {
+      position: fixed;
+      border-radius: 999px;
+      background: rgba(255, 234, 206, 0.16);
+      filter: blur(16px);
+      pointer-events: none;
+      z-index: 0;
+      animation: cloudDrift linear infinite;
+    }
+    body.day .cloud { background: rgba(255, 255, 255, 0.46); }
+    @keyframes cloudDrift {
+      from { transform: translateX(-28vw); }
+      to { transform: translateX(125vw); }
+    }
+
+    /* Rolling golden hills + wooden ranch fence silhouette */
+    .horizon-svg {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 36vh;
+      min-height: 210px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Floating butterflies */
+    .butterfly {
+      position: fixed;
+      z-index: 5;
+      pointer-events: none;
+      font-size: 1.15rem;
+      filter: drop-shadow(0 4px 10px rgba(255, 212, 86, 0.6));
+      animation: flutter linear infinite;
+    }
+    @keyframes flutter {
+      0% { transform: translate(-10vw, 0) scaleX(1); }
+      25% { transform: translate(22vw, -28px) scaleX(0.8); }
+      50% { transform: translate(54vw, 14px) scaleX(1.05); }
+      75% { transform: translate(86vw, -22px) scaleX(0.82); }
+      100% { transform: translate(114vw, 8px) scaleX(1); }
+    }
+
+    .shalo-back-btn {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: max(14px, env(safe-area-inset-left));
+      z-index: 50;
+      display: inline-flex;
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-family: -apple-system, system-ui, sans-serif;
+      font-size: 12px;
+      color: #fff8eb;
+      background: rgba(34, 18, 8, 0.56);
+      border: 1px solid rgba(255, 236, 186, 0.34);
+      backdrop-filter: blur(18px);
+    }
+
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 90;
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+      background: radial-gradient(circle, #3a2208, #140b04); text-align: center; color: #fff8eb;
+    }
     .lock-screen[hidden] { display: none; }
-    .lock-card { max-width: 390px; border-radius: 26px; border: 1px solid rgba(255, 212, 106, 0.4); background: rgba(34, 20, 10, 0.86); padding: 32px 24px; }
+    .lock-card {
+      max-width: 390px; border-radius: 26px; border: 1px solid rgba(255, 212, 106, 0.4);
+      background: rgba(34, 20, 10, 0.88); padding: 32px 24px;
+    }
     .lock-card h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin: 10px 0 8px; }
-    .page { position: relative; z-index: 2; width: min(900px, 100%); min-height: 100dvh; margin: 0 auto; padding: 78px 14px 40px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
-    .eyebrow { display: inline-block; font-family: 'Tenor Sans', sans-serif; font-size: 0.56rem; letter-spacing: 0.24em; text-transform: uppercase; color: #ffe599; padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(255, 218, 128, 0.4); background: rgba(28, 16, 10, 0.42); margin-bottom: 10px; }
-    body.day .eyebrow { color: #3a2208; background: rgba(255, 250, 232, 0.55); border-color: rgba(120, 74, 18, 0.3); }
-    h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5.8vw, 3rem); line-height: 1.08; margin-bottom: 8px; }
-    .sub { font-size: 1.14rem; font-style: italic; max-width: 500px; margin: 0 auto 12px; opacity: 0.9; }
-    .pill-btn { border-radius: 999px; border: 1px solid rgba(255, 224, 138, 0.55); background: rgba(28, 16, 10, 0.55); color: #fff8eb; font-family: 'Tenor Sans', sans-serif; font-size: 0.54rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 8px 15px; cursor: pointer; }
-    .field { position: relative; width: 100%; height: clamp(300px, 46vh, 380px); margin-top: 12px; }
-    .sf-slot {
-      position: absolute; bottom: 18px; left: var(--gx, 50%); transform: translateX(-50%);
-      width: 72px; height: 100%; background: none; border: none; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+
+    .page {
+      position: relative;
+      z-index: 4;
+      width: min(1000px, 100%);
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(max(14px, env(safe-area-inset-top)) + 58px) 14px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
     }
-    .sf-head { width: var(--sz, 68px); height: var(--sz, 68px); margin-bottom: -10px; z-index: 2; transition: transform 0.25s ease-out; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.28)); }
-    .sf-stem { width: 8px; height: var(--h, 150px); background: linear-gradient(90deg, #2d5a2e, #528c45, #2f5b30); border-radius: 999px; }
-    .meadow { position: fixed; left: 0; right: 0; bottom: 0; height: 52px; background: linear-gradient(180deg, rgba(42, 74, 34, 0.85), rgba(20, 38, 16, 0.98)); z-index: 1; pointer-events: none; }
-    .note-box {
-      max-width: 560px; width: 100%; border-radius: 22px; padding: 18px 20px;
-      background: rgba(24, 14, 8, 0.62); border: 1px solid rgba(255, 224, 142, 0.36); backdrop-filter: blur(18px);
-      color: #fff8eb; margin-bottom: 16px;
+
+    /* Warm editorial parchment ribbon header (totally distinct from conservatory) */
+    .header-box {
+      max-width: 560px;
+      margin-bottom: 10px;
     }
-    .note-box strong { display: block; font-family: 'Playfair Display', serif; font-size: 1.24rem; color: #ffe49c; margin-bottom: 4px; }
-    .note-box p { font-size: 1.06rem; font-style: italic; }
+    .ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.56rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #fff2c4;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 224, 142, 0.48);
+      background: rgba(44, 22, 10, 0.46);
+      backdrop-filter: blur(12px);
+      margin-bottom: 10px;
+    }
+    body.day .ribbon { color: #402408; background: rgba(255, 249, 226, 0.72); border-color: rgba(140, 86, 18, 0.34); }
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.1rem, 6vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.06;
+      text-shadow: 0 6px 26px rgba(48, 22, 6, 0.35);
+      margin-bottom: 8px;
+    }
+    body.day h1 { text-shadow: none; color: #3d2108; }
+    .sub { font-size: 1.12rem; font-style: italic; max-width: 490px; margin: 0 auto 12px; opacity: 0.94; }
+
+    .sky-btn {
+      position: relative;
+      z-index: 12;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 228, 152, 0.62);
+      background: rgba(42, 22, 10, 0.58);
+      color: #fff8eb;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 0.54rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+    }
+
+    /* Organic multi-depth realistic sunflower meadow */
+    .meadow-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(290px, 44vh, 385px);
+      margin-top: 8px;
+      pointer-events: none;
+    }
+
+    .sf-wrap {
+      position: absolute;
+      bottom: var(--by, 0px);
+      left: var(--gx, 50%);
+      transform: translateX(-50%);
+      z-index: var(--zi, 3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: none;
+      border: none;
+      cursor: pointer;
+      pointer-events: auto;
+      transform-origin: bottom center;
+      animation: sfSway var(--dur, 5.4s) ease-in-out infinite;
+      animation-delay: var(--del, 0s);
+      filter: drop-shadow(0 12px 18px rgba(24, 10, 2, 0.36));
+    }
+    .sf-wrap.bg {
+      pointer-events: none;
+      filter: brightness(0.76) blur(0.4px);
+      opacity: 0.88;
+    }
+    @keyframes sfSway {
+      0%, 100% { transform: translateX(-50%) rotate(-1.8deg); }
+      50% { transform: translateX(-50%) rotate(1.8deg); }
+    }
+
+    .sf-head {
+      width: var(--sz, 92px);
+      height: var(--sz, 92px);
+      margin-bottom: calc(var(--sz, 92px) * -0.22);
+      position: relative;
+      z-index: 3;
+      transition: transform 0.22s ease-out;
+      transform-origin: center center;
+    }
+    .sf-wrap:not(.bg):hover .sf-head { transform: scale(1.09); }
+    .sf-stem-svg {
+      width: calc(var(--sz, 92px) * 0.78);
+      height: var(--h, 175px);
+      display: block;
+      overflow: visible;
+    }
+
+    /* Warm parchment quote card anchored over meadow grass */
+    .note-card {
+      position: relative;
+      z-index: 15;
+      max-width: 560px;
+      width: 100%;
+      border-radius: 22px;
+      padding: 18px 22px;
+      background: linear-gradient(155deg, rgba(255, 245, 218, 0.94), rgba(248, 224, 168, 0.92));
+      border: 1px solid rgba(196, 134, 34, 0.52);
+      color: #3a2109;
+      box-shadow: 0 22px 48px -18px rgba(24, 10, 2, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      margin-top: -8px;
+    }
+    .note-card strong {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.28rem;
+      color: #5e3108;
+      margin-bottom: 4px;
+    }
+    .note-card p { font-size: 1.08rem; font-style: italic; line-height: 1.42; }
+    .note-card .sig { display: block; margin-top: 6px; font-family: 'Tenor Sans', sans-serif; font-size: 0.52rem; letter-spacing: 0.18em; text-transform: uppercase; color: #8c4d14; }
+
     @media (max-width: 600px) {
-      .sf-head { width: calc(var(--sz, 68px) * 0.78); height: calc(var(--sz, 68px) * 0.78); }
-      .sf-stem { height: calc(var(--h, 150px) * 0.84); }
+      .meadow-stage { height: 295px; }
+      .sf-head { width: calc(var(--sz, 88px) * 0.76); height: calc(var(--sz, 88px) * 0.76); margin-bottom: calc(var(--sz, 88px) * -0.17); }
+      .sf-stem-svg { width: calc(var(--sz, 88px) * 0.62); height: calc(var(--h, 165px) * 0.8); }
     }
   </style>
   <!-- Vercel Web Analytics & Speed Insights -->
@@ -68,32 +300,56 @@
   <script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
 <body data-shalo-page="/flores/Flores_Amarillas_2027.html" data-shalo-label="Flores Amarillas 2027" data-shalo-reaction="true">
+  <div class="sunbeams" aria-hidden="true"></div>
+  <div class="cloud" style="top:13vh;width:280px;height:66px;animation-duration:46s;animation-delay:-8s;"></div>
+  <div class="cloud" style="top:24vh;width:220px;height:52px;animation-duration:58s;animation-delay:-28s;"></div>
   <canvas id="fx" aria-hidden="true"></canvas>
-  <div class="meadow" aria-hidden="true"></div>
+
+  <!-- Subtle fluttering butterflies -->
+  <span class="butterfly" style="top:34vh;animation-duration:18s;animation-delay:-4s;" aria-hidden="true">🦋</span>
+  <span class="butterfly" style="top:46vh;animation-duration:23s;animation-delay:-14s;font-size:0.95rem;" aria-hidden="true">✨</span>
+
+  <!-- Rolling sunlit hills & rustic wooden fence -->
+  <svg class="horizon-svg" viewBox="0 0 1200 320" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 140 Q 260 72, 540 132 T 1200 112 L 1200 320 L 0 320 Z" fill="#5c6c28" opacity="0.65"/>
+    <!-- Rustic fence posts along mid ridge -->
+    <g fill="#4c2c14" opacity="0.58">
+      <rect x="60" y="135" width="7" height="44"/><rect x="190" y="122" width="7" height="44"/>
+      <rect x="330" y="120" width="7" height="44"/><rect x="470" y="134" width="7" height="44"/>
+      <rect x="610" y="138" width="7" height="44"/><rect x="760" y="128" width="7" height="44"/>
+      <rect x="920" y="120" width="7" height="44"/><rect x="1080" y="124" width="7" height="44"/>
+      <path d="M0 148 L1200 136 L1200 142 L0 154 Z"/>
+      <path d="M0 164 L1200 152 L1200 157 L0 169 Z"/>
+    </g>
+    <path d="M0 185 Q 320 126, 680 188 T 1200 165 L 1200 320 L 0 320 Z" fill="#3a5920"/>
+    <path d="M0 240 Q 340 205, 720 238 T 1200 220 L 1200 320 L 0 320 Z" fill="#233d13"/>
+  </svg>
+
   <a class="shalo-back-btn" href="../index.html">← Shalo</a>
 
   <div class="lock-screen" id="lock-screen" hidden>
     <div class="lock-card">
       <div style="font-size:2.4rem;">🌻</div>
       <h2>Aún no es momento</h2>
-      <p>Tus girasoles amarillos florecen el 21 de septiembre de 2027 a las 8:00 AM ✨</p>
-      <a class="pill-btn" href="../index.html" style="display:inline-flex;margin-top:18px;text-decoration:none;">← Volver a Shalo</a>
+      <p>Tu campo de girasoles florece el 21 de septiembre de 2027 a las 8:00 AM ✨</p>
+      <a class="sky-btn" href="../index.html" style="display:inline-flex;margin-top:18px;text-decoration:none;">← Volver a Shalo</a>
     </div>
   </div>
 
   <main class="page">
-    <div>
-      <span class="eyebrow">✦ 21 de septiembre 2027 · Flores Amarillas</span>
-      <h1>Girasoles que te buscan a ti</h1>
-      <p class="sub">Mueve tu dedo o el mouse: todos giran hacia ti como girasoles buscando su sol, mi Shalo. Toca cualquiera para leer un mensaje.</p>
-      <button class="pill-btn" id="sky-btn" type="button">☀️ Cambiar a día</button>
-    </div>
+    <header class="header-box">
+      <span class="ribbon">✦ 21 de septiembre 2027 · Flores Amarillas</span>
+      <h1>Girasoles al atardecer</h1>
+      <p class="sub">Mueve tu dedo o el mouse: cada girasol gira hacia ti buscando su sol, mi Shalo. Toca cualquiera para leer su dedicatoria.</p>
+      <button class="sky-btn" id="sky-btn" type="button">☀️ Cambiar a día</button>
+    </header>
 
-    <div class="field" id="field"></div>
+    <div class="meadow-stage" id="meadow"></div>
 
-    <div class="note-box">
+    <div class="note-card">
       <strong id="msg-title">Para ti, mi pinshesa 🌻</strong>
-      <p id="msg-text">“Como un girasol buscando la luz, yo siempre te buscaría a ti.” — Tu Spider-Man ❤️</p>
+      <p id="msg-text">“Como un girasol buscando la luz en medio del campo, yo siempre te buscaría a ti.”</p>
+      <span class="sig">Con todo mi amor · Tu Spider-Man ❤️</span>
     </div>
   </main>
 
@@ -107,47 +363,122 @@
         return;
       }
 
-      const SUNFLOWERS = [
-        { gx: "10%", h: 140, sz: 58, t: "Tu sonrisa", m: "Ilumina cualquier día nublado más que mil soles." },
-        { gx: "23.3%", h: 176, sz: 62, t: "Tus cachetes", m: "La ternura favorita de Tu Spider-Man, mi cachetona." },
-        { gx: "36.6%", h: 205, sz: 66, t: "Tus ojos", m: "Donde siempre quiero perderme un ratico más." },
-        { gx: "50%", h: 235, sz: 74, t: "Mi sol favorito", m: "Feliz 21 de septiembre, mi Shalo hermosa. Te amo muchísimo." },
-        { gx: "63.3%", h: 202, sz: 66, t: "Tus abrazos", m: "Mi lugar seguro y tranquilo en todo el mundo." },
-        { gx: "76.6%", h: 172, sz: 62, t: "Tus besos", m: "El mejor regalo de cada día contigo." },
-        { gx: "90%", h: 142, sz: 58, t: "Tu corazón", m: "Tan bonito, noble y lleno de luz como un campo de girasoles." }
-      ];
+      // Unique SVG defs counter for gradients per realistic sunflower
+      let uid = 0;
+      function realisticSunflowerSvg() {
+        const id = `sf${uid++}`;
+        // 3 staggered botanical petal layers (back dark gold -> mid marigold -> bright lemon tips)
+        const backPetals = Array.from({ length: 18 }, (_, i) => {
+          const a = i * (360 / 18);
+          return `<path d="M0,-18 C-6.5,-28 -5.2,-42 0,-48 C5.2,-42 6.5,-28 0,-18 Z" fill="url(#${id}p1)" transform="rotate(${a})"/>`;
+        }).join("");
+        const midPetals = Array.from({ length: 18 }, (_, i) => {
+          const a = i * (360 / 18) + 10;
+          return `<path d="M0,-17 C-5.8,-27 -4.6,-40 0,-45.5 C4.6,-40 5.8,-27 0,-17 Z" fill="url(#${id}p2)" transform="rotate(${a})"/>`;
+        }).join("");
+        const innerPetals = Array.from({ length: 14 }, (_, i) => {
+          const a = i * (360 / 14) + 5;
+          return `<path d="M0,-15 C-4.2,-22 -3.4,-30 0,-34 C3.4,-30 4.2,-22 0,-15 Z" fill="url(#${id}p3)" transform="rotate(${a})"/>`;
+        }).join("");
 
-      function sunflowerSvg() {
-        const outer = Array.from({ length: 14 }, (_, i) => `<ellipse cx="0" cy="-30" rx="8" ry="18" fill="#ffc938" transform="rotate(${i * (360 / 14)})"/>`).join("");
-        const inner = Array.from({ length: 14 }, (_, i) => `<ellipse cx="0" cy="-24" rx="6" ry="13" fill="#ff9f1a" transform="rotate(${i * (360 / 14) + 12.8})"/>`).join("");
-        return `<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><g transform="translate(50,50)">${outer}${inner}<circle cx="0" cy="0" r="18" fill="#4b2a10"/><circle cx="0" cy="0" r="13" fill="#321908"/></g></svg>`;
+        // True Fibonacci golden-angle seed spiral (150 botanical seeds!)
+        const golden = 137.508 * (Math.PI / 180);
+        let seeds = "";
+        for (let k = 0; k < 150; k++) {
+          const r = 1.45 * Math.sqrt(k);
+          if (r > 18.2) break;
+          const th = k * golden;
+          const x = (Math.cos(th) * r).toFixed(2);
+          const y = (Math.sin(th) * r).toFixed(2);
+          const sz = (0.78 + (r / 18.2) * 0.52).toFixed(2);
+          const col = k < 18 ? "#7a4c14" : (r > 14 ? "#d48d24" : (k % 3 === 0 ? "#4f2c0d" : "#2e1606"));
+          seeds += `<circle cx="${x}" cy="${y}" r="${sz}" fill="${col}"/>`;
+        }
+
+        return `<svg viewBox="0 0 110 110" width="100%" height="100%" aria-hidden="true">
+          <defs>
+            <linearGradient id="${id}p1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffd53d"/><stop offset="65%" stop-color="#e89412"/><stop offset="100%" stop-color="#9e4d05"/>
+            </linearGradient>
+            <linearGradient id="${id}p2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffef7a"/><stop offset="55%" stop-color="#ffba24"/><stop offset="100%" stop-color="#c46a08"/>
+            </linearGradient>
+            <linearGradient id="${id}p3" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff49c"/><stop offset="100%" stop-color="#f2a218"/>
+            </linearGradient>
+            <radialGradient id="${id}disc" cx="44%" cy="42%" r="60%">
+              <stop offset="0%" stop-color="#693c14"/><stop offset="65%" stop-color="#3a1e08"/><stop offset="100%" stop-color="#221004"/>
+            </radialGradient>
+          </defs>
+          <g transform="translate(55,55)">
+            ${backPetals}
+            ${midPetals}
+            ${innerPetals}
+            <circle cx="0" cy="0" r="19.6" fill="url(#${id}disc)" stroke="#8c5412" stroke-width="0.9"/>
+            ${seeds}
+          </g>
+        </svg>`;
       }
 
-      const field = document.getElementById("field");
+      function realisticStemSvg(h) {
+        return `<svg class="sf-stem-svg" viewBox="0 0 80 ${h}" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M40 ${h} Q 35 ${h * 0.55}, 40 0" stroke="#3c6e29" stroke-width="7.5" fill="none" stroke-linecap="round"/>
+          <path d="M41 ${h} Q 36 ${h * 0.55}, 41 0" stroke="#6aa648" stroke-width="2.2" fill="none" opacity="0.65"/>
+          <path d="M38 ${h * 0.56} C 8 ${h * 0.6}, -4 ${h * 0.34}, 18 ${h * 0.28} C 30 ${h * 0.34}, 35 ${h * 0.48}, 38 ${h * 0.56} Z" fill="#467d2e" stroke="#2c541b" stroke-width="1"/>
+          <path d="M38 ${h * 0.55} Q 20 ${h * 0.42}, 15 ${h * 0.33}" stroke="#7ab357" stroke-width="1.2" fill="none" opacity="0.6"/>
+          <path d="M42 ${h * 0.40} C 70 ${h * 0.44}, 84 ${h * 0.18}, 60 ${h * 0.13} C 48 ${h * 0.2}, 44 ${h * 0.32}, 42 ${h * 0.40} Z" fill="#518c35" stroke="#2f5a1c" stroke-width="1"/>
+          <path d="M42 ${h * 0.39} Q 59 ${h * 0.27}, 63 ${h * 0.17}" stroke="#89c462" stroke-width="1.2" fill="none" opacity="0.6"/>
+        </svg>`;
+      }
+
+      // Natural organic meadow (NOT a rigid symmetric arch!) — 3 distant bg + 5 lush foreground interactive
+      const FLOWERS = [
+        // Background depth sunflowers (decorative, gentle sway)
+        { gx: "11%", by: "44px", h: 125, sz: 62, zi: 1, bg: true, dur: "6.4s", del: "-1.2s" },
+        { gx: "44%", by: "56px", h: 132, sz: 66, zi: 1, bg: true, dur: "6.8s", del: "-3.1s" },
+        { gx: "88%", by: "48px", h: 128, sz: 62, zi: 1, bg: true, dur: "6.2s", del: "-2.0s" },
+        // Interactive foreground sunflowers
+        { gx: "18%", by: "10px", h: 162, sz: 88, zi: 3, t: "Tu sonrisa", m: "Ilumina cualquier tarde nublada más que todo este campo de sol." },
+        { gx: "34%", by: "26px", h: 196, sz: 96, zi: 4, t: "Tus cachetes", m: "La ternura favorita de Tu Spider-Man, mi cachetona hermosa." },
+        { gx: "56%", by: "6px", h: 215, sz: 108, zi: 5, t: "Mi sol favorito", m: "Feliz 21 de septiembre, mi Shalo. Gracias por darme tanta luz este 2027." },
+        { gx: "73%", by: "24px", h: 178, sz: 90, zi: 4, t: "Tus abrazos", m: "Mi lugar seguro y tranquilo cuando el día se pone pesado." },
+        { gx: "86%", by: "6px", h: 148, sz: 80, zi: 3, t: "Tu corazón", m: "Noble, dulce y valiente en cada paso de tu camino en enfermería." }
+      ];
+
+      const meadow = document.getElementById("meadow");
       const heads = [];
-      SUNFLOWERS.forEach((s) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "sf-slot";
-        btn.style.setProperty("--gx", s.gx);
-        btn.style.setProperty("--h", `${s.h}px`);
-        btn.style.setProperty("--sz", `${s.sz}px`);
-        btn.innerHTML = `<span class="sf-head">${sunflowerSvg()}</span><span class="sf-stem"></span>`;
-        btn.addEventListener("click", () => {
-          document.getElementById("msg-title").textContent = `${s.t} 🌻`;
-          document.getElementById("msg-text").textContent = s.m;
-          if (navigator.vibrate) try { navigator.vibrate(14); } catch (_) {}
-        });
-        field.appendChild(btn);
-        heads.push(btn.querySelector(".sf-head"));
+      FLOWERS.forEach((f, idx) => {
+        const el = document.createElement(f.bg ? "div" : "button");
+        if (!f.bg) el.type = "button";
+        el.className = "sf-wrap" + (f.bg ? " bg" : "");
+        el.style.setProperty("--gx", f.gx);
+        el.style.setProperty("--by", f.by);
+        el.style.setProperty("--h", `${f.h}px`);
+        el.style.setProperty("--sz", `${f.sz}px`);
+        el.style.setProperty("--zi", String(f.zi));
+        el.style.setProperty("--dur", f.dur || `${5 + (idx % 3) * 0.7}s`);
+        el.style.setProperty("--del", f.del || `${-idx * 0.9}s`);
+        el.innerHTML = `<span class="sf-head">${realisticSunflowerSvg()}</span>${realisticStemSvg(f.h)}`;
+        if (!f.bg) {
+          el.setAttribute("aria-label", `Abrir girasol: ${f.t}`);
+          el.addEventListener("click", () => {
+            document.getElementById("msg-title").textContent = `${f.t} 🌻`;
+            document.getElementById("msg-text").textContent = `“${f.m}”`;
+            if (navigator.vibrate) try { navigator.vibrate(14); } catch (_) {}
+            burstPollen(el);
+          });
+        }
+        meadow.appendChild(el);
+        heads.push(el.querySelector(".sf-head"));
       });
 
+      // Realistic heliotropism toward finger / mouse
       window.addEventListener("pointermove", (e) => {
         heads.forEach(h => {
           const r = h.getBoundingClientRect();
-          const ang = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
-          const deg = Math.max(-24, Math.min(24, (ang + Math.PI / 2) * (180 / Math.PI) * 0.25));
-          h.style.transform = `rotate(${deg.toFixed(1)}deg) scale(1.04)`;
+          const dx = e.clientX - (r.left + r.width / 2);
+          const deg = Math.max(-22, Math.min(22, dx * 0.06));
+          h.style.transform = `rotate(${deg.toFixed(1)}deg)`;
         });
       }, { passive: true });
 
@@ -157,20 +488,56 @@
         skyBtn.textContent = day ? "🌇 Cambiar a atardecer" : "☀️ Cambiar a día";
       });
 
-      // Soft golden falling petals
+      // Golden pollen & warm dandelion seed particles
       const cv = document.getElementById("fx"), ctx = cv.getContext("2d");
       let W = 0, H = 0;
-      const petals = Array.from({ length: 28 }, () => ({ x: Math.random() * 1200, y: Math.random() * 900, vy: 0.4 + Math.random() * 0.7, vx: (Math.random() - 0.5) * 0.5, sz: 4 + Math.random() * 4, r: Math.random() * 6.28 }));
+      const particles = Array.from({ length: 42 }, (_, i) => ({
+        x: Math.random() * 1200,
+        y: Math.random() * 900,
+        vy: 0.25 + Math.random() * 0.55,
+        vx: 0.15 + Math.random() * 0.45,
+        sz: i % 3 === 0 ? 2.6 + Math.random() * 2.2 : 4 + Math.random() * 4.5,
+        r: Math.random() * 6.28,
+        isPetal: i % 3 !== 0
+      }));
+      const bursts = [];
+      function burstPollen(el) {
+        const br = el.getBoundingClientRect();
+        for (let i = 0; i < 16; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = 1 + Math.random() * 2.4;
+          bursts.push({ x: br.left + br.width / 2, y: br.top + 38, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, life: 1, sz: 2.5 + Math.random() * 3 });
+        }
+      }
       function resize() { W = window.innerWidth; H = window.innerHeight; cv.width = W; cv.height = H; }
       resize(); window.addEventListener("resize", resize);
       function tick() {
         ctx.clearRect(0, 0, W, H);
-        petals.forEach(p => {
-          p.x += p.vx + Math.sin(p.y * 0.015) * 0.35; p.y += p.vy; p.r += 0.015;
+        particles.forEach(p => {
+          p.x += p.vx + Math.sin(p.y * 0.015) * 0.35;
+          p.y += p.vy;
+          p.r += 0.014;
           if (p.y > H + 12) { p.y = -12; p.x = Math.random() * W; }
-          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = "rgba(255, 212, 74, 0.72)";
-          ctx.beginPath(); ctx.ellipse(0, 0, p.sz, p.sz * 0.52, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          if (p.x > W + 16) p.x = -12;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.r);
+          ctx.fillStyle = p.isPetal ? "rgba(255, 212, 68, 0.72)" : "rgba(255, 248, 224, 0.8)";
+          ctx.beginPath();
+          if (p.isPetal) ctx.ellipse(0, 0, p.sz, p.sz * 0.42, 0, 0, Math.PI * 2);
+          else ctx.arc(0, 0, p.sz, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         });
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.x += b.vx; b.y += b.vy; b.vy += 0.04; b.life -= 0.022;
+          if (b.life <= 0) { bursts.splice(i, 1); continue; }
+          ctx.globalAlpha = b.life;
+          ctx.fillStyle = "#ffe57a";
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.sz, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+        }
         requestAnimationFrame(tick);
       }
       tick();

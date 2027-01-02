@@ -14,6 +14,9 @@ import {
   buildSessionCookie,
   getAuthGateEnabled,
   setAuthGateEnabled,
+  getInteractiveEmails,
+  setInteractiveEmail,
+  isInteractiveUser,
   sendOtpEmail
 } from "./_lib/auth.js";
 
@@ -44,10 +47,12 @@ export async function GET(request) {
         console.error("auth admin users read error:", err);
       }
     }
+    const interactiveEmails = await getInteractiveEmails();
     return Response.json(
       {
         ok: true,
         gateEnabled,
+        interactiveEmails,
         gmailConfigured: hasGmailConfig(),
         mailConfigured: hasOtpMailConfig(),
         redisConfigured: Boolean(redis),
@@ -58,11 +63,13 @@ export async function GET(request) {
   }
 
   const user = getSessionUser(request);
+  const canInteract = user ? await isInteractiveUser(user) : false;
   return Response.json(
     {
       gateEnabled,
       authenticated: Boolean(user),
-      user,
+      user: user ? { ...user, canInteract } : null,
+      canInteract,
       gmailConfigured: hasGmailConfig(),
       mailConfigured: hasOtpMailConfig()
     },
@@ -93,6 +100,16 @@ export async function POST(request) {
       }
       const next = await setAuthGateEnabled(Boolean(data.enabled));
       return Response.json({ ok: true, gateEnabled: next });
+    }
+
+    if (action === "toggle-interactive") {
+      const auth = requireAdmin(request);
+      if (!auth.ok) {
+        return Response.json({ error: auth.error }, { status: auth.status });
+      }
+      const email = String(data.email || "").trim().toLowerCase();
+      const list = await setInteractiveEmail(email, Boolean(data.enabled));
+      return Response.json({ ok: true, interactiveEmails: list });
     }
 
     const redis = getRedis();
@@ -227,9 +244,10 @@ export async function POST(request) {
         ctaLabel: "Ver usuarios registrados"
       }).catch(() => {});
 
+      const canInteract = await isInteractiveUser(userObj);
       const token = signSessionToken({ name: userObj.name, email: userObj.email });
       return new Response(
-        JSON.stringify({ ok: true, user: { name: userObj.name, email: userObj.email } }),
+        JSON.stringify({ ok: true, user: { name: userObj.name, email: userObj.email, canInteract }, canInteract }),
         {
           status: 200,
           headers: {

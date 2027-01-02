@@ -189,15 +189,40 @@
   }
 
   let redisAvailable = false;
+  let canInteract = isPreview;
+  let reactBtnMounted = false;
+
+  async function resolveCanInteract() {
+    if (isPreview) { canInteract = true; return true; }
+    if (window.SHALO_USER && typeof window.SHALO_USER.canInteract === "boolean") {
+      canInteract = window.SHALO_USER.canInteract;
+      return canInteract;
+    }
+    try {
+      const res = await fetch("/api/auth", { cache: "no-store" });
+      if (!res.ok) return false;
+      const d = await res.json();
+      canInteract = Boolean(d && d.canInteract);
+      window.SHALO_CAN_INTERACT = canInteract;
+      if (d && d.user) window.SHALO_USER = d.user;
+      window.dispatchEvent(new CustomEvent("shalo-interact-ready", { detail: { canInteract, user: d && d.user } }));
+      return canInteract;
+    } catch (_) {
+      return false;
+    }
+  }
 
   async function mountReactionPill() {
-    if (!wantReaction) return;
+    if (!wantReaction || reactBtnMounted) return;
+    const allowed = await resolveCanInteract();
+    if (!allowed) return;
     try {
       const res = await fetch(`/api/activity?scope=public&page=${encodeURIComponent(page)}`, { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
-      if (!data.redisConfigured) return;
-      redisAvailable = true;
+      if (!data.redisConfigured && !isPreview) return;
+      redisAvailable = Boolean(data.redisConfigured);
+      reactBtnMounted = true;
 
       injectStyles();
       const reactedMap = loadReacted();
@@ -283,6 +308,8 @@
   }
 
   async function onWishLaunched() {
+    const allowed = await resolveCanInteract();
+    if (!allowed) return;
     // Registra inmediatamente el lanzamiento del deseo (sin bloquear la animación)
     const res = await postActivity({
       type: "wish",
@@ -301,6 +328,8 @@
   window.ShaloLive = {
     logOpen,
     onWishLaunched,
+    resolveCanInteract,
+    canInteract: () => canInteract,
     isRedisAvailable: () => redisAvailable
   };
 
@@ -336,5 +365,6 @@
       if (document.visibilityState === "visible") sendHeartbeat();
     });
   }
+  resolveCanInteract();
   mountReactionPill();
 })();

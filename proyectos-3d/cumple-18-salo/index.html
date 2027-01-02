@@ -278,17 +278,36 @@
         }
       });
 
-      // Ambient rising celebration confetti & sparkles (group 2)
-      for (let i = 0; i < 640; i++) {
+      // Ambient falling confetti (group 2) — falls gracefully TOP -> BOTTOM!
+      for (let i = 0; i < 680; i++) {
         const a = rand() * Math.PI * 2;
         const dist = rr(1.2, 6.8);
         const col = [
-          [1.0, 0.82, 0.42],
-          [1.0, 0.56, 0.72],
-          [0.86, 0.66, 1.0],
-          [1.0, 0.95, 0.84]
-        ][i % 4];
-        push([Math.cos(a) * dist, rr(-2.4, 4.2), Math.sin(a) * dist], col, i % 3 === 0 ? "*" : glyph(idx++), rr(0.055, 0.095), 2, rr(0, 6.28), rr(0.35, 0.95), rr(0.15, 0.45));
+          [1.0, 0.84, 0.44],
+          [1.0, 0.52, 0.72],
+          [0.82, 0.62, 1.0],
+          [1.0, 0.94, 0.82],
+          [0.56, 0.90, 0.96]
+        ][i % 5];
+        push([Math.cos(a) * dist, rr(-2.4, 4.4), Math.sin(a) * dist], col, i % 3 === 0 ? "*" : glyph(idx++), rr(0.06, 0.105), 2, rr(0, 6.28), rr(0.55, 1.15), rr(0.18, 0.46));
+      }
+
+      // Explosion confetti burst pool (group 3) — launches radially outward when candles are blown out!
+      for (let i = 0; i < 900; i++) {
+        const th = rand() * Math.PI * 2;
+        const elev = rr(0.28, 1.25);
+        const spd = rr(2.6, 7.2);
+        const vx = Math.cos(th) * Math.cos(elev) * spd;
+        const vy = Math.sin(elev) * spd + 1.8;
+        const vz = Math.sin(th) * Math.cos(elev) * spd;
+        const col = [
+          [1.0, 0.84, 0.36],
+          [1.0, 0.44, 0.68],
+          [0.78, 0.56, 1.0],
+          [1.0, 0.95, 0.80],
+          [0.48, 0.92, 0.88]
+        ][i % 5];
+        push([vx, vy, vz], col, i % 2 === 0 ? "*" : glyph(idx++), rr(0.075, 0.13), 3, rr(0, 6.28), rr(1.2, 3.2), rr(0.3, 1.0));
       }
 
       const total = charArr.length;
@@ -340,11 +359,30 @@
               p.y += cos(uTime * (aMeta.y + 1.5) + aMeta.x) * 0.035;
               c *= 1.15 + 0.25 * sin(uTime * 11.0 + aMeta.x);
             }
-          } else if (aGrp > 1.5) {
-            float spd = uBlowT > 0.0 ? aMeta.y * 2.2 : aMeta.y;
-            p.y = -2.4 + mod(p.y + 2.4 + uTime * spd, 6.8);
-            p.x += sin(uTime * 0.9 + aMeta.x) * aMeta.z;
-            alpha = uBlowT > 0.0 ? 0.95 : 0.65;
+          } else if (aGrp > 1.5 && aGrp < 2.5) {
+            // Falls cleanly TOP -> BOTTOM with gentle flutter
+            float spd = uBlowT > 0.0 ? aMeta.y * 1.45 : aMeta.y;
+            p.y = 4.4 - mod(4.4 - p.y + uTime * spd, 6.8);
+            p.x += sin(uTime * 1.15 + aMeta.x) * aMeta.z;
+            p.z += cos(uTime * 0.85 + aMeta.x) * (aMeta.z * 0.5);
+            alpha = uBlowT > 0.0 ? 0.98 : 0.72;
+          } else if (aGrp > 2.5) {
+            // Massive confetti explosion from top of cake!
+            if (uBlowT <= 0.0) {
+              alpha = 0.0;
+              p = vec3(0.0, 1.9, 0.0);
+            } else {
+              float bt = uBlowT;
+              float drag = 1.0 - exp(-bt * 1.35);
+              vec3 v = aPos;
+              p = vec3(
+                v.x * drag * 0.78 + sin(bt * 3.5 + aMeta.x) * 0.25,
+                1.85 + v.y * drag * 0.75 - 0.5 * 3.1 * bt * bt,
+                v.z * drag * 0.78 + cos(bt * 3.1 + aMeta.x) * 0.25
+              );
+              c *= 1.2 + 0.3 * sin(bt * aMeta.y * 3.0 + aMeta.x);
+              alpha = clamp(1.25 - bt * 0.30, 0.0, 1.0);
+            }
           } else {
             float shimmer = 0.92 + 0.12 * sin(uTime * aMeta.y + aMeta.x);
             c *= shimmer;
@@ -426,7 +464,9 @@
         if (blowStart === 0) {
           blowStart = performance.now();
           blowBtn.textContent = "🔥 Volver a encender";
-          setTimeout(() => wishOverlay.classList.add("open"), 1400);
+          if (navigator.vibrate) try { navigator.vibrate([25, 30, 40]); } catch (_) {}
+          const canWish = preview || (window.ShaloLive && window.ShaloLive.canInteract && window.ShaloLive.canInteract());
+          if (canWish) setTimeout(() => wishOverlay.classList.add("open"), 1950);
         } else {
           blowStart = 0;
           blowBtn.textContent = "🌬️ Apagar velas";

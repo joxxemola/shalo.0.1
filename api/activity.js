@@ -1,7 +1,7 @@
 import { getRedis, hasRedis } from "./_lib/redis.js";
 import { requireAdmin } from "./_lib/push.js";
 import { sendMilestoneEmail } from "./_lib/email.js";
-import { getSessionUser } from "./_lib/auth.js";
+import { getSessionUser, isInteractiveUser } from "./_lib/auth.js";
 
 const ACTIVITY_KEY = "shalo:activity";
 const REACTIONS_KEY = "shalo:reactions";
@@ -195,6 +195,14 @@ export async function POST(request) {
     }
 
     if (type === "reaction") {
+      const user = getSessionUser(request);
+      const allowed = await isInteractiveUser(user);
+      if (!allowed) {
+        return Response.json(
+          { ok: false, error: "solo_salo", message: "Solo Salo verificada puede reaccionar." },
+          { status: 403 }
+        );
+      }
       const delta = data.active === false ? -1 : 1;
       const nextRaw = await redis.hincrby(REACTIONS_KEY, page, delta);
       const count = Math.max(0, Number(nextRaw || 0));
@@ -209,6 +217,14 @@ export async function POST(request) {
     }
 
     if (type === "wish") {
+      const user = getSessionUser(request);
+      const allowed = await isInteractiveUser(user);
+      if (!allowed) {
+        return Response.json(
+          { ok: false, error: "solo_salo", message: "Solo Salo verificada puede enviar deseos o mensajes." },
+          { status: 403 }
+        );
+      }
       const wishesCount = Number(await redis.incr(WISHES_COUNT_KEY));
       if (text) {
         const wishObj = { text, at: nowIso };
@@ -238,6 +254,13 @@ export async function POST(request) {
 
     if (type === "gift_claim") {
       const user = getSessionUser(request);
+      const allowed = await isInteractiveUser(user);
+      if (!allowed) {
+        return Response.json(
+          { ok: false, error: "solo_salo", message: "Solo Salo verificada puede reclamar este regalo." },
+          { status: 403 }
+        );
+      }
       const who = user && user.name ? user.name : "Salo";
       const giftMsg = text || "Raspa y Gana · Regalo de San Valentín 2027";
       const event = {

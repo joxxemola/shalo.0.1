@@ -4,8 +4,48 @@ import { getRedis } from "./redis.js";
 
 export const SESSION_COOKIE = "shalo_session";
 export const GATE_KEY = "shalo:settings:auth_gate";
+export const INTERACTIVE_KEY = "shalo:settings:interactive_emails";
 export const USERS_KEY = "shalo:users";
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 90; // 90 días
+
+export async function getInteractiveEmails() {
+  const list = new Set();
+  const envRaw = (process.env.SALO_EMAIL || "").trim();
+  if (envRaw) {
+    envRaw.split(",").map(s => s.trim().toLowerCase()).filter(Boolean).forEach(e => list.add(e));
+  }
+  const redis = getRedis();
+  if (redis) {
+    try {
+      const raw = await redis.get(INTERACTIVE_KEY);
+      const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+      if (Array.isArray(parsed)) {
+        parsed.map(s => String(s || "").trim().toLowerCase()).filter(Boolean).forEach(e => list.add(e));
+      }
+    } catch (_) {}
+  }
+  return [...list];
+}
+
+export async function setInteractiveEmail(email, enabled) {
+  const redis = getRedis();
+  if (!redis) throw new Error("redis_not_configured");
+  const norm = String(email || "").trim().toLowerCase();
+  if (!isValidEmail(norm)) throw new Error("invalid_email");
+  const current = new Set(await getInteractiveEmails());
+  if (enabled) current.add(norm);
+  else current.delete(norm);
+  const arr = [...current];
+  await redis.set(INTERACTIVE_KEY, JSON.stringify(arr));
+  return arr;
+}
+
+export async function isInteractiveUser(user) {
+  if (!user || !user.email) return false;
+  const email = String(user.email).trim().toLowerCase();
+  const allowed = await getInteractiveEmails();
+  return allowed.includes(email);
+}
 
 function getSigningKey() {
   const custom = (process.env.SESSION_SECRET || "").trim();

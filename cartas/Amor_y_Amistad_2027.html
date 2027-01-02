@@ -4,49 +4,32 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#14060d" />
-  <title>Amor y Amistad 2027 · Raspa y Gana de Citas</title>
-  <meta name="description" content="4 vales dorados de citas para raspar y disfrutar juntos, mi Shalo. 💛" />
-  <meta property="og:title" content="Amor y Amistad 2027 · Vales de Citas" />
+  <title>Amor y Amistad 2027 · Para Salo</title>
+  <meta name="description" content="Una sorpresa de Amor y Amistad 2027 en preparación para mi Shalo. 💌" />
+  <meta property="og:title" content="Amor y Amistad 2027 · Para Salo" />
   <meta property="og:image" content="https://rincondeshalo.vercel.app/assets/banner-shalo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Tenor+Sans&display=swap" rel="stylesheet" />
   <style>
     :root { --gold: #e8c98e; --rose: #f3b8cb; --cream: #fff5ee; --muted: rgba(255, 245, 238, 0.72); }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      min-height: 100dvh;
+      min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 80px 16px 48px;
       background: radial-gradient(ellipse 90% 55% at 50% -10%, rgba(168, 46, 82, 0.48), transparent 65%), linear-gradient(180deg, #11050b 0%, #1d0914 55%, #0f0409 100%);
-      color: var(--cream); font-family: 'Cormorant Garamond', Georgia, serif;
+      color: var(--cream); font-family: 'Cormorant Garamond', Georgia, serif; line-height: 1.62;
     }
     .shalo-back-btn { position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); z-index: 50; display: inline-flex; padding: 8px 14px; border-radius: 999px; text-decoration: none; font-family: -apple-system, system-ui, sans-serif; font-size: 12px; color: var(--cream); background: rgba(24, 10, 18, 0.62); border: 1px solid rgba(255, 240, 232, 0.22); backdrop-filter: blur(18px); }
     .lock-screen { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(circle, #250b18, #0c0308); text-align: center; }
     .lock-screen[hidden] { display: none; }
     .lock-card { max-width: 390px; border-radius: 26px; border: 1px solid rgba(232, 201, 142, 0.36); background: rgba(34, 12, 21, 0.84); padding: 32px 24px; }
     .lock-card h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin: 10px 0 8px; }
-    .lock-card p { color: var(--muted); font-style: italic; font-size: 1.06rem; }
-    .wrap { width: min(760px, 100%); margin: 0 auto; padding: 82px 16px 64px; text-align: center; }
+    .card { width: min(620px, 100%); border-radius: 28px; border: 1px solid rgba(232, 201, 142, 0.36); background: rgba(30, 11, 20, 0.84); backdrop-filter: blur(24px); padding: 34px 26px 28px; text-align: center; }
     .eyebrow { display: inline-block; font-family: 'Tenor Sans', sans-serif; font-size: 0.56rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
-    h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 5vw, 2.6rem); color: #fff2db; margin-bottom: 8px; }
-    .sub { font-size: 1.14rem; font-style: italic; color: var(--muted); max-width: 520px; margin: 0 auto 24px; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px; }
-    .coupon {
-      position: relative; min-height: 152px; border-radius: 22px; border: 1px solid rgba(232, 201, 142, 0.45);
-      background: linear-gradient(155deg, #2d0d1b, #1a0710); overflow: hidden;
-      display: flex; align-items: center; justify-content: center; padding: 16px 14px;
-      box-shadow: 0 18px 38px -16px rgba(0, 0, 0, 0.85);
-    }
-    .coupon-inner { position: relative; z-index: 1; text-align: center; }
-    .coupon-icon { font-size: 1.9rem; margin-bottom: 4px; }
-    .coupon-title { font-family: 'Playfair Display', serif; font-size: 1.24rem; color: #ffe9be; line-height: 1.2; }
-    .coupon-desc { font-size: 0.94rem; color: rgba(255, 245, 238, 0.8); margin-top: 4px; line-height: 1.3; }
-    .foil { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; touch-action: none; cursor: crosshair; transition: opacity 0.45s ease; }
-    .foil.done { opacity: 0; pointer-events: none; }
-    .note-card { border-radius: 24px; border: 1px solid rgba(232, 201, 142, 0.34); background: rgba(30, 11, 20, 0.82); padding: 24px 20px; }
-    .note-card p { font-size: 1.15rem; color: var(--cream); line-height: 1.5; margin-bottom: 10px; }
-    .sig { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.24rem; color: var(--gold); }
+    h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 5vw, 2.5rem); color: #fff2db; margin-bottom: 12px; }
+    p { font-size: 1.16rem; color: var(--cream); margin-bottom: 14px; }
+    .sig { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.28rem; color: var(--gold); margin-top: 10px; }
     .btn { text-decoration: none; border-radius: 999px; border: 1px solid rgba(232, 201, 142, 0.62); background: linear-gradient(135deg, rgba(232, 201, 142, 0.36), rgba(227, 166, 180, 0.26)); color: var(--cream); font-family: 'Tenor Sans', sans-serif; font-size: 0.58rem; letter-spacing: 0.16em; text-transform: uppercase; padding: 11px 20px; }
-    @media (max-width: 540px) { .grid { grid-template-columns: 1fr; } }
   </style>
   <!-- Vercel Web Analytics & Speed Insights -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -61,20 +44,17 @@
     <div class="lock-card">
       <div style="font-size:2.4rem;">💌</div>
       <h2>Aún no es momento</h2>
-      <p>Tus vales de Amor y Amistad se abren el 18 de septiembre de 2027 a las 8:00 AM ✨</p>
+      <p>Tu sorpresa de Amor y Amistad se abre el 18 de septiembre de 2027 a las 8:00 AM ✨</p>
       <a class="btn" href="../index.html" style="display:inline-flex;margin-top:18px;">← Volver a Shalo</a>
     </div>
   </div>
 
-  <main class="wrap">
+  <main class="card">
     <span class="eyebrow">✦ 18 de septiembre 2027 · Amor y Amistad</span>
-    <h1>Raspa y Gana de Citas</h1>
-    <p class="sub">Desliza tu dedo sobre cada lámina dorada para revelar 4 vales canjeables cuando tú digas, mi cachetona.</p>
-    <div class="grid" id="grid"></div>
-    <section class="note-card">
-      <p>Feliz Día del Amor y la Amistad, mi Shalo. Gracias por ser mi novia, mi amiga, mi cómplice y la sonrisa más bonita de mis días.</p>
-      <div class="sig">Con todo mi amor, Tu Spider-Man ❤️</div>
-    </section>
+    <h1>Feliz Amor y Amistad, mi Shalo</h1>
+    <p>Gracias por ser mi novia, mi mejor amiga, mi cómplice de risas y la persona con la que siempre quiero compartir cada plan y cada día.</p>
+    <p style="font-style:italic;color:var(--rose);">Aquí pronto pondremos la nueva sorpresa interactiva especial de este día ✨</p>
+    <div class="sig">Con todo mi amor, Tu Spider-Man ❤️</div>
   </main>
 
   <script>
@@ -83,71 +63,8 @@
       const preview = new URLSearchParams(window.location.search).get("preview") === "1";
       if (!preview && Date.now() < UNLOCK_AT) {
         document.getElementById("lock-screen").hidden = false;
-        document.querySelector(".wrap").style.display = "none";
-        return;
+        document.querySelector(".card").style.display = "none";
       }
-
-      const COUPONS = [
-        { id: "cena", icon: "🍝", title: "Cena especial juntos", desc: "Tú eliges el lugar y el antojo, yo invito." },
-        { id: "pelis", icon: "🎬", title: "Noche de pelis y abrazo", desc: "Crispetas, manta y la película que quieras." },
-        { id: "postre", icon: "🍨", title: "Helado o postre favorito", desc: "Salida dulce sin excusas ni prisa." },
-        { id: "paseo", icon: "🌙", title: "Paseo sorpresa", desc: "Un plan secreto solo para los dos." }
-      ];
-      const KEY = "shalo_aym_2027_coupons";
-      let revealed = new Set();
-      if (!preview) {
-        try { const s = JSON.parse(localStorage.getItem(KEY) || "[]"); if (Array.isArray(s)) revealed = new Set(s); } catch (_) {}
-      }
-
-      const grid = document.getElementById("grid");
-      COUPONS.forEach((c, idx) => {
-        const card = document.createElement("div");
-        card.className = "coupon";
-        card.innerHTML = `<div class="coupon-inner"><div class="coupon-icon">${c.icon}</div><div class="coupon-title">${c.title}</div><p class="coupon-desc">${c.desc}</p></div><canvas class="foil" aria-label="Raspa vale ${idx + 1}"></canvas>`;
-        grid.appendChild(card);
-
-        const cv = card.querySelector("canvas");
-        if (revealed.has(c.id)) { cv.classList.add("done"); return; }
-
-        requestAnimationFrame(() => {
-          const r = card.getBoundingClientRect();
-          const w = Math.max(220, Math.round(r.width)), h = Math.max(152, Math.round(r.height));
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          cv.width = w * dpr; cv.height = h * dpr;
-          const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          const g = ctx.createLinearGradient(0, 0, w, h);
-          g.addColorStop(0, "#d7b36a"); g.addColorStop(0.5, "#f5dea4"); g.addColorStop(1, "#be8c42");
-          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = "rgba(44, 16, 22, 0.78)"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.font = '600 15px "Playfair Display", Georgia, serif';
-          ctx.fillText(`✦ Vale #${idx + 1} · Raspa aquí ✦`, w / 2, h / 2);
-
-          let down = false, last = null, clearedFlag = false, lastChk = 0;
-          const pos = e => { const br = cv.getBoundingClientRect(); return { x: e.clientX - br.left, y: e.clientY - br.top }; };
-          const scratch = p => {
-            ctx.globalCompositeOperation = "destination-out";
-            ctx.lineWidth = 40; ctx.lineCap = "round";
-            ctx.beginPath(); if (last) ctx.moveTo(last.x, last.y); else ctx.moveTo(p.x - 0.5, p.y);
-            ctx.lineTo(p.x, p.y); ctx.stroke(); last = p;
-            const now = Date.now();
-            if (now - lastChk > 180) {
-              lastChk = now;
-              const d = ctx.getImageData(0, 0, cv.width, cv.height).data;
-              let cl = 0, tot = 0;
-              for (let i = 3; i < d.length; i += 48) { tot++; if (d[i] < 120) cl++; }
-              if (tot > 0 && cl / tot >= 0.4 && !clearedFlag) {
-                clearedFlag = true; cv.classList.add("done");
-                revealed.add(c.id);
-                if (!preview) try { localStorage.setItem(KEY, JSON.stringify([...revealed])); } catch (_) {}
-              }
-            }
-          };
-          cv.addEventListener("pointerdown", e => { if (clearedFlag) return; down = true; last = null; try { cv.setPointerCapture(e.pointerId); } catch (_) {} scratch(pos(e)); });
-          cv.addEventListener("pointermove", e => { if (down && !clearedFlag) scratch(pos(e)); });
-          const end = () => { down = false; last = null; };
-          cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
-        });
-      });
     })();
   </script>
   <script src="/assets/shalo-live.js" defer></script>

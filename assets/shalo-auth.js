@@ -22,6 +22,7 @@
   function personalizePage(user) {
     if (!user || !user.name) return;
     window.SHALO_USER = user;
+    window.SHALO_CAN_INTERACT = Boolean(user.canInteract);
     const fname = firstName(user.name);
 
     const eyebrow = document.querySelector("header .eyebrow");
@@ -216,6 +217,8 @@
         }
         return;
       }
+      window.SHALO_CAN_INTERACT = false;
+      window.dispatchEvent(new CustomEvent("shalo-user-ready", { detail: null }));
 
       if (data.gateEnabled) {
         openLoginOverlay({ dismissible: false, mailConfigured: Boolean(data.mailConfigured) });

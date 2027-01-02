@@ -24,6 +24,7 @@
       font-family: 'Cormorant Garamond', Georgia, serif;
       display: flex; align-items: center; justify-content: center; padding: 78px 16px 48px;
     }
+    #fx-bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
     .shalo-back-btn {
       position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left));
       z-index: 50; display: inline-flex; padding: 8px 14px; border-radius: 999px;
@@ -36,6 +37,7 @@
     .lock-card h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin: 10px 0 8px; }
     .lock-card p { color: var(--muted); font-style: italic; font-size: 1.06rem; }
     .panel {
+      position: relative; z-index: 1;
       width: min(560px, 100%); border-radius: 28px; border: 1px solid rgba(232, 201, 142, 0.36);
       background: rgba(30, 11, 20, 0.84); backdrop-filter: blur(24px); padding: 28px 22px 24px;
       box-shadow: 0 28px 68px -20px rgba(0, 0, 0, 0.88); text-align: center;
@@ -75,6 +77,7 @@
   <script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
 <body data-shalo-page="/juegos/Trivia_Shalo_2027.html" data-shalo-label="Trivia Shalo 2027" data-shalo-reaction="true">
+  <canvas id="fx-bg" aria-hidden="true"></canvas>
   <a class="shalo-back-btn" href="../index.html">← Shalo</a>
 
   <div class="lock-screen" id="lock-screen" hidden>
@@ -144,6 +147,38 @@
       const quizBody = document.getElementById("quiz-body");
       const resultBody = document.getElementById("result-body");
 
+      // Ambient sparkles & celebration burst canvas
+      const fx = document.getElementById("fx-bg"), fctx = fx.getContext("2d");
+      let FW = 0, FH = 0;
+      const amb = Array.from({ length: 30 }, (_, i) => ({ x: Math.random() * 1200, y: Math.random() * 900, vy: -0.25 - Math.random() * 0.4, sz: 2 + Math.random() * 2.5, p: Math.random() * 6.28, c: ["#e8c98e", "#f3b8cb", "#d6b6f7"][i % 3] }));
+      const bursts = [];
+      function spawnCelebration(n = 26) {
+        const cx = FW / 2, cy = FH * 0.45;
+        for (let k = 0; k < n; k++) {
+          const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 4.5;
+          bursts.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, sz: 4 + Math.random() * 5, rot: Math.random() * 6, c: ["#ffd46a", "#ff8fb5", "#d9b6f7", "#fff4dc"][k % 4], life: 1 });
+        }
+      }
+      function rfx() { FW = window.innerWidth; FH = window.innerHeight; fx.width = FW; fx.height = FH; }
+      rfx(); window.addEventListener("resize", rfx);
+      function tfx() {
+        fctx.clearRect(0, 0, FW, FH);
+        const now = performance.now() * 0.002;
+        amb.forEach(a => {
+          a.y += a.vy; if (a.y < -10) { a.y = FH + 10; a.x = Math.random() * FW; }
+          fctx.globalAlpha = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(now + a.p));
+          fctx.fillStyle = a.c; fctx.beginPath(); fctx.arc(a.x, a.y, a.sz, 0, Math.PI * 2); fctx.fill();
+        });
+        for (let k = bursts.length - 1; k >= 0; k--) {
+          const b = bursts[k]; b.x += b.vx; b.y += b.vy; b.vy += 0.1; b.rot += 0.08; b.life -= 0.016;
+          if (b.life <= 0) { bursts.splice(k, 1); continue; }
+          fctx.save(); fctx.globalAlpha = b.life; fctx.translate(b.x, b.y); fctx.rotate(b.rot);
+          fctx.fillStyle = b.c; fctx.fillRect(-b.sz / 2, -b.sz * 0.3, b.sz, b.sz * 0.6); fctx.restore();
+        }
+        fctx.globalAlpha = 1; requestAnimationFrame(tfx);
+      }
+      tfx();
+
       let i = 0, score = 0, locked = false;
 
       function renderQ() {
@@ -177,6 +212,7 @@
         if (idx === item.ok) {
           score++;
           fb.textContent = `¡Correcto! ${item.note}`;
+          spawnCelebration(24);
         } else {
           btn.classList.add("bad");
           fb.textContent = `Casi… ${item.note}`;
@@ -190,13 +226,14 @@
         quizBody.hidden = true;
         resultBody.hidden = false;
         document.getElementById("score-big").textContent = `${score}/${QUESTIONS.length}`;
+        spawnCelebration(60);
         document.getElementById("result-msg").textContent =
           score >= 9
             ? "¡Puntaje de reina, mi Shalo! Definitivamente nos sabemos de memoria 👑💕"
             : score >= 7
               ? "¡Súper bien, mi cachetona! Cada recuerdo contigo vale oro ✨"
               : "¡Ganaste igual porque tienes el corazón de Tu Spider-Man! Te amo 🥰";
-        if (!preview) {
+        if (!preview && window.ShaloLive && window.ShaloLive.canInteract && window.ShaloLive.canInteract()) {
           await fetch("/api/activity", {
             method: "POST",
             headers: { "Content-Type": "application/json" },

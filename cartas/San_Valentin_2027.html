@@ -605,7 +605,7 @@
         claimBtn.textContent = "Enviando aviso…";
         if (!preview) {
           try {
-            await fetch("/api/activity", {
+            const res = await fetch("/api/activity", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
@@ -615,8 +615,19 @@
                 text: GIFT_PRIZE_TITLE
               })
             });
+            if (!res.ok) {
+              claimBtn.disabled = false;
+              claimBtn.textContent = "🎁 Reclamar mi regalo";
+              claimStatus.textContent = "Solo Salo verificada con su correo puede reclamar este regalo ✨";
+              return;
+            }
             localStorage.setItem(CLAIMED_KEY, "1");
-          } catch (_) {}
+          } catch (_) {
+            claimBtn.disabled = false;
+            claimBtn.textContent = "🎁 Reclamar mi regalo";
+            claimStatus.textContent = "No se pudo verificar tu sesión. Intenta de nuevo.";
+            return;
+          }
         }
         fireConfetti(claimBtn);
         claimBtn.hidden = true;

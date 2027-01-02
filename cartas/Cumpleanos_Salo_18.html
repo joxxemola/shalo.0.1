@@ -5,75 +5,71 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#14060d" />
   <title>¡Felices 18, mi Shalo! · 3 de mayo 2027</title>
-  <meta name="description" content="Una carta especial celebrando tus 18 años, Salomé. 🎂✨" />
+  <meta name="description" content="Una carta especial celebrando tus 18 años con regalo sorpresa, Salomé. 🎂✨" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="¡Felices 18, mi Shalo!" />
-  <meta property="og:description" content="Celebrando tus 18 años con todo mi amor. 🎂✨" />
-  <meta property="og:url" content="https://rincondeshalo.vercel.app/cartas/Cumpleanos_Salo_18.html" />
   <meta property="og:image" content="https://rincondeshalo.vercel.app/assets/preview-pastel-3d.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Tenor+Sans&display=swap" rel="stylesheet" />
   <style>
-    :root { --gold: #e8c98e; --rose: #f4b9ca; --cream: #fff5ee; --muted: rgba(255, 245, 238, 0.72); }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --gold: #e8c98e; --rose: #f4b9ca; --cream: #fff5ee; --muted: rgba(255, 245, 238, 0.72); --spring: cubic-bezier(0.22, 1, 0.36, 1); }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      min-height: 100dvh;
+      min-height: 100dvh; overflow-x: hidden;
       background:
-        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(168, 56, 98, 0.5), transparent 65%),
-        radial-gradient(ellipse 65% 45% at 80% 90%, rgba(232, 201, 142, 0.16), transparent 60%),
+        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(168, 56, 98, 0.52), transparent 65%),
+        radial-gradient(ellipse 65% 45% at 80% 90%, rgba(232, 201, 142, 0.18), transparent 60%),
         linear-gradient(180deg, #11050b 0%, #1d0914 50%, #0f0409 100%);
-      color: var(--cream);
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      line-height: 1.62;
+      color: var(--cream); font-family: 'Cormorant Garamond', Georgia, serif; line-height: 1.62;
     }
-    .shalo-back-btn {
-      position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left));
-      z-index: 50; display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px;
-      text-decoration: none; font-family: -apple-system, system-ui, sans-serif; font-size: 12px; color: var(--cream);
-      background: rgba(24, 10, 18, 0.62); border: 1px solid rgba(255, 240, 232, 0.22); backdrop-filter: blur(18px);
-    }
+    #fx-bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .shalo-back-btn { position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); z-index: 50; display: inline-flex; padding: 8px 14px; border-radius: 999px; text-decoration: none; font-family: -apple-system, system-ui, sans-serif; font-size: 12px; color: var(--cream); background: rgba(24, 10, 18, 0.62); border: 1px solid rgba(255, 240, 232, 0.22); backdrop-filter: blur(18px); }
     .lock-screen { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(circle, #250b18, #0c0308); text-align: center; }
     .lock-screen[hidden] { display: none; }
-    .lock-card { max-width: 390px; border-radius: 26px; border: 1px solid rgba(232, 201, 142, 0.36); background: rgba(34, 12, 21, 0.84); padding: 32px 24px; }
+    .lock-card { max-width: 390px; border-radius: 26px; border: 1px solid rgba(232, 201, 142, 0.36); background: rgba(34, 12, 21, 0.86); padding: 32px 24px; }
     .lock-card h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin: 10px 0 8px; }
-    .lock-card p { color: var(--muted); font-style: italic; font-size: 1.06rem; }
-    .wrap { width: min(700px, 100%); margin: 0 auto; padding: 82px 18px 64px; }
+    .wrap { position: relative; z-index: 1; width: min(700px, 100%); margin: 0 auto; padding: 82px 18px 64px; }
     .card {
       border-radius: 28px; border: 1px solid rgba(232, 201, 142, 0.38);
-      background: radial-gradient(ellipse 90% 35% at 50% 0%, rgba(168, 62, 102, 0.34), transparent 65%), rgba(28, 10, 19, 0.86);
-      backdrop-filter: blur(24px); padding: 36px 26px 30px;
-      box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.88);
+      background: radial-gradient(ellipse 90% 35% at 50% 0%, rgba(168, 62, 102, 0.34), transparent 65%), rgba(28, 10, 19, 0.84);
+      backdrop-filter: blur(24px); padding: 36px 26px 30px; box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.88);
     }
     .date { text-align: center; font-family: 'Tenor Sans', sans-serif; font-size: 0.56rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
     h1 { text-align: center; font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5.5vw, 2.7rem); color: #fff2db; margin-bottom: 10px; }
     .divider { width: 92px; height: 1px; margin: 14px auto 24px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
     .greeting { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.32rem; color: var(--rose); margin-bottom: 14px; }
     .card p { font-size: 1.18rem; color: rgba(255, 245, 238, 0.92); margin-bottom: 15px; }
-    .quote {
-      margin: 20px 0; padding: 15px 18px; border-left: 2px solid var(--gold); border-radius: 0 16px 16px 0;
-      background: rgba(232, 201, 142, 0.08); font-style: italic; color: #ffe8c2; font-size: 1.15rem;
+    .quote { margin: 20px 0; padding: 15px 18px; border-left: 2px solid var(--gold); border-radius: 0 16px 16px 0; background: rgba(232, 201, 142, 0.08); font-style: italic; color: #ffe8c2; font-size: 1.15rem; }
+    /* Raspa y Gana dorado */
+    .scratch-section { margin: 24px 0 8px; text-align: center; }
+    .scratch-label { font-family: 'Tenor Sans', sans-serif; font-size: 0.54rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+    .scratch-card {
+      position: relative; width: 100%; min-height: 158px; border-radius: 22px;
+      border: 1px solid rgba(232, 201, 142, 0.55);
+      background: radial-gradient(circle at 20% 20%, rgba(232, 201, 142, 0.22), transparent 55%), linear-gradient(145deg, #2d0d1b, #1b0711);
+      box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.85); overflow: hidden;
+      display: flex; align-items: center; justify-content: center; padding: 20px 18px;
     }
-    .gallery-title {
-      text-align: center; font-family: 'Tenor Sans', sans-serif; font-size: 0.56rem; letter-spacing: 0.2em;
-      text-transform: uppercase; color: var(--gold); margin: 26px 0 12px;
-    }
+    .scratch-prize { position: relative; z-index: 1; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .prize-tag { font-family: 'Tenor Sans', sans-serif; font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+    .prize-title { font-family: 'Playfair Display', serif; font-size: clamp(1.36rem, 4.4vw, 1.7rem); color: #fff3d6; line-height: 1.15; }
+    .prize-detail { font-size: 0.98rem; color: rgba(255, 245, 238, 0.84); max-width: 340px; margin: 0 !important; line-height: 1.38; }
+    .scratch-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; touch-action: none; cursor: crosshair; transition: opacity 0.5s ease; }
+    .scratch-canvas.done { opacity: 0; pointer-events: none; }
+    .scratch-actions { margin-top: 12px; min-height: 38px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .claim-btn { border-radius: 999px; border: 1px solid rgba(255, 232, 184, 0.82); background: linear-gradient(135deg, #f3d28c, #e599b2); color: #260a14; font-family: 'Tenor Sans', sans-serif; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; padding: 11px 22px; cursor: pointer; }
+    .claim-btn[hidden] { display: none; }
+    .claim-status { font-size: 0.95rem; font-style: italic; color: var(--rose); }
+    .gallery-title { text-align: center; font-family: 'Tenor Sans', sans-serif; font-size: 0.56rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin: 26px 0 12px; }
     .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .photo-slot {
-      aspect-ratio: 4 / 5; border-radius: 18px; border: 1px dashed rgba(232, 201, 142, 0.34);
-      background: rgba(16, 6, 12, 0.55); overflow: hidden; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; text-align: center; padding: 14px;
-      color: var(--muted); font-style: italic; font-size: 0.95rem;
-    }
+    .photo-slot { aspect-ratio: 4 / 5; border-radius: 18px; border: 1px dashed rgba(232, 201, 142, 0.34); background: rgba(16, 6, 12, 0.55); overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; padding: 14px; color: var(--muted); font-style: italic; }
     .photo-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .signature { margin-top: 22px; text-align: right; font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.32rem; color: var(--gold); }
     .actions { margin-top: 24px; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
-    .btn {
-      text-decoration: none; border-radius: 999px; border: 1px solid rgba(232, 201, 142, 0.62);
-      background: linear-gradient(135deg, rgba(232, 201, 142, 0.36), rgba(227, 166, 180, 0.26));
-      color: var(--cream); font-family: 'Tenor Sans', sans-serif; font-size: 0.58rem;
-      letter-spacing: 0.16em; text-transform: uppercase; padding: 11px 20px;
-    }
+    .btn { text-decoration: none; border-radius: 999px; border: 1px solid rgba(232, 201, 142, 0.62); background: linear-gradient(135deg, rgba(232, 201, 142, 0.36), rgba(227, 166, 180, 0.26)); color: var(--cream); font-family: 'Tenor Sans', sans-serif; font-size: 0.58rem; letter-spacing: 0.16em; text-transform: uppercase; padding: 11px 20px; }
+    .confetti-dot { position: fixed; z-index: 120; pointer-events: none; font-size: 1.1rem; animation: cfly 1.25s ease-out forwards; }
+    @keyframes cfly { 0% { transform: translate(0, 0) scale(0.6); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(var(--rot)); opacity: 0; } }
     @media (max-width: 520px) { .card { padding: 28px 18px 24px; } .card p { font-size: 1.08rem; } }
   </style>
   <!-- Vercel Web Analytics & Speed Insights -->
@@ -83,6 +79,7 @@
   <script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
 <body data-shalo-page="/cartas/Cumpleanos_Salo_18.html" data-shalo-label="Carta Cumpleaños #18" data-shalo-reaction="true">
+  <canvas id="fx-bg" aria-hidden="true"></canvas>
   <a class="shalo-back-btn" href="../index.html">← Shalo</a>
 
   <div class="lock-screen" id="lock-screen" hidden>
@@ -105,9 +102,24 @@
       <div class="quote">“Si pudiera pedir un solo deseo cuando apagues tus velas hoy, mi pinshesa, sería poder seguir celebrando contigo cada cumpleaños, cada meta y cada abrazo por muchísimos años más.”</div>
       <p>Gracias por tus ojitos lindos, tus cachetes, tus besos, tu paciencia y por hacer que estar contigo se sienta como hogar. Disfruta muchísimo tu día, reina.</p>
 
-      <div class="gallery-title" id="gallery-title">✦ Tus momentos favoritos · 18 años ✦</div>
-      <div class="gallery" id="gallery">
-        <!-- Jose: cuando quieras agregar fotos reales, súbelas como cartas/fotos-18/foto-1.jpg .. foto-4.jpg -->
+      <section class="scratch-section" aria-label="Raspa y gana de tus 18">
+        <div class="scratch-label">✦ Tu Raspa y Gana de tus 18 ✦</div>
+        <div class="scratch-card" id="scratch-card">
+          <div class="scratch-prize">
+            <span class="prize-tag">Vale Dorado · 18 Años</span>
+            <div class="prize-title" id="prize-title">¡Regalo de tus 18 esperando!</div>
+            <p class="prize-detail" id="prize-detail">Toca el botón para reclamarlo y te lo envío directo a tu cuenta 💕</p>
+          </div>
+          <canvas class="scratch-canvas" id="scratch-canvas" aria-label="Raspa aquí para descubrir tu regalo de cumpleaños"></canvas>
+        </div>
+        <div class="scratch-actions">
+          <button class="claim-btn" id="claim-btn" type="button" hidden>🎁 Reclamar mi regalo</button>
+          <span class="claim-status" id="claim-status">Desliza el dedo sobre la lámina dorada ✨</span>
+        </div>
+      </section>
+
+      <div class="gallery-title">✦ Tus momentos favoritos · 18 años ✦</div>
+      <div class="gallery">
         <div class="photo-slot" data-src="fotos-18/foto-1.jpg"><span>✨ Recuerdo #1</span></div>
         <div class="photo-slot" data-src="fotos-18/foto-2.jpg"><span>💗 Recuerdo #2</span></div>
         <div class="photo-slot" data-src="fotos-18/foto-3.jpg"><span>🌸 Recuerdo #3</span></div>
@@ -125,26 +137,122 @@
     (() => {
       const UNLOCK_AT = new Date("2027-05-03T00:00:00-05:00").getTime();
       const preview = new URLSearchParams(window.location.search).get("preview") === "1";
-      if (preview) {
-        document.getElementById("cake-link").href = "../proyectos-3d/cumple-18-salo/index.html?preview=1";
-      }
+      if (preview) document.getElementById("cake-link").href = "../proyectos-3d/cumple-18-salo/index.html?preview=1";
       if (!preview && Date.now() < UNLOCK_AT) {
         document.getElementById("lock-screen").hidden = false;
         document.querySelector(".wrap").style.display = "none";
+        return;
       }
-      // Auto-load real photos only if uploaded; keep tasteful hidden gallery if none exist
-      let loadedCount = 0;
-      const slots = [...document.querySelectorAll(".photo-slot")];
-      slots.forEach(slot => {
-        const img = new Image();
-        img.alt = "Recuerdo de los 18 de Salo";
-        img.onload = () => {
-          loadedCount++;
-          slot.innerHTML = "";
-          slot.style.borderStyle = "solid";
-          slot.style.padding = "0";
-          slot.appendChild(img);
+
+      // Ambient falling confetti & rising golden embers background
+      const bg = document.getElementById("fx-bg"), bctx = bg.getContext("2d");
+      let W = 0, H = 0;
+      const dots = Array.from({ length: 48 }, (_, i) => ({
+        x: Math.random() * 1200, y: Math.random() * 900,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: i % 3 === 0 ? -0.35 - Math.random() * 0.45 : 0.42 + Math.random() * 0.65,
+        sz: i % 3 === 0 ? 2.2 + Math.random() * 2 : 4 + Math.random() * 4.5,
+        rot: Math.random() * 6.28,
+        col: ["#f2cf88", "#f4a8c0", "#d9b6f7", "#fff0d6"][i % 4],
+        isConfetti: i % 3 !== 0
+      }));
+      function resizeBg() { W = window.innerWidth; H = window.innerHeight; bg.width = W; bg.height = H; }
+      resizeBg(); window.addEventListener("resize", resizeBg);
+      function tickBg() {
+        bctx.clearRect(0, 0, W, H);
+        dots.forEach(p => {
+          p.x += p.vx + Math.sin(p.y * 0.012) * 0.3; p.y += p.vy; p.rot += 0.02;
+          if (p.vy > 0 && p.y > H + 12) { p.y = -12; p.x = Math.random() * W; }
+          if (p.vy < 0 && p.y < -12) { p.y = H + 12; p.x = Math.random() * W; }
+          bctx.save(); bctx.translate(p.x, p.y); bctx.rotate(p.rot);
+          bctx.globalAlpha = p.isConfetti ? 0.52 : 0.62;
+          bctx.fillStyle = p.col;
+          if (p.isConfetti) bctx.fillRect(-p.sz / 2, -p.sz * 0.3, p.sz, p.sz * 0.6);
+          else { bctx.beginPath(); bctx.arc(0, 0, p.sz, 0, Math.PI * 2); bctx.fill(); }
+          bctx.restore();
+        });
+        requestAnimationFrame(tickBg);
+      }
+      tickBg();
+
+      // Golden Raspa y Gana (Jose: edita premio/monto aquí cuando quieras)
+      const GIFT_PRIZE_TITLE = "¡Regalo de tus 18 esperando!";
+      const GIFT_PRIZE_DETAIL = "Toca el botón para reclamarlo y te lo envío directo a tu cuenta 💕";
+      const CLAIMED_KEY = "shalo_cumple18_gift_claimed_2027";
+      document.getElementById("prize-title").textContent = GIFT_PRIZE_TITLE;
+      document.getElementById("prize-detail").textContent = GIFT_PRIZE_DETAIL;
+
+      const card = document.getElementById("scratch-card");
+      const cv = document.getElementById("scratch-canvas");
+      const claimBtn = document.getElementById("claim-btn");
+      const claimStatus = document.getElementById("claim-status");
+      let foilCleared = false;
+
+      function isClaimed() { if (preview) return false; try { return localStorage.getItem(CLAIMED_KEY) === "1"; } catch (_) { return false; } }
+      function burst(el) {
+        const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const g = ["🎂", "✨", "💛", "💖", "🎉"];
+        for (let i = 0; i < 20; i++) {
+          const s = document.createElement("span"); s.className = "confetti-dot"; s.textContent = g[i % g.length];
+          const a = (Math.PI * 2 * i) / 20, d = 70 + Math.random() * 110;
+          s.style.left = `${cx}px`; s.style.top = `${cy}px`;
+          s.style.setProperty("--dx", `${Math.cos(a) * d}px`); s.style.setProperty("--dy", `${Math.sin(a) * d - 40}px`);
+          s.style.setProperty("--rot", `${(Math.random() - 0.5) * 180}deg`);
+          document.body.appendChild(s); setTimeout(() => s.remove(), 1300);
+        }
+      }
+      function reveal(withBurst = true) {
+        if (foilCleared) return; foilCleared = true; cv.classList.add("done"); if (withBurst) burst(card);
+        if (isClaimed()) { claimBtn.hidden = true; claimStatus.textContent = "✨ ¡Regalo reclamado! Tu Spider-Man ya recibió el aviso 💕"; }
+        else { claimBtn.hidden = false; claimStatus.textContent = "¡Descubierto! Toca para avisarle a Tu Spider-Man 💌"; }
+      }
+      if (isClaimed()) reveal(false);
+      else requestAnimationFrame(() => {
+        const r = card.getBoundingClientRect(), w = Math.max(260, Math.round(r.width)), h = Math.max(158, Math.round(r.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = w * dpr; cv.height = h * dpr;
+        const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const grad = c.createLinearGradient(0, 0, w, h); grad.addColorStop(0, "#d8b46d"); grad.addColorStop(0.5, "#f6e0a8"); grad.addColorStop(1, "#b4833e");
+        c.fillStyle = grad; c.fillRect(0, 0, w, h);
+        c.fillStyle = "rgba(44, 16, 22, 0.78)"; c.textAlign = "center"; c.textBaseline = "middle";
+        c.font = '600 15px "Playfair Display", Georgia, serif'; c.fillText("✦ Raspa tu regalo de tus 18 ✦", w / 2, h / 2);
+        let down = false, last = null, lastChk = 0;
+        const pos = e => { const b = cv.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+        const scratch = p => {
+          c.globalCompositeOperation = "destination-out"; c.lineWidth = 42; c.lineCap = "round";
+          c.beginPath(); if (last) c.moveTo(last.x, last.y); else c.moveTo(p.x - 0.5, p.y); c.lineTo(p.x, p.y); c.stroke(); last = p;
+          if (Date.now() - lastChk > 180) {
+            lastChk = Date.now(); const d = c.getImageData(0, 0, cv.width, cv.height).data;
+            let cl = 0, tot = 0; for (let i = 3; i < d.length; i += 48) { tot++; if (d[i] < 120) cl++; }
+            if (tot > 0 && cl / tot >= 0.42) reveal(true);
+          }
         };
+        cv.addEventListener("pointerdown", e => { if (foilCleared) return; down = true; last = null; try { cv.setPointerCapture(e.pointerId); } catch (_) {} scratch(pos(e)); });
+        cv.addEventListener("pointermove", e => { if (down && !foilCleared) scratch(pos(e)); });
+        const end = () => { down = false; last = null; }; cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+      });
+
+      claimBtn.addEventListener("click", async () => {
+        claimBtn.disabled = true; claimBtn.textContent = "Verificando…";
+        if (!preview) {
+          const res = await fetch("/api/activity", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ type: "gift_claim", page: "/cartas/Cumpleanos_Salo_18.html", label: "Raspa y Gana Cumple #18", text: GIFT_PRIZE_TITLE })
+          }).catch(() => null);
+          if (!res || !res.ok) {
+            claimBtn.disabled = false; claimBtn.textContent = "🎁 Reclamar mi regalo";
+            claimStatus.textContent = "Solo Salo verificada con su correo puede reclamar este regalo ✨";
+            return;
+          }
+          try { localStorage.setItem(CLAIMED_KEY, "1"); } catch (_) {}
+        }
+        burst(claimBtn); claimBtn.hidden = true;
+        claimStatus.textContent = preview ? "✨ Vista previa: aquí se avisa por correo a Tu Spider-Man." : "✨ ¡Regalo reclamado! Tu Spider-Man ya recibió el aviso 💕";
+      });
+
+      // Auto-load real photos if uploaded to cartas/fotos-18/
+      document.querySelectorAll(".photo-slot").forEach(slot => {
+        const img = new Image(); img.alt = "Recuerdo de los 18 de Salo";
+        img.onload = () => { slot.innerHTML = ""; slot.style.borderStyle = "solid"; slot.style.padding = "0"; slot.appendChild(img); };
         img.src = slot.dataset.src;
       });
     })();
